@@ -1,0 +1,36 @@
+{
+  "_note": "Keychron G6 HE, '8k' protocol. Commands taken from Keychron Launcher's own source code.",
+  "vendor_id": "0x3434",
+  "product_ids": [],
+  "interface": {
+    "usage_page": "0xFFC1",
+    "usage": "0x01"
+  },
+  "timeout_ms": 800,
+  "profile_count": 5,
+  "commands": {
+    "get_info": {
+      "report_id": "0xB3",
+      "length": 63,
+      "send": "06",
+      "response_match": "06",
+      "profile": {"byte": 1},
+      "battery": {"byte": 19, "mask": "0x7f"},
+      "charging": {"byte": 19, "shift": 7, "mask": "0x01"},
+      "profile_count": {"byte": 50}
+    },
+    "get_version": {
+      "report_id": "0xB5",
+      "length": 20,
+      "send": "02 00",
+      "response_match": "02"
+    },
+    "set_profile": {
+      "_note": "{p} = profile (0-based), {n} = number of profiles (sent unchanged)",
+      "report_id": "0xB5",
+      "length": 20,
+      "send": "0e {p} {n}",
+      "response_match": "e4 00 0e"
+    }
+  }
+}

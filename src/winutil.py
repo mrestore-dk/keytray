@@ -1,0 +1,126 @@
+"""Windows-hjælpere: enkeltinstans, autostart, globale genvejstaster, aktivt vindue, udklipsholder."""
+from __future__ import annotations
+
+import ctypes
+import logging
+import os
+import sys
+import threading
+from pathlib import Path
+
+log = logging.getLogger("keytray.win")
+IS_WIN = os.name == "nt"
+RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
+
+
+def single_instance(name: str) -> bool:
+    if not IS_WIN:
+        return True
+    ctypes.windll.kernel32.CreateMutexW(None, False, f"Global\\{name}Mutex")
+    return ctypes.windll.kernel32.GetLastError() != 183  # ERROR_ALREADY_EXISTS
+
+
+def _launch_cmd(script: Path) -> str:
+    if getattr(sys, "frozen", False):
+        return f'"{sys.executable}"'
+    pyw = Path(sys.executable).with_name("pythonw.exe")
+    return f'"{pyw}" "{script}"'
+
+
+def autostart_enabled(app: str) -> bool:
+    if not IS_WIN:
+        return False
+    import winreg
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY) as k:
+            winreg.QueryValueEx(k, app)
+            return True
+    except OSError:
+        return False
+
+
+def set_autostart(app: str, on: bool, script: Path) -> None:
+    if not IS_WIN:
+        return
+    import winreg
+    with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY, 0, winreg.KEY_SET_VALUE) as k:
+        if on:
+            winreg.SetValueEx(k, app, 0, winreg.REG_SZ, _launch_cmd(script))
+        else:
+            try:
+                winreg.DeleteValue(k, app)
+            except OSError:
+                pass
+
+
+def foreground_exe() -> str | None:
+    """Navnet på programmet i forgrunden, fx 'bf6.exe'."""
+    if not IS_WIN:
+        return None
+    import psutil
+    user32 = ctypes.windll.user32
+    hwnd = user32.GetForegroundWindow()
+    if not hwnd:
+        return None
+    pid = ctypes.c_ulong()
+    user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+    try:
+        return psutil.Process(pid.value).name()
+    except Exception:
+        return None
+
+
+def copy_to_clipboard(text: str) -> bool:
+    if not IS_WIN:
+        return False
+    import subprocess
+    try:
+        subprocess.run(["clip"], input=text.encode("utf-16le"), check=True, creationflags=0x08000000)
+        return True
+    except Exception:
+        return False
+
+
+class Hotkeys:
+    """Globale genvejstaster via RegisterHotKey i sin egen tråd med beskedløkke."""
+
+    MOD_ALT, MOD_CONTROL, MOD_NOREPEAT = 0x0001, 0x0002, 0x4000
+    WM_HOTKEY, WM_QUIT = 0x0312, 0x0012
+
+    def __init__(self, callback):
+        self.callback = callback  # callback(key: str) med key "0".."9"
+        self.thread: threading.Thread | None = None
+        self.thread_id = None
+
+    def start(self, keys: str = "0123456789"):
+        if not IS_WIN or self.thread:
+            return
+        self.thread = threading.Thread(target=self._loop, args=(keys,), daemon=True)
+        self.thread.start()
+
+    def stop(self):
+        if self.thread_id:
+            ctypes.windll.user32.PostThreadMessageW(self.thread_id, self.WM_QUIT, 0, 0)
+        self.thread = None
+        self.thread_id = None
+
+    def _loop(self, keys: str):
+        from ctypes import wintypes
+        user32 = ctypes.windll.user32
+        self.thread_id = ctypes.windll.kernel32.GetCurrentThreadId()
+        ids = {}
+        for i, ch in enumerate(keys, start=1):
+            mods = self.MOD_CONTROL | self.MOD_ALT | self.MOD_NOREPEAT
+            if user32.RegisterHotKey(None, i, mods, ord(ch)):
+                ids[i] = ch
+            else:
+                log.warning("Ctrl+Alt+%s er optaget af et andet program", ch)
+        msg = wintypes.MSG()
+        while user32.GetMessageW(ctypes.byref(msg), None, 0, 0) > 0:
+            if msg.message == self.WM_HOTKEY and msg.wParam in ids:
+                try:
+                    self.callback(ids[msg.wParam])
+                except Exception:
+                    log.exception("Fejl i genvejstast")
+        for i in ids:
+            user32.UnregisterHotKey(None, i)
