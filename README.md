@@ -6,6 +6,22 @@ Made by <a href="https://github.com/mrestore-dk"><b>mrestore</b></a> · MIT Lice
 
 > **Unofficial.** KeyTray is an independent project and is not affiliated with, endorsed by or supported by Keychron. "Keychron" is a trademark of its owner.
 
+<p align="center"><img src="docs/screenshots/menu.png" width="720" alt="KeyTray menu"></p>
+
+## Screenshots
+
+| Tooltip | Notification |
+|---|---|
+| <img src="docs/screenshots/tooltip.png" width="400"> | <img src="docs/screenshots/notification.png" width="400"> |
+
+| Mouse info | Game rules |
+|---|---|
+| <img src="docs/screenshots/info.png" width="400"> | <img src="docs/screenshots/rules.png" width="400"> |
+
+**Tray icon styles**
+
+<img src="docs/screenshots/icons.png" width="560" alt="Icon styles">
+
 ---
 
 ## Features
