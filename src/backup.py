@@ -7,6 +7,8 @@ import subprocess
 import time
 from pathlib import Path
 
+import storage
+
 FORMAT = "keytray-backup"
 
 
@@ -55,8 +57,7 @@ def import_file(path: Path, data_dir: Path) -> list[str]:
         raise ValueError("Not a KeyTray backup file")
     written = []
     for name in ("settings.json", "protocol.json", "state.json"):
-        if name in data.get("files", {}):
-            (data_dir / name).write_text(json.dumps(data["files"][name], indent=2, ensure_ascii=False),
-                                         encoding="utf-8")
+        content = data.get("files", {}).get(name)
+        if isinstance(content, dict) and storage.write_json(data_dir / name, content):
             written.append(name)
     return written

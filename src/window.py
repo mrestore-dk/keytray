@@ -1,0 +1,49 @@
+"""Eget programvindue med WebView2 (pywebview).
+
+Vinduet kører i sin egen proces (KeyTray.exe --window <adresse>), så tray-ikonet og vinduet ikke
+kæmper om hovedtråden. Fejler WebView2, afslutter processen med kode 2, og KeyTray åbner i stedet
+vinduet i Edge som før.
+"""
+from __future__ import annotations
+
+import importlib.util
+import logging
+import sys
+from pathlib import Path
+
+log = logging.getLogger("keytray.window")
+
+WINDOW_TITLE = "KeyTray"
+EXIT_NO_WEBVIEW = 2
+
+
+def available() -> bool:
+    try:
+        return importlib.util.find_spec("webview") is not None
+    except Exception:
+        return False
+
+
+def command(url: str) -> list[str]:
+    if getattr(sys, "frozen", False):
+        return [sys.executable, "--window", url]
+    return [sys.executable, str(Path(__file__).with_name("app.py")), "--window", url]
+
+
+def run(url: str) -> None:
+    if not url.startswith("http://127.0.0.1:"):
+        sys.exit(1)
+    try:
+        import webview
+    except Exception:
+        log.warning("pywebview is not available")
+        sys.exit(EXIT_NO_WEBVIEW)
+    try:
+        webview.create_window(WINDOW_TITLE, url, width=1120, height=800, min_size=(860, 600),
+                              background_color="#1C1926")
+        # debug=False: ingen udviklerværktøjer og ingen browserens højreklikmenu
+        webview.start(gui="edgechromium", debug=False, private_mode=True)
+    except Exception:
+        log.exception("WebView2 window failed")
+        sys.exit(EXIT_NO_WEBVIEW)
+    sys.exit(0)

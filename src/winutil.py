@@ -153,3 +153,29 @@ class Hotkeys:
                     log.exception("Fejl i genvejstast")
         for i in ids:
             user32.UnregisterHotKey(None, i)
+
+
+def focus_process_window(pid: int) -> bool:
+    """Henter et synligt vindue fra processen pid frem. Returnerer False, hvis der ikke er noget."""
+    if os.name != "nt":
+        return False
+    from ctypes import wintypes
+    user32 = ctypes.windll.user32
+    found = []
+    proto = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+
+    def cb(hwnd, _):
+        owner = wintypes.DWORD()
+        user32.GetWindowThreadProcessId(hwnd, ctypes.byref(owner))
+        if owner.value == pid and user32.IsWindowVisible(hwnd) and user32.GetWindowTextLengthW(hwnd):
+            found.append(hwnd)
+            return False
+        return True
+
+    user32.EnumWindows(proto(cb), 0)
+    if not found:
+        return False
+    if user32.IsIconic(found[0]):
+        user32.ShowWindow(found[0], 9)  # SW_RESTORE
+    user32.SetForegroundWindow(found[0])
+    return True

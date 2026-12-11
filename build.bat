@@ -10,6 +10,10 @@ pyinstaller --noconfirm --noconsole --onefile --name KeyTray ^
   --version-file version_info.txt ^
   --add-data "src\protocol.json;." ^
   --add-data "src\ui.html;." ^
+  --add-data "docs\MANUAL.md;docs" ^
+  --add-data "docs\MANUAL.da.md;docs" ^
+  --add-data "docs\manual;docs\manual" ^
+  --collect-all webview ^
   --paths src ^
   src\app.py
 echo.

@@ -100,8 +100,14 @@ td.exe{font-family:var(--num);font-size:15px}td.act{text-align:right}
 .empty{color:var(--mist);padding:12px 0}
 .add{display:flex;gap:8px;margin-top:14px}.add input[type=text]{flex:1;min-width:0}.add select{flex:none}
 .hint{color:var(--mist);font-size:12.5px;margin-top:8px}
-iframe{width:100%;height:calc(100vh - 80px);border:0;border-radius:16px;background:var(--graphite)}
-.page#p-stats{max-width:none}
+iframe{width:100%;height:calc(100vh - 136px);border:0;border-radius:16px;background:var(--graphite)}
+.statbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:6px 0 14px}
+.statbar h1{margin:0}.wr{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:34px;align-items:start}
+.wr img{width:100%;border-radius:18px;border:1px solid var(--rule);display:block;background:var(--surface)}
+.wr .side2{display:flex;flex-direction:column;gap:14px;max-width:46ch}
+@media (max-width:900px){.wr{grid-template-columns:1fr}}
+.glist dd small{display:block;color:var(--mist);font-size:12px}
+.page#p-stats,.page#p-help{max-width:none}#helpFrame{height:calc(100vh - 80px)}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--surface2);border:1px solid var(--rule);padding:10px 16px;border-radius:10px;display:none;max-width:460px;font-size:13px}
 .toast.err{border-color:var(--red)}
 .hidden{display:none!important}
@@ -125,12 +131,69 @@ iframe{width:100%;height:calc(100vh - 80px);border:0;border-radius:16px;backgrou
  color:var(--mist);cursor:crosshair;user-select:none;touch-action:none;text-align:center;padding:20px}
 .testpad.live{border-style:solid;border-color:var(--mint);color:var(--ink)}
 #spark{width:100%;height:70px;display:block;margin-top:6px}
+.tests{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:34px}
+@media (max-width:900px){.tests{grid-template-columns:1fr}}
+.tpad{height:170px;border-radius:16px;border:1.5px solid var(--rule);display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;
+ color:var(--mist);cursor:pointer;user-select:none;touch-action:none;font-size:14px;background:var(--surface);transition:background .08s}
+.tpad.go{border-color:var(--frost);color:var(--ink);font-family:var(--num);font-size:56px}
+.tpad.wait{background:var(--surface2);color:var(--ink)}
+.tpad.ready{background:var(--mint);border-color:var(--mint);color:var(--on-mint);font-weight:600;font-size:22px;transition:none}
+.tpad.early{border-color:var(--amber);color:var(--amber)}
+.tpad:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.scores{display:flex;gap:32px;margin-top:12px}.scores span{display:block;color:var(--mist);font-size:12.5px}
+.scores b{font-family:var(--num);font-size:28px;font-weight:500;color:var(--amber)}.scores small{font-size:13px;margin-left:3px;color:var(--mist)}
+.sensrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.sensrow label span{display:block;color:var(--mist);font-size:12.5px;margin-bottom:6px}.sensrow input{width:100%;box-sizing:border-box}
+.pk-spark{width:100%;height:30px;display:block;margin-top:8px;overflow:visible}
 /* lyst tema: kølig lavendel-hvid; hero forbliver mørkt "rørglas" */
 :root[data-theme=light]{--graphite:#F2F0F8;--surface:#FFFFFF;--surface2:#ECE8F6;--rule:#DDD6EC;--frost:#7A62C9;--frost-d:#6A53B8;
  --mint:#169A7F;--ink:#1F1A2E;--mist:#686180;--hover:#2a1f5a0d;--hair:#2a1f5a14;--on-frost:#FFFFFF;--on-mint:#FFFFFF;--knob:#FFFFFF;--track:#CFC8E0;color-scheme:light}
 @media (prefers-color-scheme:light){:root[data-theme=auto]{--graphite:#F2F0F8;--surface:#FFFFFF;--surface2:#ECE8F6;--rule:#DDD6EC;--frost:#7A62C9;--frost-d:#6A53B8;
  --mint:#169A7F;--ink:#1F1A2E;--mist:#686180;--hover:#2a1f5a0d;--hair:#2a1f5a14;--on-frost:#FFFFFF;--on-mint:#FFFFFF;--knob:#FFFFFF;--track:#CFC8E0;color-scheme:light}}
+/* temaer fra ThreatLab Hub (mrestore), omsat til KeyTrays farver */
+:root[data-theme=dark-blue]{--graphite:#0B101B;--surface:#131B2E;--surface2:#182238;--rule:#333A4A;--frost:#007AFF;--frost-d:#0062CC;--mint:#007AFF;--nixie:#007AFF;--ink:#F8FAFC;--mist:#94A3B8;--red:#EF4444;--amber:#F59E0B;--hover:#ffffff0a;--hair:#ffffff0c;--on-frost:#FFFFFF;--on-mint:#FFFFFF;--knob:#F8FAFC;--track:#40495B;color-scheme:dark}
+:root[data-theme=midnight-purple]{--graphite:#0C0814;--surface:#151024;--surface2:#1E1633;--rule:#353042;--frost:#8B5CF6;--frost-d:#0062CC;--mint:#8B5CF6;--nixie:#8B5CF6;--ink:#F3E8FF;--mist:#A78BFA;--red:#EF4444;--amber:#F59E0B;--hover:#ffffff0a;--hair:#ffffff0c;--on-frost:#FFFFFF;--on-mint:#FFFFFF;--knob:#F3E8FF;--track:#443C58;color-scheme:dark}
+:root[data-theme=cyberpunk-neon]{--graphite:#05050A;--surface:#0F0E17;--surface2:#191825;--rule:#4B1A38;--frost:#FF007F;--frost-d:#0062CC;--mint:#FF007F;--nixie:#FF007F;--ink:#FFFFFE;--mist:#A7A9BE;--red:#EF4444;--amber:#F59E0B;--hover:#ffffff0a;--hair:#ffffff0c;--on-frost:#FFFFFF;--on-mint:#FFFFFF;--knob:#FFFFFE;--track:#42424C;color-scheme:dark}
+:root[data-theme=emerald-matrix]{--graphite:#020C08;--surface:#061A12;--surface2:#0C2B1D;--rule:#174635;--frost:#10B981;--frost-d:#0062CC;--mint:#10B981;--nixie:#10B981;--ink:#ECFDF5;--mist:#6EE7B7;--red:#EF4444;--amber:#F59E0B;--hover:#ffffff0a;--hair:#ffffff0c;--on-frost:#FFFFFF;--on-mint:#FFFFFF;--knob:#ECFDF5;--track:#345144;color-scheme:dark}
+:root[data-theme=sunset-orange]{--graphite:#140A08;--surface:#20110E;--surface2:#2E1A16;--rule:#553A1C;--frost:#F59E0B;--frost-d:#0062CC;--mint:#F59E0B;--nixie:#F59E0B;--ink:#FFF7ED;--mist:#FDBA74;--red:#EF4444;--amber:#F59E0B;--hover:#ffffff0a;--hair:#ffffff0c;--on-frost:#FFFFFF;--on-mint:#FFFFFF;--knob:#FFF7ED;--track:#54423D;color-scheme:dark}
+:root[data-theme=light-clean]{--graphite:#F1F5F9;--surface:#FFFFFF;--surface2:#FFFFFF;--rule:#BFC8D4;--frost:#0284C7;--frost-d:#0062CC;--mint:#0284C7;--nixie:#0284C7;--ink:#0F172A;--mist:#334155;--red:#EF4444;--amber:#F59E0B;--hover:#2a1f5a0d;--hair:#2a1f5a14;--on-frost:#FFFFFF;--on-mint:#FFFFFF;--knob:#FFFFFF;--track:#D4D5D9;color-scheme:light}
+:root[data-theme=nordic-frost]{--graphite:#0F172A;--surface:#1E293B;--surface2:#334155;--rule:#394E62;--frost:#38BDF8;--frost-d:#0062CC;--mint:#38BDF8;--nixie:#38BDF8;--ink:#F0F9FF;--mist:#BAE6FD;--red:#EF4444;--amber:#F59E0B;--hover:#ffffff0a;--hair:#ffffff0c;--on-frost:#FFFFFF;--on-mint:#FFFFFF;--knob:#F0F9FF;--track:#556274;color-scheme:dark}
+:root[data-theme=crimson-red]{--graphite:#140808;--surface:#210D0D;--surface2:#301414;--rule:#552626;--frost:#EF4444;--frost-d:#0062CC;--mint:#EF4444;--nixie:#EF4444;--ink:#FEF2F2;--mist:#FCA5A5;--red:#EF4444;--amber:#F59E0B;--hover:#ffffff0a;--hair:#ffffff0c;--on-frost:#FFFFFF;--on-mint:#FFFFFF;--knob:#FEF2F2;--track:#553C3C;color-scheme:dark}
+:root[data-theme=monokai-pro]{--graphite:#2D2A2E;--surface:#221F22;--surface2:#19181A;--rule:#444144;--frost:#FFD866;--frost-d:#0062CC;--mint:#FFD866;--nixie:#FFD866;--ink:#FCFCFA;--mist:#AB9DF2;--red:#EF4444;--amber:#F59E0B;--hover:#ffffff0a;--hair:#ffffff0c;--on-frost:#2D2A2E;--on-mint:#2D2A2E;--knob:#FCFCFA;--track:#424142;color-scheme:dark}
+:root[data-theme=dracula]{--graphite:#21222C;--surface:#282A36;--surface2:#383A59;--rule:#4A465E;--frost:#BD93F9;--frost-d:#0062CC;--mint:#BD93F9;--nixie:#BD93F9;--ink:#F8F8F2;--mist:#6272A4;--red:#EF4444;--amber:#F59E0B;--hover:#ffffff0a;--hair:#ffffff0c;--on-frost:#FFFFFF;--on-mint:#FFFFFF;--knob:#F8F8F2;--track:#5B5C75;color-scheme:dark}
+:root[data-theme=red-plumber]{--graphite:#0C1524;--surface:#142238;--surface2:#1B2E4B;--rule:#67303C;--frost:#E52521;--frost-d:#0062CC;--mint:#E52521;--nixie:#E52521;--ink:#FFFFFF;--mist:#FCD116;--red:#EF4444;--amber:#F59E0B;--hover:#ffffff0a;--hair:#ffffff0c;--on-frost:#FFFFFF;--on-mint:#FFFFFF;--knob:#FFFFFF;--track:#44546B;color-scheme:dark}
+:root[data-theme=green-pipe]{--graphite:#07150E;--surface:#0E2419;--surface2:#143323;--rule:#185832;--frost:#009B3A;--frost-d:#0062CC;--mint:#009B3A;--nixie:#009B3A;--ink:#F0FDF4;--mist:#86EFAC;--red:#EF4444;--amber:#F59E0B;--hover:#ffffff0a;--hair:#ffffff0c;--on-frost:#FFFFFF;--on-mint:#FFFFFF;--knob:#F0FDF4;--track:#3C5749;color-scheme:dark}
+:root[data-theme=lava-castle]{--graphite:#140D0D;--surface:#211313;--surface2:#2E1818;--rule:#6D2F1C;--frost:#FF4500;--frost-d:#0062CC;--mint:#FF4500;--nixie:#FF4500;--ink:#FFF1F1;--mist:#FF8C42;--red:#EF4444;--amber:#F59E0B;--hover:#ffffff0a;--hair:#ffffff0c;--on-frost:#FFFFFF;--on-mint:#FFFFFF;--knob:#FFF1F1;--track:#543F3F;color-scheme:dark}
+:root[data-theme=golden-star]{--graphite:#0F0A1C;--surface:#1B1230;--surface2:#271A45;--rule:#736444;--frost:#FACC15;--frost-d:#0062CC;--mint:#FACC15;--nixie:#FACC15;--ink:#FFFFFF;--mist:#FEF08A;--red:#EF4444;--amber:#F59E0B;--hover:#ffffff0a;--hair:#ffffff0c;--on-frost:#0F0A1C;--on-mint:#0F0A1C;--knob:#FFFFFF;--track:#4E4366;color-scheme:dark}
+:root[data-theme=threatlab-4k]{--graphite:#020617;--surface:#090E1E;--surface2:#0A1123;--rule:#1E354A;--frost:#06B6D4;--frost-d:#38BDF8;--mint:#06B6D4;--nixie:#06B6D4;--ink:#F8FAFC;--mist:#94A3B8;--red:#EF4444;--amber:#F59E0B;--hover:#ffffff0a;--hair:#ffffff0c;--on-frost:#FFFFFF;--on-mint:#FFFFFF;--knob:#F8FAFC;--track:#353B4A;color-scheme:dark}
+:root[data-theme=cobalt-glass]{--graphite:#081540;--surface:#0F2058;--surface2:#10225A;--rule:#334781;--frost:#2F6BFF;--frost-d:#5A8BFF;--mint:#2F6BFF;--nixie:#2F6BFF;--ink:#F4F7FF;--mist:#B4C3EA;--red:#F87171;--amber:#FBBF24;--hover:#ffffff0a;--hair:#ffffff0c;--on-frost:#FFFFFF;--on-mint:#FFFFFF;--knob:#F4F7FF;--track:#394978;color-scheme:dark}
+:root[data-theme=pure-black]{--graphite:#000000;--surface:#0A0A0A;--surface2:#121212;--rule:#3B3B3B;--frost:#38BDF8;--frost-d:#0062CC;--mint:#38BDF8;--nixie:#38BDF8;--ink:#FFFFFF;--mist:#A3A3A3;--red:#EF4444;--amber:#F59E0B;--hover:#ffffff0a;--hair:#ffffff0c;--on-frost:#FFFFFF;--on-mint:#FFFFFF;--knob:#FFFFFF;--track:#3D3D3D;color-scheme:dark}
+:root[data-theme=autumn-gold]{--graphite:#17120E;--surface:#221B14;--surface2:#2E2319;--rule:#574120;--frost:#D97706;--frost-d:#0062CC;--mint:#D97706;--nixie:#D97706;--ink:#FEF3C7;--mist:#FDE68A;--red:#EF4444;--amber:#F59E0B;--hover:#ffffff0a;--hair:#ffffff0c;--on-frost:#FFFFFF;--on-mint:#FFFFFF;--knob:#FEF3C7;--track:#534838;color-scheme:dark}
+:root[data-theme=catppuccin]{--graphite:#181825;--surface:#1E1E2E;--surface2:#24273A;--rule:#3F4051;--frost:#C6A0F6;--frost-d:#0062CC;--mint:#C6A0F6;--nixie:#C6A0F6;--ink:#CAD3F5;--mist:#B8C0E0;--red:#EF4444;--amber:#F59E0B;--hover:#ffffff0a;--hair:#ffffff0c;--on-frost:#FFFFFF;--on-mint:#FFFFFF;--knob:#CAD3F5;--track:#42465C;color-scheme:dark}
+:root[data-theme=coffee-warm]{--graphite:#171311;--surface:#221C18;--surface2:#2D2520;--rule:#493F37;--frost:#C28854;--frost-d:#0062CC;--mint:#C28854;--nixie:#C28854;--ink:#F5EBE0;--mist:#D5BDAF;--red:#EF4444;--amber:#F59E0B;--hover:#ffffff0a;--hair:#ffffff0c;--on-frost:#FFFFFF;--on-mint:#FFFFFF;--knob:#F5EBE0;--track:#514943;color-scheme:dark}
+:root[data-theme=deep-forest]{--graphite:#06120D;--surface:#0C1F17;--surface2:#132D22;--rule:#224E3D;--frost:#059669;--frost-d:#0062CC;--mint:#059669;--nixie:#059669;--ink:#ECFDF5;--mist:#A7F3D0;--red:#EF4444;--amber:#F59E0B;--hover:#ffffff0a;--hair:#ffffff0c;--on-frost:#FFFFFF;--on-mint:#FFFFFF;--knob:#ECFDF5;--track:#3A5248;color-scheme:dark}
+:root[data-theme=gruvbox-retro]{--graphite:#1D2021;--surface:#282828;--surface2:#32302F;--rule:#4B4944;--frost:#FABD2F;--frost-d:#0062CC;--mint:#FABD2F;--nixie:#FABD2F;--ink:#FBF1C7;--mist:#EBDBB2;--red:#EF4444;--amber:#F59E0B;--hover:#ffffff0a;--hair:#ffffff0c;--on-frost:#1D2021;--on-mint:#1D2021;--knob:#FBF1C7;--track:#56534A;color-scheme:dark}
+:root[data-theme=deep-ocean]{--graphite:#040E17;--surface:#081A29;--surface2:#0D283F;--rule:#20465D;--frost:#0284C7;--frost-d:#0062CC;--mint:#0284C7;--nixie:#0284C7;--ink:#F0F9FF;--mist:#BAE6FD;--red:#EF4444;--amber:#F59E0B;--hover:#ffffff0a;--hair:#ffffff0c;--on-frost:#FFFFFF;--on-mint:#FFFFFF;--knob:#F0F9FF;--track:#364E62;color-scheme:dark}
+:root[data-theme=rose-pine]{--graphite:#14121D;--surface:#191724;--surface2:#211F30;--rule:#4E3546;--frost:#EB6F92;--frost-d:#0062CC;--mint:#EB6F92;--nixie:#EB6F92;--ink:#E0DEF4;--mist:#EBBCBA;--red:#EF4444;--amber:#F59E0B;--hover:#ffffff0a;--hair:#ffffff0c;--on-frost:#FFFFFF;--on-mint:#FFFFFF;--knob:#E0DEF4;--track:#434153;color-scheme:dark}
+:root[data-theme=solarized]{--graphite:#00212B;--surface:#002B36;--surface2:#073642;--rule:#195359;--frost:#2AA198;--frost-d:#0062CC;--mint:#2AA198;--nixie:#2AA198;--ink:#FDF6E3;--mist:#93A1A1;--red:#EF4444;--amber:#F59E0B;--hover:#ffffff0a;--hair:#ffffff0c;--on-frost:#FFFFFF;--on-mint:#FFFFFF;--knob:#FDF6E3;--track:#33595F;color-scheme:dark}
+:root[data-theme=synthwave-84]{--graphite:#1A102F;--surface:#24173E;--surface2:#311C54;--rule:#653D6E;--frost:#F92AAD;--frost-d:#0062CC;--mint:#F92AAD;--nixie:#F92AAD;--ink:#FFFFFF;--mist:#FF7EDB;--red:#EF4444;--amber:#F59E0B;--hover:#ffffff0a;--hair:#ffffff0c;--on-frost:#FFFFFF;--on-mint:#FFFFFF;--knob:#FFFFFF;--track:#564573;color-scheme:dark}
+:root[data-theme=electric-blue]{--graphite:#0B0E17;--surface:#131824;--surface2:#181E2C;--rule:#284380;--frost:#2563EB;--frost-d:#3B82F6;--mint:#2563EB;--nixie:#2563EB;--ink:#FFFFFF;--mist:#CBD5E1;--red:#F43F5E;--amber:#F97316;--hover:#ffffff0a;--hair:#ffffff0c;--on-frost:#FFFFFF;--on-mint:#FFFFFF;--knob:#FFFFFF;--track:#424652;color-scheme:dark}
+/* temaer med baggrundsglød som i ThreatLab Hub */
+:root[data-theme=threatlab-4k] body{background-image:radial-gradient(circle at 20% 0%,#06b6d426 0,transparent 45%),radial-gradient(circle at 85% 30%,#38bdf81a 0,transparent 40%);background-attachment:fixed}
+:root[data-theme=cobalt-glass] body{background-image:radial-gradient(circle at 15% 10%,#2f6bff40 0,transparent 50%),radial-gradient(circle at 90% 80%,#5a8bff26 0,transparent 45%);background-attachment:fixed}
+:root[data-theme=electric-blue] body{background-image:radial-gradient(circle at 18% 15%,#2563eb1f 0,transparent 45%),radial-gradient(circle at 82% 28%,#f43f5e14 0,transparent 45%),radial-gradient(circle at 50% 85%,#a855f71a 0,transparent 50%);background-attachment:fixed}
+:root[data-theme=threatlab-4k] aside,:root[data-theme=cobalt-glass] aside,:root[data-theme=electric-blue] aside{background:color-mix(in srgb,var(--surface) 82%,transparent);backdrop-filter:blur(14px)}
+/* egen baggrund: billedet bag det hele, mørklagt og evt. sløret, så teksten kan læses */
+body.hasbg::before{content:"";position:fixed;inset:-40px;z-index:-2;background:var(--bgimg) center/cover no-repeat;filter:blur(var(--bgblur,0px))}
+body.hasbg::after{content:"";position:fixed;inset:0;z-index:-1;background:color-mix(in srgb,var(--graphite) var(--bgdim,55%),transparent)}
+body.hasbg aside{background:color-mix(in srgb,var(--graphite) 70%,transparent);backdrop-filter:blur(14px)}
+body.hasbg .page.on{background:color-mix(in srgb,var(--graphite) 78%,transparent);backdrop-filter:blur(20px) saturate(130%);
+ border:1px solid var(--hair);border-radius:22px;padding:6px 30px 30px;box-shadow:0 20px 50px -20px #0008}
+.bgrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.bgthumb{width:64px;height:40px;border-radius:8px;object-fit:cover;border:1px solid var(--rule)}
+input[type=range]{accent-color:var(--frost);width:150px}
 .hero{--ink:#EEEAF6;--mist:#A59EBB;color:var(--ink)}
+:root[data-theme]:not([data-theme=auto]):not([data-theme=light]):not([data-theme=dark]) .hero{background:linear-gradient(160deg,color-mix(in srgb,var(--surface2) 90%,var(--frost)) 0%,var(--surface) 70%)}
+:root[data-theme=light-clean]:not([data-theme=auto]):not([data-theme=light]):not([data-theme=dark]) .hero{background:linear-gradient(160deg,#1E293B 0%,#0F172A 70%)}
 .theme{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:9px 10px;border-radius:8px;color:var(--mist);font-size:13px}
 .theme:hover{color:var(--ink);background:var(--hover)}.theme svg{width:18px;height:18px}
 @media (max-width:860px){.hero{grid-template-columns:1fr}.cols,.twocol{grid-template-columns:1fr}.ro.main .v{font-size:72px}}
@@ -185,7 +248,8 @@ iframe{width:100%;height:calc(100vh - 80px);border:0;border-radius:16px;backgrou
    <div class="block" id="usageCard"><h2 data-t="usage"></h2><dl class="list" id="usageKv"></dl></div>
    <div class="block" id="mouseCard"><h2 data-t="mouse"></h2><dl class="list" id="mouseKv"></dl></div>
    <div class="block" id="packCard"><h2 data-t="packs"></h2><div class="packs" id="packs"></div><div class="warn hidden" id="packWarn"></div></div>
-   <div class="block" id="sessCard"><h2 data-t="sessions"></h2><dl class="list" id="sessList"></dl></div>
+   <div class="block" id="sessCard"><h2 data-t="sessions"></h2><dl class="list" id="sessList"></dl>
+    <h2 data-t="per_game" style="margin-top:22px" id="gameHead"></h2><dl class="list glist" id="gameList"></dl></div>
    <div class="block" id="btCard"><h2 data-t="other_devices"></h2><dl class="list" id="btList"></dl></div>
   </div>
  </section>
@@ -203,6 +267,23 @@ iframe{width:100%;height:calc(100vh - 80px);border:0;border-radius:16px;backgrou
   <div class="testpad" id="pad" tabindex="0"></div>
   <div style="display:flex;gap:10px;align-items:center;margin-top:12px"><button class="btn" id="tReset" data-t="t_reset"></button><span class="hint" id="tMethod" style="margin:0"></span></div>
   <p class="hint" data-t="test_note" style="max-width:70ch"></p>
+  <div class="tests">
+   <div><h2 data-t="cps_h"></h2><p class="hint" data-t="cps_sub"></p>
+    <div class="tpad" id="cpsPad" tabindex="0" role="button"></div>
+    <div class="scores"><div><span data-t="result"></span><b id="cpsRes">–</b></div><div><span data-t="best"></span><b id="cpsBest">–</b></div></div></div>
+   <div><h2 data-t="rx_h"></h2><p class="hint" data-t="rx_sub"></p>
+    <div class="tpad" id="rxPad" tabindex="0" role="button"></div>
+    <div class="scores"><div><span data-t="rx_avg"></span><b id="rxAvg">–</b></div><div><span data-t="best"></span><b id="rxBest">–</b></div></div></div>
+  </div>
+  <div class="group" style="margin-top:34px;max-width:760px"><h2 data-t="sens_h"></h2><p class="hint" data-t="sens_sub"></p>
+   <div class="sensrow">
+    <label><span data-t="sens_game"></span><input type="number" id="sensIn" min="0" step="0.001" inputmode="decimal"></label>
+    <label><span data-t="sens_dpi"></span><input type="number" id="dpiIn" min="50" max="30000" step="50"></label>
+    <label><span data-t="sens_new"></span><input type="number" id="dpiNew" min="50" max="30000" step="50" value="800"></label>
+   </div>
+   <div class="scores"><div><span data-t="sens_result"></span><b id="sensRes">–</b></div><div><span>eDPI</span><b id="edpi">–</b></div></div>
+   <dl class="list" id="sensTable" style="margin-top:12px"></dl>
+  </div>
  </section>
 
  <section class="page" id="p-rules">
@@ -228,7 +309,15 @@ iframe{width:100%;height:calc(100vh - 80px);border:0;border-radius:16px;backgrou
   <div class="twocol" id="settingsGrid"></div>
  </section>
 
- <section class="page" id="p-stats"><iframe id="reportFrame" title="report"></iframe></section>
+ <section class="page" id="p-stats">
+  <div class="statbar"><h1 data-t="stats"></h1><button class="btn" id="wrOpen">KeyTray Wrapped</button></div>
+  <div id="wrView" class="hidden"><div class="wr"><img id="wrImg" alt="KeyTray Wrapped">
+   <div class="side2"><p class="hint" data-t="wr_sub" style="margin:0"></p>
+    <div class="seg" id="wrSeg"><button data-p="month" data-t="wr_month"></button><button data-p="year" data-t="wr_year"></button><button data-p="all" data-t="wr_alltime"></button></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="wrSave" data-t="wr_save"></button><button class="btn quiet" id="wrClose" data-t="wr_back"></button></div></div></div></div>
+  <iframe id="reportFrame" title="report"></iframe></section>
+
+ <section class="page" id="p-help"><iframe id="helpFrame" title="help"></iframe></section>
 
  <section class="page" id="p-about">
   <h1>KeyTray</h1><p class="lede" id="aboutVer"></p>
@@ -239,10 +328,27 @@ iframe{width:100%;height:calc(100vh - 80px);border:0;border-radius:16px;backgrou
  </section>
 </main>
 <div class="toast" id="toast" role="status"></div>
+<input type="file" id="bgFile" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" hidden>
 <script>
+document.addEventListener("contextmenu",e=>{if(!e.target.closest("input,textarea,select"))e.preventDefault()});
+document.addEventListener("keydown",e=>{const k=(e.key||"").toLowerCase();
+ if(e.key==="F12"||(e.ctrlKey&&e.shiftKey&&["i","j","c"].includes(k))||(e.ctrlKey&&!e.shiftKey&&["u","p","s"].includes(k))){e.preventDefault();e.stopPropagation()}},true);
 const TOKEN=new URLSearchParams(location.search).get("t")||"";
 const T={
- da:{test:"Test",test_sub:"Mål den rapportrate, Windows faktisk modtager fra musen.",t_now:"Lige nu",t_avg:"Gennemsnit",t_max:"Højeste",t_reset:"Nulstil",
+ da:{help:"Hjælp",bg_image:"Egen baggrund",bg_image_sub:"PNG, JPG eller WebP, højst 15 MB. Gemmes kun på din PC",bg_pick:"Vælg billede …",bg_change:"Skift billede …",
+  bg_remove:"Fjern",bg_dim:"Mørklægning",bg_blur:"Sløring",bg_too_big:"Billedet er større end 15 MB",bg_uploading:"Gemmer billedet …",per_game:"Pr. spil",sessions_n:"sessioner",per_h:"%/t",wr_sub:"Dine tal som et billede, lige til at dele. Gemmes i Dokumenter.",
+  wr_month:"Denne måned",wr_year:"I år",wr_alltime:"Altid",wr_save:"Gem i Dokumenter",wr_back:"Tilbage til statistik",wr_saved:"Gemt i Dokumenter",
+  pregame_warning:"Advarsel før du spiller",pregame_warning_sub:"Hvis batteriet ikke holder til den tid, du plejer at spille",
+  hotkeys_sub2:"Ctrl+Alt+1–5 profil, 0 næste, B batteri, K åbner KeyTray",cps_h:"Klik-test",cps_sub:"Hvor mange gange kan du klikke på 5 sekunder?",cps_start:"Klik her for at starte. Du har 5 sekunder.",
+  cps_done:"{v} klik i sekundet. Klik for at prøve igen.",result:"Resultat",best:"Bedste",rx_h:"Reaktionstid",rx_sub:"Klik, så snart feltet bliver grønt.",
+  rx_start:"Klik for at starte",rx_wait:"Vent på grønt …",rx_go:"Klik nu!",rx_early:"For tidligt. Klik for at prøve igen.",rx_res:"{v} ms. Klik for at prøve igen.",
+  rx_avg:"Gennemsnit af 5",sens_h:"Sensitivitet",sens_sub:"Behold samme sigtefølelse, når du skifter DPI. Forudsætter, at spillets sensitivitet virker som en gange-faktor, som i de fleste skydespil.",
+  sens_game:"Sensitivitet i spillet",sens_dpi:"Nuværende DPI",sens_new:"Ny DPI",sens_result:"Ny sensitivitet",
+  milestones:"Milepæle",milestones_sub:"Besked når musen når fx 42,2 km eller 1 mio. klik",weekly_summary:"Ugeopsummering",
+  weekly_summary_sub:"Søndag kl. 20: spilletid, distance, klik og batteriskift",weekly_now:"Vis ugens opsummering nu",
+  native_window:"Eget programvindue",native_window_sub:"Åbn KeyTray i et vindue med WebView2 i stedet for Edge",next_milestone:"Næste milepæl",
+  charges:"opladninger",trend_stable:"stabil",trend_down:"{p} % kortere end i starten",trend_up:"{p} % længere end i starten",
+  test:"Test",test_sub:"Mål den rapportrate, Windows faktisk modtager fra musen.",t_now:"Lige nu",t_avg:"Gennemsnit",t_max:"Højeste",t_reset:"Nulstil",
   t_pad:"Bevæg musen hurtigt i cirkler her",t_raw:"Måler rå musehændelser",t_coalesced:"Måler samlede musehændelser",
   test_note:"Tallet viser, hvor mange bevægelser pr. sekund der når frem til Windows. Musen sender kun, når den bevæger sig, så bevæg den hurtigt og jævnt. Ved 4.000 og 8.000 Hz kan pc'ens belastning og browseren give lidt lavere tal end indstillingen.",
   packs:"Batterier",use_this:"Brug dette batteri",pack_name_ph:"Navn, fx Lilla",pack:"Batteri",in_use:"i brug",per_charge:"pr. opladning",collecting:"samler data",use_pack:"Brug batteri",
@@ -252,7 +358,7 @@ const T={
   g_extras:"Ekstra",widget:"Mini-widget",widget_sub:"Lille batteripille, der altid er synlig. Træk den hvorhen du vil, dobbeltklik åbner KeyTray",
   widget_hide_fullscreen:"Skjul widget i fuldskærm",session_summary:"Opsummering efter spil",session_summary_sub:"Tid, batteri, distance og klik, når spillet lukkes",
   update_check:"Tjek for opdateringer",update_check_sub:"Spørger GitHub om nyeste version én gang i døgnet",
-  battery_packs:"Batteri A og B",battery_packs_sub:"Sammenlign holdbarheden på dine to batterier",hotkeys_sub2:"Ctrl+Alt+1–5 profil, Ctrl+Alt+0 næste, Ctrl+Alt+K åbner KeyTray",
+  battery_packs:"Batteri A og B",battery_packs_sub:"Sammenlign holdbarheden på dine to batterier",
   theme:"Tema",theme_auto:"Automatisk",theme_light:"Lyst",theme_dark:"Mørkt",version:"Version",profiles:"Profiler",connection:"Forbindelse",license:"Licens",no_rules:"Ingen regler endnu",overview:"Oversigt",rules:"Spilregler",settings:"Indstillinger",stats:"Statistik",about:"Om",battery:"Batteri",profile:"Profil",mouse:"Mus",
   polling:"Polling-rate",usage:"Forbrug i dag",other_devices:"Andre Keychron-enheder",next_profile:"Næste profil",swapped:"Jeg har lige skiftet batteri",
   charging:"Lader",left:"tilbage",connected:"Forbundet",not_connected:"Ikke forbundet",sleeping:"Musen sover",awake:"Vågen",via_dock:"Via TurboLink 8K",wired:"Kabel",
@@ -273,7 +379,20 @@ const T={
   polling_control:"Lad KeyTray styre polling-raten",desktop_polling:"Uden for spil",no_change:"Ingen ændring",battery_saver:"Batterisparer",
   battery_saver_below:"Batterisparer under (%)",battery_saver_hz:"Batterisparer polling",light_control:"Lad KeyTray styre lysstyrken",night_light:"Nattilstand",
   night_from:"Nattilstand fra",estimating:"Beregner resttid",estimating_sub:"Kræver ca. en halv times brug",estimated:"anslået tid tilbage",night_to:"Nattilstand til",light_off:"Sluk lys",light_on:"Tænd lys",charge_ind:"Ladeindikator på docken",s:"sek.",min:"min."},
- en:{test:"Test",test_sub:"Measure the report rate Windows actually receives from the mouse.",t_now:"Right now",t_avg:"Average",t_max:"Highest",t_reset:"Reset",
+ en:{help:"Help",bg_image:"Custom background",bg_image_sub:"PNG, JPG or WebP, max 15 MB. Stored on your PC only",bg_pick:"Choose image …",bg_change:"Change image …",
+  bg_remove:"Remove",bg_dim:"Darken",bg_blur:"Blur",bg_too_big:"The image is larger than 15 MB",bg_uploading:"Saving the image …",per_game:"Per game",sessions_n:"sessions",per_h:"%/h",wr_sub:"Your numbers as an image, ready to share. Saved in Documents.",
+  wr_month:"This month",wr_year:"This year",wr_alltime:"All time",wr_save:"Save to Documents",wr_back:"Back to statistics",wr_saved:"Saved in Documents",
+  pregame_warning:"Warning before you play",pregame_warning_sub:"If the battery won't last as long as you usually play",
+  hotkeys_sub2:"Ctrl+Alt+1–5 profile, 0 next, B battery, K opens KeyTray",cps_h:"Click test",cps_sub:"How many times can you click in 5 seconds?",cps_start:"Click here to start. You have 5 seconds.",
+  cps_done:"{v} clicks per second. Click to try again.",result:"Result",best:"Best",rx_h:"Reaction time",rx_sub:"Click as soon as the box turns green.",
+  rx_start:"Click to start",rx_wait:"Wait for green …",rx_go:"Click now!",rx_early:"Too soon. Click to try again.",rx_res:"{v} ms. Click to try again.",
+  rx_avg:"Average of 5",sens_h:"Sensitivity",sens_sub:"Keep the same aim feel when you change DPI. Assumes the game's sensitivity works as a multiplier, as in most shooters.",
+  sens_game:"In-game sensitivity",sens_dpi:"Current DPI",sens_new:"New DPI",sens_result:"New sensitivity",
+  milestones:"Milestones",milestones_sub:"Get a notification when your mouse reaches e.g. 42.2 km or 1 million clicks",weekly_summary:"Weekly summary",
+  weekly_summary_sub:"Sundays at 8 PM: play time, distance, clicks and battery swaps",weekly_now:"Show this week's summary now",
+  native_window:"Own app window",native_window_sub:"Open KeyTray in a WebView2 window instead of Edge",next_milestone:"Next milestone",
+  charges:"charges",trend_stable:"stable",trend_down:"{p}% shorter than at first",trend_up:"{p}% longer than at first",
+  test:"Test",test_sub:"Measure the report rate Windows actually receives from the mouse.",t_now:"Right now",t_avg:"Average",t_max:"Highest",t_reset:"Reset",
   t_pad:"Move the mouse quickly in circles here",t_raw:"Measuring raw mouse events",t_coalesced:"Measuring coalesced mouse events",
   test_note:"The number shows how many movements per second reach Windows. The mouse only reports while moving, so move it quickly and evenly. At 4,000 and 8,000 Hz, PC load and the browser can show slightly lower numbers than the setting.",
   packs:"Batteries",use_this:"Use this battery",pack_name_ph:"Name, e.g. Purple",pack:"Battery",in_use:"in use",per_charge:"per charge",collecting:"collecting data",use_pack:"Use battery",
@@ -283,7 +402,7 @@ const T={
   g_extras:"Extras",widget:"Mini widget",widget_sub:"Small always-visible battery pill. Drag it anywhere, double-click opens KeyTray",
   widget_hide_fullscreen:"Hide widget in full screen",session_summary:"Summary after games",session_summary_sub:"Time, battery, distance and clicks when the game closes",
   update_check:"Check for updates",update_check_sub:"Asks GitHub for the latest version once a day",
-  battery_packs:"Battery A and B",battery_packs_sub:"Compare how long your two batteries last",hotkeys_sub2:"Ctrl+Alt+1–5 profile, Ctrl+Alt+0 next, Ctrl+Alt+K opens KeyTray",
+  battery_packs:"Battery A and B",battery_packs_sub:"Compare how long your two batteries last",
   theme:"Theme",theme_auto:"Automatic",theme_light:"Light",theme_dark:"Dark",version:"Version",profiles:"Profiles",connection:"Connection",license:"License",no_rules:"No rules yet",overview:"Overview",rules:"Game rules",settings:"Settings",stats:"Statistics",about:"About",battery:"Battery",profile:"Profile",mouse:"Mouse",
   polling:"Polling rate",usage:"Usage today",other_devices:"Other Keychron devices",next_profile:"Next profile",swapped:"I just swapped the battery",
   charging:"Charging",left:"left",connected:"Connected",not_connected:"Not connected",sleeping:"Mouse is sleeping",awake:"Awake",via_dock:"Via TurboLink 8K",wired:"Wired",
@@ -310,10 +429,12 @@ const ICONS={overview:'<path d="M12 3c4.4 0 7 3 7 7.5v4c0 4-3 6.5-7 6.5s-7-2.5-7
  rules:'<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7 11v3M5.5 12.5h3M15.5 12h.01M18 13.5h.01"/>',
  settings:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
  test:'<path d="M3 12h3l2-6 4 12 3-9 2 3h4"/>',
- stats:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',about:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>'};
+ stats:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+ help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.2-2.5 3.9M12 17h.01"/>',about:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>'};
 function nav(){$("nav").innerHTML=Object.keys(ICONS).map(k=>`<button data-sec="${k}" class="${k==sec?"on":""}" ${k==sec?'aria-current="page"':""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg>${tr(k)}</button>`).join("");
  $("nav").querySelectorAll("button").forEach(b=>b.onclick=()=>{sec=b.dataset.sec;document.querySelectorAll(".page").forEach(s=>s.classList.toggle("on",s.id=="p-"+sec));nav();
-  if(sec=="stats")$("reportFrame").src=reportUrl()})}
+  if(sec=="stats")$("reportFrame").src=reportUrl();if(sec=="help")$("helpFrame").src=helpUrl()})}
+function helpUrl(){return "/help?t="+encodeURIComponent(TOKEN)+"&lang="+(L=="da"?"da":"en")+"&theme="+curTheme()}
 function toast(msg,err){const t=$("toast");t.textContent=msg;t.className="toast"+(err?" err":"");t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",2800)}
 async function post(path,body,errMsg){try{const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json","X-KeyTray-Token":TOKEN},body:JSON.stringify(body)});
  const j=await r.json();if(!j.ok)toast(errMsg||j.error||"Error",1);setTimeout(load,350);return j.ok}catch(e){toast(String(e),1)}}
@@ -325,15 +446,18 @@ function seg(el,items,cur,onPick,disabled){el.classList.toggle("dis",!!disabled)
  const key=items.map(x=>x.join(":")).join()+"|"+cur;if(el._k===key)return;el._k=key;
  el.innerHTML=items.map(([v,l])=>`<button data-v="${v}" class="${v==cur?"on":""}" aria-pressed="${v==cur}">${l}</button>`).join("");
  el.querySelectorAll("button").forEach(b=>b.onclick=()=>onPick(b.dataset.v))}
-const THEMES=["auto","light","dark"],TICON={auto:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor"/>',
+const HUB_THEMES=[["dark-blue", "Dark Blue", "dark"], ["midnight-purple", "Midnight Purple", "dark"], ["cyberpunk-neon", "Cyberpunk Neon", "dark"], ["emerald-matrix", "Emerald Matrix", "dark"], ["sunset-orange", "Sunset Orange", "dark"], ["light-clean", "Light Clean", "light"], ["nordic-frost", "Nordic Frost", "dark"], ["crimson-red", "Crimson Red", "dark"], ["monokai-pro", "Monokai Pro", "dark"], ["dracula", "Dracula", "dark"], ["red-plumber", "Red Plumber", "dark"], ["green-pipe", "Green Pipe", "dark"], ["lava-castle", "Lava Castle", "dark"], ["golden-star", "Golden Star", "dark"], ["threatlab-4k", "ThreatLab 4K", "dark"], ["cobalt-glass", "Cobalt Glass", "dark"], ["pure-black", "Pure Black", "dark"], ["autumn-gold", "Autumn Gold", "dark"], ["catppuccin", "Catppuccin", "dark"], ["coffee-warm", "Coffee Warm", "dark"], ["deep-forest", "Deep Forest", "dark"], ["gruvbox-retro", "Gruvbox Retro", "dark"], ["deep-ocean", "Deep Ocean", "dark"], ["rose-pine", "Rosé Pine", "dark"], ["solarized", "Solarized", "dark"], ["synthwave-84", "Synthwave '84", "dark"], ["electric-blue", "Electric Blue", "dark"]];
+const THEMES=["auto","light","dark"],HUB=Object.fromEntries(HUB_THEMES.map(t=>[t[0],t])),TICON={
+ hub:'<circle cx="8" cy="9" r="2"/><circle cx="15" cy="7.5" r="2"/><circle cx="17" cy="14" r="2"/><path d="M12 21a9 9 0 1 1 9-9c0 2-1.5 3-3 3h-2a2 2 0 0 0-1.5 3.3A1.6 1.6 0 0 1 12 21Z"/>',auto:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor"/>',
  light:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
  dark:'<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/>'};
-function applyTheme(t){document.documentElement.dataset.theme=t;
- $("themeBtn").innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">${TICON[t]}</svg>${tr("theme")}: ${tr("theme_"+t)}`;
- $("themeBtn").setAttribute("aria-label",`${tr("theme")}: ${tr("theme_"+t)}`)}
-$("themeBtn").onclick=()=>{const cur=document.documentElement.dataset.theme,next=THEMES[(THEMES.indexOf(cur)+1)%3];applyTheme(next);
- if(sec=="stats")$("reportFrame").src=reportUrl();post("/api/setting",{key:"theme",value:next})};
-function curTheme(){const t=document.documentElement.dataset.theme;return t=="auto"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):t}
+const themeName=t=>HUB[t]?HUB[t][1]:tr("theme_"+t);
+function applyTheme(t){if(!THEMES.includes(t)&&!HUB[t])t="auto";document.documentElement.dataset.theme=t;
+ $("themeBtn").innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">${TICON[HUB[t]?"hub":t]}</svg>${tr("theme")}: ${esc(themeName(t))}`;
+ $("themeBtn").setAttribute("aria-label",`${tr("theme")}: ${themeName(t)}`)}
+$("themeBtn").onclick=()=>{const cur=document.documentElement.dataset.theme,next=THEMES.includes(cur)?THEMES[(THEMES.indexOf(cur)+1)%3]:"auto";applyTheme(next);
+ if(sec=="stats")$("reportFrame").src=reportUrl();if(sec=="help")$("helpFrame").src=helpUrl();post("/api/setting",{key:"theme",value:next})};
+function curTheme(){const t=document.documentElement.dataset.theme;if(HUB[t])return HUB[t][2];return t=="auto"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):t}
 function reportUrl(){return "/report?t="+encodeURIComponent(TOKEN)+"&theme="+curTheme()+"&r="+Date.now()}
 function render(){const s=S,i=s.info||{},st=s.settings;L=s.lang;staticText();nav();applyTheme(st.theme||"auto");
  $("pad").textContent=tr("t_pad");$("tMethod").textContent=rawOk?tr("t_raw"):tr("t_coalesced");
@@ -358,7 +482,8 @@ function render(){const s=S,i=s.info||{},st=s.settings;L=s.lang;staticText();nav
  $("updBanner").classList.toggle("hidden",!s.update);if(s.update)$("updTxt").textContent=tr("update_ready").replace("{v}",s.update.version);
  const pk=s.packs||{};$("packCard").classList.toggle("hidden",!st.battery_packs);
  $("packs").innerHTML=["A","B"].map(p=>{const d=(pk.packs||{})[p]||{};return `<div class="pack ${pk.current==p?"on":""}" style="${d.color?`--pc:${d.color}`:""}"><b>${esc(d.label||tr("pack")+" "+p)}</b>${pk.current==p?` <span class="small muted">${tr("in_use")}</span>`:""}
-  <div class="v">${d.runtime?d.runtime+" "+tr("h"):"–"}</div><div class="small muted">${d.runtime?tr("per_charge"):tr("collecting")}</div>
+  <div class="v">${d.runtime?f1(d.runtime)+" "+tr("h"):"–"}</div><div class="small muted">${d.runtime?tr("per_charge"):tr("collecting")}</div>
+  <div class="small muted" style="margin-top:4px">${nf(d.swaps||0)} ${tr("charges")}${trendTxt(d.trend)?", "+trendTxt(d.trend):""}</div>${sparkSvg(d.history||[],d.color)}
   ${pk.current!=p?`<button class="link" style="margin:6px 0 0" data-act="pack_${p.toLowerCase()}">${tr("use_this")}</button>`:""}</div>`}).join("");
  $("packWarn").classList.toggle("hidden",!pk.worn);if(pk.worn)$("packWarn").textContent=tr("pack_worn").replace("{p}",pk.worn);bindActs($("packs"));
  $("sessCard").classList.toggle("hidden",!st.session_summary);
@@ -371,7 +496,9 @@ function render(){const s=S,i=s.info||{},st=s.settings;L=s.lang;staticText();nav
   const curCol=p=>((S.settings.profile_colors||{})[p]||""),curName=p=>(document.querySelector(`[data-pn="${p}"]`)||{}).value||"";
   $("profMeta").querySelectorAll("[data-pn]").forEach(el=>el.onchange=()=>post("/api/profile_meta",{n:+el.dataset.pn,name:el.value,color:curCol(el.dataset.pn)}).then(ok=>ok&&toast(tr("saved"))));
   $("profMeta").querySelectorAll("[data-pc]").forEach(el=>el.onclick=()=>{const p=el.dataset.pc,c=curCol(p).toLowerCase()==el.dataset.c.toLowerCase()?"":el.dataset.c;
-   post("/api/profile_meta",{n:+p,name:curName(p),color:c})})}
+   (S.settings.profile_colors=S.settings.profile_colors||{})[p]=c;if(!c)delete S.settings.profile_colors[p];
+   $("profMeta").querySelectorAll(`[data-pc="${p}"]`).forEach(b=>b.classList.toggle("on",!!c&&b.dataset.c.toLowerCase()==c.toLowerCase()));
+   el.blur();post("/api/profile_meta",{n:+p,name:curName(p),color:c}).then(()=>load())})}
  $("nextBtn").classList.toggle("hidden",!s.connected);
  $("pollCard").classList.toggle("hidden",!st.polling_control);
  seg($("pollBtns"),(s.avail_hz||[]).map(h=>[h,nf(h)]),i.polling_hz,v=>post("/api/polling",{hz:+v}),!s.connected);
@@ -380,15 +507,18 @@ function render(){const s=S,i=s.info||{},st=s.settings;L=s.lang;staticText();nav
  $("dockKv").innerHTML=dl([[tr("mouse"),s.sleeping?tr("sleeping"):tr("awake")],[tr("dock_fw"),i.dock_firmware],[tr("last_preset"),s.last_change]]);
  $("spareTxt").textContent=s.spare?`${tr("spare")}: ${s.spare}`:"";$("spareBar").style.width=(s.spare_pct??0)+"%";
  $("usageCard").classList.toggle("hidden",!st.usage_tracking);
- $("usageKv").innerHTML=dl([[tr("distance"),s.usage_today.dist],[tr("clicks"),nf(s.usage_today.clicks)],[tr("total"),s.usage_total]]);
+ $("usageKv").innerHTML=dl([[tr("distance"),s.usage_today.dist],[tr("clicks"),nf(s.usage_today.clicks)],[tr("total"),s.usage_total],
+  [tr("next_milestone"),s.milestone?s.milestone[0].toUpperCase()+s.milestone.slice(1):null]]);
  $("mouseKv").innerHTML=dl([[tr("fw"),i.firmware],[tr("profiles"),i.profile_count],[tr("connection"),i.dock?"TurboLink 8K":(s.connected?tr("wired"):null)]]);
  $("btCard").classList.toggle("hidden",!st.bt_devices);
  $("btList").innerHTML=s.bt.length?dl(s.bt.map(([n,v])=>[n,v+"%"])):`<div class="empty">${tr("none_bt")}</div>`;
  // regler
  const popts=Array.from({length:n},(_,k)=>`<option value="${k+1}">${tr("profile")} ${k+1}</option>`).join("");
  if(document.activeElement?.id!=="defProf")$("defProf").innerHTML=popts;
- if($("newProf").options.length!=n)$("newProf").innerHTML=popts;
- const hz=s.avail_hz||[];if($("newHz").options.length!=hz.length)$("newHz").innerHTML=hz.map(h=>`<option value="${h}">${nf(h)} Hz</option>`).join("");
+ // tegnes kun forfra, når indholdet (fx sproget) har ændret sig, så et valg ikke nulstilles
+ if($("newProf").dataset.k!==popts){const v=$("newProf").value;$("newProf").innerHTML=popts;$("newProf").dataset.k=popts;if(v)$("newProf").value=v}
+ const hz=s.avail_hz||[],hopts=hz.map(h=>`<option value="${h}">${nf(h)} Hz</option>`).join("");
+ if($("newHz").dataset.k!==hopts){const v=$("newHz").value;$("newHz").innerHTML=hopts;$("newHz").dataset.k=hopts;if(v)$("newHz").value=v}
  const rows=(obj,fmt,kind)=>{const e=Object.entries(obj).sort();return e.length?e.map(([x,v])=>`<tr><td class="exe">${esc(x)}</td><td>${fmt(v)}</td><td class="act"><button class="btn quiet danger" data-rm="${esc(x)}" data-kind="${kind}">${tr("remove")}</button></td></tr>`).join(""):`<tr><td class="empty" colspan="3">${tr("no_rules")}</td></tr>`};
  $("profRules").innerHTML=rows(st.game_profiles,v=>`${tr("profile")} ${v}`,"profile");
  $("pollRules").innerHTML=rows(st.polling_rules,v=>`${nf(v)} Hz`,"polling");
@@ -397,7 +527,7 @@ function render(){const s=S,i=s.info||{},st=s.settings;L=s.lang;staticText();nav
  document.querySelectorAll("[data-set]").forEach(el=>{if(document.activeElement===el)return;const v=st[el.dataset.set];if(el.type=="checkbox")el.checked=!!v;else el.value=v});
  settingsUI()}
 function settingsUI(){const st=S.settings,hz=S.avail_hz||[];const langChanged=lastLang!==L;lastLang=L;
- if(!langChanged&&document.activeElement&&$("settingsGrid").contains(document.activeElement))return;
+ const ae=document.activeElement;if(!langChanged&&ae&&$("settingsGrid").contains(ae)&&ae.matches("input,select,textarea"))return;
  const sw=(k,sub)=>`<div class="row"><div class="t"><b>${tr(k)}</b>${sub?`<span>${tr(sub)}</span>`:""}</div><label class="sw"><input type="checkbox" data-k="${k}" ${st[k]?"checked":""} aria-label="${tr(k)}"><i></i></label></div>`;
  const num=(k,min,max,step=1)=>`<div class="row"><div class="t"><b>${tr(k)}</b></div><input type="number" data-k="${k}" data-num="1" value="${st[k]}" min="${min}" max="${max}" step="${step}" aria-label="${tr(k)}"></div>`;
  const sel=(k,opts)=>`<div class="row"><div class="t"><b>${tr(k)}</b></div><select data-k="${k}" aria-label="${tr(k)}">${opts.map(([v,l])=>`<option value="${v}" ${String(st[k])==String(v)?"selected":""}>${l}</option>`).join("")}</select></div>`;
@@ -406,11 +536,20 @@ function settingsUI(){const st=S.settings,hz=S.avail_hz||[];const langChanged=la
  const hzOpts=hz.length?hz:[1000,2000,4000,8000];
  $("settingsGrid").innerHTML=[
   `<div>`+grp("g_general",sel("language",[["auto",tr("lang_auto")],["da","Dansk"],["en","English"]])+sel("icon_style",[["bars",tr("icon_bars")],["number",tr("icon_number")]])+
-   sel("theme",[["auto",tr("theme_auto")],["light",tr("theme_light")],["dark",tr("theme_dark")]])+
+   `<div class="row"><div class="t"><b>${tr("theme")}</b></div><select data-k="theme" aria-label="${tr("theme")}">
+   <optgroup label="KeyTray">${[["auto",tr("theme_auto")],["light",tr("theme_light")],["dark",tr("theme_dark")]].map(([v,l])=>`<option value="${v}" ${st.theme==v?"selected":""}>${l}</option>`).join("")}</optgroup>
+   <optgroup label="ThreatLab Hub">${HUB_THEMES.map(([v,l])=>`<option value="${v}" ${st.theme==v?"selected":""}>${esc(l)}</option>`).join("")}</optgroup></select></div>`+
+   `<div class="row"><div class="t"><b>${tr("bg_image")}</b><span>${tr("bg_image_sub")}</span></div><div class="bgrow">
+    ${st.bg_image?`<img class="bgthumb" src="${bgUrl(st)}" alt="">`:""}<button class="btn" data-bgpick="1">${tr(st.bg_image?"bg_change":"bg_pick")}</button>
+    ${st.bg_image?`<button class="btn quiet" data-act="bg_remove">${tr("bg_remove")}</button>`:""}</div></div>`+
+   (st.bg_image?`<div class="row"><div class="t"><b>${tr("bg_dim")}</b></div><input type="range" min="0" max="90" step="5" value="${st.bg_dim}" data-k="bg_dim" data-num="1" data-live="--bgdim" data-unit="%" aria-label="${tr("bg_dim")}"></div>
+    <div class="row"><div class="t"><b>${tr("bg_blur")}</b></div><input type="range" min="0" max="30" step="1" value="${st.bg_blur}" data-k="bg_blur" data-num="1" data-live="--bgblur" data-unit="px" aria-label="${tr("bg_blur")}"></div>`:"")+
    sel("update_seconds",[[30,"30 "+tr("s")],[60,"1 "+tr("min")],[300,"5 "+tr("min")]])+sw("hotkeys","hotkeys_sub2")+
    `<div class="row"><div class="t"><b>${tr("autostart")}</b></div><label class="sw"><input type="checkbox" data-action="autostart" ${S.autostart?"checked":""} aria-label="${tr("autostart")}"><i></i></label></div>`)+
   grp("g_battery",num("low_battery_warning",5,50)+sw("spare_battery_reminder")+num("spare_charge_hours",0.5,8,0.5)+sw("battery_packs","battery_packs_sub")+packEditor()+sw("usage_tracking","usage_sub")+sw("bt_devices"))+
-  grp("g_extras",sw("widget","widget_sub")+sw("widget_hide_fullscreen")+sw("session_summary","session_summary_sub")+sw("update_check","update_check_sub"))+`</div>`,
+  grp("g_extras",sw("widget","widget_sub")+sw("widget_hide_fullscreen")+sw("session_summary","session_summary_sub")+sw("pregame_warning","pregame_warning_sub")+sw("milestones","milestones_sub")+sw("weekly_summary","weekly_summary_sub")+
+   sw("native_window","native_window_sub")+sw("update_check","update_check_sub")+
+   `<div style="margin-top:14px"><button class="btn" data-act="weekly_now">${tr("weekly_now")}</button></div>`)+`</div>`,
   `<div>`+grp("g_notify",sw("notify_profile_change")+sw("notify_full_charge")+sw("osd")+sw("quiet_in_games","quiet_sub")+sw("osd_low_battery"))+
   grp("g_polling",sw("polling_control")+sel("desktop_polling",[[0,tr("no_change")],...hzOpts.map(h=>[h,nf(h)+" Hz"])])+sw("battery_saver")+num("battery_saver_below",5,50)+
    sel("battery_saver_hz",hzOpts.map(h=>[h,nf(h)+" Hz"])))+
@@ -420,16 +559,27 @@ function settingsUI(){const st=S.settings,hz=S.avail_hz||[];const langChanged=la
  $("settingsGrid").querySelectorAll("[data-k]").forEach(el=>el.onchange=()=>{let v=el.type=="checkbox"?el.checked:el.value;
   if(el.dataset.num||/^-?\d+(\.\d+)?$/.test(v))v=Number(v);post("/api/setting",{key:el.dataset.k,value:v}).then(ok=>ok&&toast(tr("saved")))});
  $("settingsGrid").querySelectorAll("[data-action]").forEach(el=>el.onchange=()=>post("/api/action",{name:el.dataset.action}));
+ $("settingsGrid").querySelectorAll("[data-live]").forEach(el=>el.oninput=()=>document.body.style.setProperty(el.dataset.live,el.value+el.dataset.unit));
+ $("settingsGrid").querySelectorAll("[data-bgpick]").forEach(el=>el.onclick=()=>$("bgFile").click());
  bindPackEditor($("settingsGrid"));
  bindActs($("settingsGrid"))}
 const PSW=["#E2457E","#9B5CF0","#5CA8F2","#7FE0C8","#FFA24C","#9D96B3"];
 function packEditor(){const pk=(S.packs||{}).packs||{};return ["A","B"].map(p=>{const d=pk[p]||{},col=(d.color||"").toLowerCase();
- return `<div class="packrow"><span class="tag">${tr("pack")} ${p}</span><input type="text" maxlength="20" value="${esc(d.name||"")}" placeholder="${tr("pack_name_ph")}" data-packn="${p}" aria-label="${tr("pack")} ${p}">
+ return `<div class="packrow"><span class="tag" data-packtag="${p}" style="${d.color?`color:${d.color}`:""}">${tr("pack")} ${p}</span><input type="text" maxlength="20" value="${esc(d.name||"")}" placeholder="${tr("pack_name_ph")}" data-packn="${p}" aria-label="${tr("pack")} ${p}">
  <div class="swatches">${PSW.map(c=>`<button style="background:${c}" class="${col==c.toLowerCase()?"on":""}" data-packc="${p}" data-c="${c}" aria-label="${c}"></button>`).join("")}</div></div>`}).join("")}
 function bindPackEditor(root){const curC=p=>(((S.packs||{}).packs||{})[p]||{}).color||"",curN=p=>(root.querySelector(`[data-packn="${p}"]`)||{}).value||"";
- root.querySelectorAll("[data-packn]").forEach(el=>el.onchange=()=>post("/api/pack_meta",{p:el.dataset.packn,name:el.value,color:curC(el.dataset.packn)}).then(ok=>ok&&toast(tr("saved"))));
+ root.querySelectorAll("[data-packn]").forEach(el=>el.onchange=()=>post("/api/pack_meta",{p:el.dataset.packn,name:el.value,color:curC(el.dataset.packn)}).then(ok=>{if(ok){toast(tr("saved"));load()}}));
  root.querySelectorAll("[data-packc]").forEach(el=>el.onclick=()=>{const p=el.dataset.packc,c=curC(p).toLowerCase()==el.dataset.c.toLowerCase()?"":el.dataset.c;
-  post("/api/pack_meta",{p,name:curN(p),color:c})})}
+  const pk=((S.packs=S.packs||{}).packs=S.packs.packs||{});(pk[p]=pk[p]||{}).color=c||null;
+  root.querySelectorAll(`[data-packc="${p}"]`).forEach(b=>b.classList.toggle("on",!!c&&b.dataset.c.toLowerCase()==c.toLowerCase()));
+  const tag=root.querySelector(`[data-packtag="${p}"]`);if(tag)tag.style.color=c||"";
+  el.blur();post("/api/pack_meta",{p,name:curN(p),color:c}).then(()=>load())})}
+function renderGames(gs){$("gameHead").classList.toggle("hidden",!gs.length);
+ $("gameList").innerHTML=gs.map(g=>`<div><dt>${esc(g.label)} <span class="small">${nf(g.sessions)} ${tr("sessions_n")}</span></dt><dd>${esc(g.play)}<small>${g.meters>=1000?f1(g.meters/1000)+" km":nf(g.meters)+" m"}${g.drain_h?", "+f1(g.drain_h)+" "+tr("per_h"):""}</small></dd></div>`).join("")}
+function trendTxt(t){return t==null?"":Math.abs(t)<5?tr("trend_stable"):(t<0?tr("trend_down"):tr("trend_up")).replace("{p}",Math.abs(t))}
+function sparkSvg(v,c){if(v.length<2)return"";const lo=Math.min(...v)*.9,hi=Math.max(...v)*1.05,r=hi-lo||1;
+ const pts=v.map((x,k)=>`${(k/(v.length-1)*100).toFixed(1)},${(30-(x-lo)/r*30).toFixed(1)}`).join(" ");
+ return `<svg class="pk-spark" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${c||"var(--mint)"}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`}
 function bindActs(root){root.querySelectorAll("[data-act]").forEach(el=>el.onclick=()=>post("/api/action",{name:el.dataset.act}))}
 document.querySelectorAll("[data-set]").forEach(el=>el.onchange=()=>{let v=el.type=="checkbox"?el.checked:el.value;if(/^\d+$/.test(v))v=+v;post("/api/setting",{key:el.dataset.set,value:v})});
 const exeOk=e=>/^[\w .()+-]+\.exe$/i.test(e);
@@ -451,6 +601,57 @@ setInterval(()=>{if(sec!=="test")return;const now=performance.now(),win=250;tTim
  tHist.push(hz);tHist=tHist.slice(-100);const ctx=spark.getContext("2d"),w=spark.width=spark.clientWidth*devicePixelRatio,h=spark.height=70*devicePixelRatio;
  const top=Math.max(1000,...tHist)*1.1;ctx.clearRect(0,0,w,h);ctx.strokeStyle="#FFA24C";ctx.lineWidth=2*devicePixelRatio;ctx.shadowColor="#FFA24C";ctx.shadowBlur=8;ctx.beginPath();
  tHist.forEach((v,k)=>{const x=k/(100-1)*w,y=h-v/top*h;k?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()},100);
-async function load(){try{const r=await fetch("/api/state",{headers:{"X-KeyTray-Token":TOKEN}});if(r.ok){S=await r.json();render()}}catch(e){}}
+// ---------- egen baggrund ----------
+const bgUrl=st=>`/background?t=${encodeURIComponent(TOKEN)}&v=${st.bg_version||0}`;
+function applyBg(st){const b=document.body;b.classList.toggle("hasbg",!!st.bg_image);if(!st.bg_image)return;
+ b.style.setProperty("--bgimg",`url("${bgUrl(st)}")`);
+ if(!document.activeElement||!document.activeElement.dataset||!document.activeElement.dataset.live){
+  b.style.setProperty("--bgdim",(st.bg_dim??55)+"%");b.style.setProperty("--bgblur",(st.bg_blur??0)+"px")}}
+$("bgFile").onchange=async()=>{const f=$("bgFile").files[0];$("bgFile").value="";if(!f)return;
+ if(f.size>15*1024*1024){toast(tr("bg_too_big"),1);return}
+ toast(tr("bg_uploading"));
+ try{const r=await fetch("/api/background",{method:"POST",headers:{"Content-Type":f.type||"application/octet-stream","X-KeyTray-Token":TOKEN},body:f});
+  const j=await r.json();if(j.ok){toast(tr("saved"));document.activeElement&&document.activeElement.blur();load()}else toast(j.error||"Error",1)}catch(e){toast(String(e),1)}};
+// ---------- KeyTray Wrapped ----------
+let wrP="month";
+function wrShow(on){$("wrView").classList.toggle("hidden",!on);$("reportFrame").classList.toggle("hidden",on);$("wrOpen").classList.toggle("hidden",on);if(on)wrLoad()}
+function wrLoad(){$("wrSeg").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.p==wrP));
+ $("wrImg").src=`/wrapped.png?t=${encodeURIComponent(TOKEN)}&period=${wrP}&r=${Date.now()}`}
+$("wrOpen").onclick=()=>wrShow(true);$("wrClose").onclick=()=>wrShow(false);
+$("wrSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>{wrP=b.dataset.p;wrLoad()});
+$("wrSave").onclick=()=>post("/api/wrapped_save",{period:wrP}).then(ok=>ok&&toast(tr("wr_saved")));
+// ---------- klik-test ----------
+const cpsPad=$("cpsPad"),rxPad=$("rxPad"),loc=()=>L=="da"?"da-DK":"en-US",f1=v=>v.toLocaleString(loc(),{maximumFractionDigits:1});
+let cps={state:"idle",n:0,t0:0,timer:null},rx={state:"idle",go:0,to:null,list:[]};
+async function postScore(kind,value){await post("/api/score",{kind,value});load()}
+function cpsDone(){clearInterval(cps.timer);const v=Math.round(cps.n/5*10)/10;cps.state="done";
+ $("cpsRes").innerHTML=`${f1(v)}<small>/s</small>`;cpsPad.className="tpad";cpsPad.dataset.res="1";cpsPad.textContent=tr("cps_done").replace("{v}",f1(v));
+ postScore("cps",v);setTimeout(()=>{cps.state="idle"},700)}
+cpsPad.addEventListener("pointerdown",e=>{if(e.button!==0)return;e.preventDefault();
+ if(cps.state==="idle"){cps={state:"run",n:1,t0:performance.now(),timer:setInterval(()=>{if(performance.now()-cps.t0>=5000)cpsDone()},20)};
+  cpsPad.className="tpad go";cpsPad.textContent="1";return}
+ if(cps.state==="run"){cps.n++;cpsPad.textContent=cps.n}});
+// ---------- reaktionstid ----------
+rxPad.addEventListener("pointerdown",e=>{if(e.button!==0)return;e.preventDefault();
+ if(rx.state==="wait"){clearTimeout(rx.to);rx.state="idle";rxPad.className="tpad early";rxPad.dataset.res="1";rxPad.textContent=tr("rx_early");return}
+ if(rx.state==="go"){const ms=Math.round(e.timeStamp-rx.go);rx.state="idle";rx.list=[...rx.list,ms].slice(-5);
+  rxPad.className="tpad";rxPad.dataset.res="1";rxPad.textContent=tr("rx_res").replace("{v}",nf(ms));
+  $("rxAvg").innerHTML=`${nf(Math.round(rx.list.reduce((a,b)=>a+b,0)/rx.list.length))}<small>ms</small>`;if(ms>=80)postScore("reaction",ms);return}
+ rx.state="wait";rxPad.className="tpad wait";rxPad.textContent=tr("rx_wait");
+ rx.to=setTimeout(()=>{rxPad.className="tpad ready";rxPad.textContent=tr("rx_go");requestAnimationFrame(t=>{rx.go=t;rx.state="go"})},1500+Math.random()*2500)});
+function testText(){if(cps.state==="idle"&&!cpsPad.dataset.res)cpsPad.textContent=tr("cps_start");if(rx.state==="idle"&&!rxPad.dataset.res)rxPad.textContent=tr("rx_start");
+ const sc=S&&S.scores||{};$("cpsBest").innerHTML=sc.cps?`${f1(sc.cps)}<small>/s</small>`:"–";$("rxBest").innerHTML=sc.reaction?`${nf(sc.reaction)}<small>ms</small>`:"–"}
+// ---------- sensitivitet ----------
+function sensCalc(){const s=parseFloat($("sensIn").value),d=+$("dpiIn").value,n=+$("dpiNew").value;
+ const r=v=>v.toLocaleString(loc(),{maximumFractionDigits:3});
+ if(!(s>0&&d>0)){$("sensRes").textContent="–";$("edpi").textContent="–";$("sensTable").innerHTML="";return}
+ $("sensRes").textContent=n>0?r(s*d/n):"–";$("edpi").textContent=nf(Math.round(s*d));
+ $("sensTable").innerHTML=dl([400,800,1000,1600,3200].filter(x=>x!==d).map(x=>[nf(x)+" DPI",r(s*d/x)]))}
+["sensIn","dpiIn","dpiNew"].forEach(id=>$(id).addEventListener("input",sensCalc));
+$("sensIn").addEventListener("change",()=>{const v=parseFloat($("sensIn").value);if(v>0)post("/api/setting",{key:"game_sens",value:v})});
+function sensFill(){if(!S)return;const a=document.activeElement;
+ if(!$("dpiIn").value&&a!==$("dpiIn")&&S.info&&S.info.dpi)$("dpiIn").value=S.info.dpi;
+ if(!$("sensIn").value&&a!==$("sensIn")&&S.settings.game_sens>0)$("sensIn").value=S.settings.game_sens;sensCalc()}
+async function load(){try{const r=await fetch("/api/state",{headers:{"X-KeyTray-Token":TOKEN}});if(r.ok){S=await r.json();render();applyBg(S.settings);testText();sensFill();renderGames(S.game_stats||[])}}catch(e){}}
 load();setInterval(load,2000);
 </script></body></html>

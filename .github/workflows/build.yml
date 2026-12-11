@@ -24,7 +24,11 @@ jobs:
         run: >
           pyinstaller --noconfirm --noconsole --onefile --name KeyTray
           --icon assets/keytray.ico --version-file version_info.txt
-          --add-data "src/protocol.json;." --add-data "src/ui.html;." --paths src src/app.py
+          --add-data "src/protocol.json;." --add-data "src/ui.html;."
+          --add-data "docs/MANUAL.md;docs" --add-data "docs/MANUAL.da.md;docs" --add-data "docs/manual;docs/manual"
+          --collect-all webview --paths src src/app.py
+      - name: Manual as PDF
+        run: python tools/build_manual.py
       - uses: actions/upload-artifact@v4
         with:
           name: KeyTray
@@ -33,4 +37,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/KeyTray.exe
+          files: |
+            dist/KeyTray.exe
+            docs/KeyTray-Manual.pdf
+            docs/KeyTray-Manual-da.pdf

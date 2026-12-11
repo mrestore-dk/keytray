@@ -8,6 +8,10 @@ Made by <a href="https://github.com/mrestore-dk"><b>mrestore</b></a> · MIT Lice
 
 <p align="center"><img src="docs/screenshots/app.png" width="760" alt="KeyTray window"></p>
 
+## Manual
+
+Read the [KeyTray manual](docs/MANUAL.md) ([dansk](docs/MANUAL.da.md)). It is also in the app under **Help**, and as PDF ([English](docs/KeyTray-Manual.pdf), [dansk](docs/KeyTray-Manual-da.pdf)) with every release.
+
 ## Screenshots
 
 | Tray menu |
@@ -36,7 +40,8 @@ Made by <a href="https://github.com/mrestore-dk"><b>mrestore</b></a> · MIT Lice
 
 **App window**
 - Left-click the tray icon (or *Open KeyTray*) to open a full window with overview, game rules, settings and statistics. It runs locally in Edge app mode on 127.0.0.1 with a random access key, so nothing extra needs to be installed
-- **Light, dark or automatic theme** that follows Windows. The battery report follows the theme too
+- **Light, dark or automatic theme** that follows Windows, plus 27 themes from ThreatLab Hub (e.g. ThreatLab 4K, Cobalt Glass, Dracula, Catppuccin, Synthwave '84). The battery report follows the theme too
+- **Custom background**: use your own image behind the window, with darken and blur so the text stays readable. The image is stored on your PC only, scaled down and without metadata such as GPS position
 
 **Battery and status**
 - **Battery in the tray**: 5-step battery icon or percentage, charging indicator, tooltip and estimated time left
@@ -59,11 +64,19 @@ Made by <a href="https://github.com/mrestore-dk"><b>mrestore</b></a> · MIT Lice
 
 **Other**
 - **Polling rate test**: measure the report rate Windows actually receives
+- **Click and reaction test**: clicks per second and reaction time, with personal bests
+- **Sensitivity calculator**: convert your in-game sensitivity when you change DPI, with eDPI
 - **Game session summary**: time, battery, distance and clicks when a game closes
-- **Battery A and B**: give each swappable battery a name and color (e.g. pink and purple), compare how long they last and spot a worn battery
+- **Statistics per game**: hours, sessions, distance and battery use per hour for each game
+- **Warning before you play** (optional): if you usually play around a certain time and the battery won't last that long, KeyTray tells you in advance
+- **KeyTray Wrapped**: your month, year or all time as an image, ready to share
+- **DPI on screen** when you change DPI with the button on the mouse, including which step you are on
+- **Battery A and B**: give each swappable battery a name and color (e.g. pink and purple), compare how long they last and spot a worn battery. Charges per battery and a graph of hours per charge over time show if a battery is wearing out
+- **Milestones** (optional): a notification when your mouse has traveled a marathon or reached 1 million clicks
+- **Weekly summary** (optional): Sunday evening, play time, distance, clicks and battery swaps for the week
 - **Mini widget**: small always-on-top battery pill, hidden in full-screen games
 - **Profile names and colors** used in the menu, OSD and statistics
-- **Ctrl+Alt+K** opens the window
+- **Ctrl+Alt+B** shows the battery on top of your game, **Ctrl+Alt+K** opens the window. It opens in its own WebView2 window (built into Windows 10 and 11), or in Edge if WebView2 is missing
 - **Update check** (optional) against GitHub Releases
 - **Light control** (experimental, opt-in): turn the light off/on and a night mode schedule. Only the brightness is changed
 - **Other Keychron devices**: battery for Keychron devices connected over Bluetooth, as reported by Windows (not available in 2.4G or wired mode)
@@ -84,11 +97,12 @@ Or run it from source: `pip install -r requirements.txt` and `pythonw src\app.py
 
 ## Code signing
 
-Windows releases are signed through the [SignPath Foundation](https://signpath.org) open source program (application submitted, signed releases will follow once approved).
+`KeyTray.exe` is not code signed yet, so Windows SmartScreen may warn the first time you run it (**More info → Run anyway**). To check that you have the right file:
 
-Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+- Every release is built from this repository by GitHub Actions, not on a personal PC
+- The release notes list the file's SHA256 checksum and a VirusTotal scan. Check the checksum in PowerShell with `Get-FileHash .\KeyTray.exe`
 
-See [CODE_SIGNING.md](CODE_SIGNING.md) for the code signing policy and [PRIVACY.md](PRIVACY.md) for the privacy policy. KeyTray does not send any data about you anywhere. The only network request is an optional daily update check against GitHub.
+See [CODE_SIGNING.md](CODE_SIGNING.md) for details and [PRIVACY.md](PRIVACY.md) for the privacy policy. KeyTray does not send any data about you anywhere. The only network request is an optional daily update check against GitHub.
 
 ## How it works
 
@@ -109,6 +123,31 @@ Via the TurboLink dock, `02 00` answers for the dock and `02 01` for the mouse, 
 By default KeyTray **only reads status and switches the active profile**. Polling rate and light control are opt-in, and then KeyTray only picks one of the polling steps already saved on the mouse and only changes the light's brightness. KeyTray never changes DPI, buttons, actuation or firmware, and only sends commands that Keychron Launcher itself uses (listed in `protocol.json`).
 
 If a firmware update changes the protocol, put an updated `protocol.json` in `%APPDATA%\KeyTray`; it overrides the built-in one. `tools/capture_webhid.js` can capture Launcher's HID traffic from the browser console.
+
+## Command line
+
+Control a running KeyTray from Stream Deck, AutoHotkey or a shortcut:
+
+```
+KeyTray.exe --profile 2        switch to profile 2
+KeyTray.exe --next-profile     next profile
+KeyTray.exe --polling 4000     polling rate (only steps saved on the mouse)
+KeyTray.exe --battery          show the battery on screen
+KeyTray.exe --open             open the KeyTray window
+KeyTray.exe --wrapped          save this month's KeyTray Wrapped to Documents
+```
+
+Exit code 0 = done, 1 = error, 2 = KeyTray is not running.
+
+## Development
+
+```
+pip install -r requirements-dev.txt
+pytest          # runs without Windows or a mouse, using a simulated G6 HE + TurboLink 8K
+ruff check src tests
+```
+
+The tests run automatically on GitHub for every push and pull request.
 
 ## settings.json
 

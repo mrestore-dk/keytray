@@ -5,7 +5,6 @@ Kun enheder fra Keychron (VID 3434) tælles med. Data gemmes kun lokalt i usage.
 """
 from __future__ import annotations
 
-import json
 import logging
 import math
 import os
@@ -15,6 +14,8 @@ from datetime import date
 from pathlib import Path
 from typing import Callable
 
+import storage
+
 log = logging.getLogger("keytray.usage")
 INCH_M = 0.0254
 
@@ -23,10 +24,7 @@ class UsageStore:
     def __init__(self, path: Path):
         self.path = path
         self.lock = threading.Lock()
-        try:
-            self.days: dict = json.loads(path.read_text(encoding="utf-8"))
-        except Exception:
-            self.days = {}
+        self.days: dict = storage.read_json(path, {})
         self.dirty = False
 
     def add(self, inches: float = 0.0, left: int = 0, right: int = 0, other: int = 0):
@@ -43,12 +41,10 @@ class UsageStore:
         with self.lock:
             if not self.dirty:
                 return
-            data = json.dumps(self.days, indent=1)
+            data = storage.snapshot(self.days)
             self.dirty = False
-        try:
-            self.path.write_text(data, encoding="utf-8")
-        except OSError:
-            log.warning("usage.json could not be written")
+        if not storage.write_json(self.path, data, indent=1):
+            self.dirty = True  # prøv igen næste gang
 
     def today(self) -> dict:
         return self.days.get(date.today().isoformat(), {"inches": 0.0, "left": 0, "right": 0, "other": 0})
@@ -145,7 +141,6 @@ class RawInputCounter:
         LEFT, RIGHT = 0x0001, 0x0004
         OTHERS = 0x0010 | 0x0040 | 0x0100  # midterste, knap 4, knap 5
         raw = RAWINPUT()
-        size = wt.UINT(ctypes.sizeof(RAWINPUT))
         hdr = ctypes.sizeof(RAWINPUTHEADER)
 
         def is_keychron(hdev) -> bool:

@@ -7,7 +7,6 @@ from __future__ import annotations
 import json
 import logging
 import os
-import shutil
 import subprocess
 import sys
 import threading
@@ -26,15 +25,20 @@ from i18n import STRINGS, T
 from protocol import Protocol, ProtocolError, to_hex
 from report import build_report
 from osd import OSD
-from protocol import EventListener, POLL_HZ
+from protocol import EventListener
 from usage import UsageStore, RawInputCounter, format_distance
 import btbattery
+import background
 import backup
+import cli
 from ui_server import UIServer
+import storage
 import updates
+import window
+import wrapped
 
 APP_NAME = "KeyTray"
-APP_VERSION = "1.6.1"
+APP_VERSION = "1.8.2"
 AUTHOR = "mrestore"
 HOMEPAGE = "https://github.com/mrestore-dk/keytray"
 DEVICE_NAME = "Keychron G6 HE"
@@ -53,6 +57,8 @@ def data_dir() -> Path:
 
 
 BUNDLE = bundle_dir()
+# manualen: lagt med i exe-filen, eller docs-mappen i repoet under udvikling
+DOCS = BUNDLE / "docs" if (BUNDLE / "docs" / "MANUAL.md").exists() else BUNDLE.parent / "docs"
 DATA = data_dir()
 SETTINGS_FILE = DATA / "settings.json"
 LOG_FILE = DATA / "keytray.log"
@@ -63,9 +69,25 @@ USAGE_FILE = DATA / "usage.json"
 # protocol.json i datamappen overstyrer den indbyggede (til fremtidige firmwareændringer)
 PROTOCOL_FILE = DATA / "protocol.json" if (DATA / "protocol.json").exists() else BUNDLE / "protocol.json"
 
+DIST_MILESTONES = [(330, "m_eiffel"), (1000, "m_1k"), (5000, "m_5k"), (10000, "m_10k"), (21097, "m_half"),
+                   (42195, "m_marathon"), (100000, "m_100k"), (250000, "m_250k"), (500000, "m_500k"),
+                   (1000000, "m_1000k")]
+CLICK_MILESTONES = [10_000, 50_000, 100_000, 250_000, 500_000, 1_000_000, 2_000_000, 5_000_000, 10_000_000]
+
 DEFAULT_SETTINGS = {
     "language": "auto",
+    # 1.7
+    "milestones": True,                     # besked ved fx 42,2 km eller 1 mio. klik
+    "weekly_summary": True,                 # opsummering søndag aften
+    "game_sens": 0.0,                       # til sensitivitetsberegneren
+    "native_window": True,                  # eget vindue med WebView2 (ellers Edge)
+    # 1.8
+    "pregame_warning": True,                # advarsel før du plejer at spille, hvis batteriet ikke holder
     "theme": "auto",
+    "bg_image": False,                      # egen baggrund i vinduet
+    "bg_version": 0,                        # skifter, når billedet skiftes (så vinduet henter det nye)
+    "bg_dim": 55,                           # mørklægning i procent, så teksten kan læses
+    "bg_blur": 0,                           # sløring i pixels
     # 1.6
     "profile_names": {},                    # fx {"1": "Skrivebord", "2": "BF6"}
     "profile_colors": {},                   # fx {"2": "#FFA24C"}
@@ -114,33 +136,37 @@ logging.basicConfig(filename=LOG_FILE, level=logging.INFO,
 log = logging.getLogger("keytray")
 
 
+# temaer, der har skiftet navn (1.8.1)
+THEME_RENAMES = {"super-mario": "red-plumber", "mario-pipe": "green-pipe", "bowser-castle": "lava-castle",
+                 "star-power": "golden-star", "heimdal-xtp": "electric-blue"}
+
+
 def load_settings() -> dict:
     s = json.loads(json.dumps(DEFAULT_SETTINGS))
-    if SETTINGS_FILE.exists():
-        try:
-            s.update(json.loads(SETTINGS_FILE.read_text(encoding="utf-8")))
-        except Exception:
-            log.exception("settings.json could not be read, using defaults")
+    saved = storage.read_json(SETTINGS_FILE, {})
+    for k, v in saved.items():
+        # en værdi af forkert type (fx håndredigeret) ignoreres, så standarden bruges
+        if k in DEFAULT_SETTINGS and DEFAULT_SETTINGS[k] is not None and v is not None \
+                and not isinstance(v, type(DEFAULT_SETTINGS[k])) \
+                and not (isinstance(DEFAULT_SETTINGS[k], float) and isinstance(v, int)):
+            log.warning("settings.json: %s has the wrong type, using default", k)
+            continue
+        s[k] = v
+    s["theme"] = THEME_RENAMES.get(s.get("theme"), s.get("theme"))
     save_settings(s)
     return s
 
 
 def save_settings(s: dict) -> None:
-    SETTINGS_FILE.write_text(json.dumps(s, indent=2, ensure_ascii=False), encoding="utf-8")
+    storage.write_json(SETTINGS_FILE, s)
 
 
 def load_state() -> dict:
-    try:
-        return json.loads(STATE_FILE.read_text(encoding="utf-8"))
-    except Exception:
-        return {}
+    return storage.read_json(STATE_FILE, {})
 
 
 def save_state(st: dict) -> None:
-    try:
-        STATE_FILE.write_text(json.dumps(st, indent=2), encoding="utf-8")
-    except OSError:
-        pass
+    storage.write_json(STATE_FILE, st)
 
 
 def in_window(now_hm: str, start: str, end: str) -> bool:
@@ -237,7 +263,7 @@ class TrayApp:
         self.session: dict | None = None
         self.update_info: dict | None = None
         self._last_tick = time.time()
-        self.ui = UIServer(self, BUNDLE / "ui.html")
+        self.ui = UIServer(self, BUNDLE / "ui.html", DATA, DOCS)
         self.osd = OSD(self.settings["osd"])
         self.events = EventListener(self.proto, self.on_event)
         self.icon = pystray.Icon(APP_NAME, self._image(), f"{APP_NAME} · {AUTHOR}", self._menu())
@@ -273,7 +299,7 @@ class TrayApp:
         if self.sleeping:
             parts.append(self.t("sleeping"))
         if self.level is not None:
-            b = f"{self.level}%" + (f" ⚡" if self.charging else "")
+            b = f"{self.level}%" + (" ⚡" if self.charging else "")
             rem = self._remaining()
             parts.append(b + (f" ({rem})" if rem and not self.charging else ""))
         if self.profile:
@@ -328,6 +354,7 @@ class TrayApp:
             old = self.profile
             self.info["profile"] = ev["profile"]
             if old and old != ev["profile"]:
+                self.last_profile_osd = time.time()
                 self.osd.show(self.profile_label(ev["profile"]), t("osd_profile_sub"), self.profile_color(ev["profile"]))
                 log.info("Profile changed on device: %s", ev["profile"])
         elif ev["type"] == "base":
@@ -350,12 +377,44 @@ class TrayApp:
                 if changed_dpi or changed_hz:
                     self.last_change = (f"{self.info.get('dpi', '–')} DPI · {self.info.get('polling_hz', '–')} Hz"
                                         f" ({time.strftime('%H:%M')})")
-                    self.osd.show(f"{self.info.get('dpi', '–')} DPI",
-                                  f"{self.info.get('polling_hz', '–')} Hz", "#4cc8c0")
+                    # et profilskift ændrer også DPI; så står profilvisningen alene
+                    if time.time() - getattr(self, "last_profile_osd", 0) > 2:
+                        self.show_dpi_osd()
                 if was_sleeping:
                     self.wake.set()
             self._battery_notifications()
         self._refresh_ui()
+
+    def show_dpi_osd(self):
+        dpi, hz = self.info.get("dpi"), self.info.get("polling_hz")
+        levels = [v for v in getattr(self.proto, "dpi_values", []) if v]
+        sub = [self.t("osd_dpi_step", n=levels.index(dpi) + 1, of=len(levels))] if dpi in levels and len(levels) > 1 else []
+        if hz:
+            sub.append(f"{self.fmt_int(hz)} Hz")
+        self.osd.show(f"{self.fmt_int(dpi) if dpi else '–'} DPI", ", ".join(sub),
+                      self.profile_color(self.profile) or "#7FE0C8")
+
+    def show_battery_osd(self, *_):
+        """Ctrl+Alt+B: batteri oven på spillet, også når skærmvisninger ellers er slået fra."""
+        lvl = self.level
+        if lvl is None:
+            title, sub, col = self.t("osd_batt_none"), "", "#9D96B3"
+        else:
+            title = self.t("osd_batt", level=lvl)
+            if self.charging:
+                sub = self.t("osd_charging")
+            elif self.sleeping:
+                sub = self.t("sleeping")
+            else:
+                rem = self._remaining()
+                sub = self.t("osd_batt_left", left=rem) if rem else ""
+            col = "#7FE0C8" if lvl > 30 else "#F2C14E" if lvl > 15 else "#F06A6A"
+        was = self.osd.enabled
+        self.osd.enabled = True
+        try:
+            self.osd.show(title, sub, col)
+        finally:
+            self.osd.enabled = was
 
     def _battery_notifications(self):
         lvl, lim = self.level, self.settings["low_battery_warning"]
@@ -398,6 +457,7 @@ class TrayApp:
                     self.session["drain"] += drop
                 if self.settings["battery_packs"]:
                     self._pack()["drop"] += drop
+                    self._pack()["c_drop"] = self._pack().get("c_drop", 0) + drop
                     save_state(self.state)
         self.prev_level = lvl
 
@@ -406,7 +466,12 @@ class TrayApp:
         recent = now - self.state.get("last_swap", 0) < 600  # undgå dobbelt skift (manuelt + automatisk)
         self.state["last_swap"] = now
         self.state["spare_notified"] = False
+        if not recent:
+            log_ = self.state.setdefault("swap_log", [])
+            log_.append(int(now))
+            del log_[:-100]
         if self.settings["battery_packs"] and not recent:
+            self._close_cycle(self.state.get("pack", "A"))
             new = "B" if self.state.get("pack", "A") == "A" else "A"
             self.state["pack"] = new
             self._pack()["swaps"] += 1
@@ -420,6 +485,29 @@ class TrayApp:
         packs = self.state.setdefault("packs", {})
         p = p or self.state.setdefault("pack", "A")
         return packs.setdefault(p, {"drop": 0.0, "hours": 0.0, "swaps": 0})
+
+    def _close_cycle(self, p: str):
+        """Gemmer, hvor længe batteri p holdt i den opladning, der lige er slut."""
+        d = self._pack(p)
+        drop, hours = d.get("c_drop", 0), d.get("c_hours", 0)
+        if drop >= 25 and hours >= 1:
+            hist = self.state.setdefault("pack_history", [])
+            hist.append({"p": p, "t": int(time.time()), "runtime": round(hours * 100 / drop, 1)})
+            del hist[:-200]
+        d["c_drop"] = 0
+        d["c_hours"] = 0
+
+    def pack_history(self, p: str) -> list:
+        return [h["runtime"] for h in self.state.get("pack_history", []) if h.get("p") == p][-24:]
+
+    @staticmethod
+    def trend(values: list) -> int | None:
+        """Ændring i procent mellem de første og de seneste målinger (kræver mindst 6)."""
+        if len(values) < 6:
+            return None
+        k = min(3, len(values) // 2)
+        first, last = sum(values[:k]) / k, sum(values[-k:]) / k
+        return round((last - first) / first * 100) if first else None
 
     def pack_label(self, p: str) -> str:
         name = self.settings["pack_names"].get(p, "").strip()
@@ -438,6 +526,7 @@ class TrayApp:
         if self.settings["battery_packs"] and self.connected and not self.sleeping and not self.charging \
                 and self.level is not None and 0 < dt <= 600:
             self._pack()["hours"] += dt / 3600
+            self._pack()["c_hours"] = self._pack().get("c_hours", 0) + dt / 3600
 
     def pack_stats(self) -> dict:
         out = {}
@@ -447,7 +536,8 @@ class TrayApp:
             out[p] = {"label": self.pack_label(p), "color": self.settings["pack_colors"].get(p),
                       "name": self.settings["pack_names"].get(p, ""),
                       "runtime": round(100 / rate, 1) if rate else None, "hours": round(d["hours"], 1),
-                      "swaps": d["swaps"], "rate": round(rate, 2) if rate else None}
+                      "swaps": d["swaps"], "rate": round(rate, 2) if rate else None,
+                      "history": self.pack_history(p), "trend": self.trend(self.pack_history(p))}
         a, b = out["A"]["runtime"], out["B"]["runtime"]
         worn = None
         if a and b and min(a, b) < max(a, b) * 0.85:
@@ -475,12 +565,8 @@ class TrayApp:
                "meters": round((tot["inches"] - s["inches0"]) * 0.0254), "clicks": tot["clicks"] - s["clicks0"]}
         if dur < 120:
             return
-        try:
-            data = json.loads(SESSIONS_FILE.read_text(encoding="utf-8")) if SESSIONS_FILE.exists() else []
-        except Exception:
-            data = []
-        data = (data + [rec])[-300:]
-        SESSIONS_FILE.write_text(json.dumps(data, indent=1), encoding="utf-8")
+        data = (storage.read_json(SESSIONS_FILE, []) + [rec])[-300:]
+        storage.write_json(SESSIONS_FILE, data, indent=1)
         log.info("Session ended: %s", rec)
         if self.settings["session_summary"]:
             self.notify(self.t("session_done", game=rec["game"].removesuffix(".exe"),
@@ -488,10 +574,269 @@ class TrayApp:
                                dist=format_distance(rec["meters"] / 0.0254), clicks=f"{rec['clicks']:,}".replace(",", ".")))
 
     def sessions(self, n: int = 10) -> list:
+        return storage.read_json(SESSIONS_FILE, [])[-n:][::-1]
+
+    # ---------- milepæle ----------
+    def fmt_dist(self, meters: float) -> str:
+        if meters < 1000:
+            return f"{meters:.0f} m"
+        km = meters / 1000
+        txt = f"{km:.0f}" if km >= 100 or abs(km - round(km)) < 0.05 else f"{km:.1f}"
+        return (txt.replace(".", ",") if self.t.lang == "da" else txt) + " km"
+
+    def fmt_int(self, n: int) -> str:
+        return f"{n:,}".replace(",", "." if self.t.lang == "da" else ",")
+
+    def _milestone_tick(self):
+        if not self.settings.get("milestones") or not self.settings.get("usage_tracking"):
+            return
+        if self.settings.get("quiet_in_games") and self.game_active:
+            return  # vent til spillet er lukket, så beskeden ikke går tabt
+        tot = self.usage.totals()
+        meters, clicks = tot["inches"] * 0.0254, tot["clicks"]
+        hit = self.state.get("milestones")
+        if hit is None:  # første gang: markér det, der allerede er nået, uden at sende beskeder
+            self.state["milestones"] = {"dist": max([d for d, _ in DIST_MILESTONES if d <= meters], default=0),
+                                        "clicks": max([c for c in CLICK_MILESTONES if c <= clicks], default=0)}
+            save_state(self.state)
+            return
+        for d, key in DIST_MILESTONES:
+            if hit.get("dist", 0) < d <= meters:
+                hit["dist"] = d
+                save_state(self.state)
+                self.notify(self.t("milestone_dist", dist=self.fmt_dist(d), what=self.t(key)))
+                return
+        for c in CLICK_MILESTONES:
+            if hit.get("clicks", 0) < c <= clicks:
+                hit["clicks"] = c
+                save_state(self.state)
+                self.notify(self.t("milestone_clicks", n=self.fmt_int(c)))
+                return
+
+    def milestone_next(self) -> str | None:
+        if not self.settings.get("milestones") or not self.settings.get("usage_tracking"):
+            return None
+        meters = self.usage.totals()["inches"] * 0.0254
+        for d, key in DIST_MILESTONES:
+            if d > meters:
+                return self.t("milestone_next", what=self.t(key), left=self.fmt_dist(d - meters))
+        return None
+
+    # ---------- ugeopsummering ----------
+    def weekly_text(self) -> str:
+        cutoff = time.time() - 7 * 86400
+        sess = []
+        for s in self.sessions(1000):
+            try:
+                if time.mktime(time.strptime(s["start"], "%Y-%m-%d %H:%M")) >= cutoff:
+                    sess.append(s)
+            except (KeyError, ValueError):
+                pass
+        days = {time.strftime("%Y-%m-%d", time.localtime(time.time() - k * 86400)) for k in range(7)}
+        inches = clicks = 0
+        for day, d in self.usage.days.items():
+            if day in days:
+                inches += d.get("inches", 0)
+                clicks += d.get("left", 0) + d.get("right", 0) + d.get("other", 0)
+        swaps = sum(1 for ts in self.state.get("swap_log", []) if ts >= cutoff)
+        txt = self.t("weekly", dist=self.fmt_dist(inches * 0.0254), clicks=self.fmt_int(clicks), swaps=swaps)
+        if sess:
+            longest = max(sess, key=lambda s: s.get("minutes", 0))
+            play = sum(s.get("minutes", 0) for s in sess)
+            txt += " " + self.t("weekly_play", play=format_hours(play / 60, self.t.lang), n=len(sess)) + " " + \
+                self.t("weekly_longest", game=longest["game"].removesuffix(".exe"),
+                       dur=format_hours(longest.get("minutes", 0) / 60, self.t.lang))
+        return txt
+
+    def _weekly_tick(self):
+        if not self.settings.get("weekly_summary"):
+            return
+        now = time.localtime()
+        if now.tm_wday != 6 or now.tm_hour < 20:
+            return
+        week = time.strftime("%G-W%V", now)
+        if self.state.get("weekly_done") == week:
+            return
+        if self.settings.get("quiet_in_games") and self.game_active:
+            return
+        self.state["weekly_done"] = week
+        save_state(self.state)
+        self.notify(self.weekly_text(), important=True)
+
+    def weekly_now(self, *_):
+        self.notify(self.weekly_text(), important=True)
+
+    # ---------- statistik pr. spil ----------
+    @staticmethod
+    def _session_ts(s: dict) -> float:
         try:
-            return json.loads(SESSIONS_FILE.read_text(encoding="utf-8"))[-n:][::-1]
+            return time.mktime(time.strptime(s["start"], "%Y-%m-%d %H:%M"))
+        except (KeyError, ValueError, OverflowError):
+            return 0.0
+
+    @staticmethod
+    def game_label(exe: str) -> str:
+        name = exe.removesuffix(".exe").removesuffix(".EXE")
+        return name.upper() if len(name) <= 4 else name[:1].upper() + name[1:]
+
+    def game_stats(self, since: float = 0, until: float | None = None) -> list[dict]:
+        """Timer, km, klik og batteriforbrug pr. spil, sorteret efter spilletid."""
+        out: dict[str, dict] = {}
+        for s in self.sessions(1000):
+            ts = self._session_ts(s)
+            if ts < since or (until is not None and ts >= until):
+                continue
+            g = out.setdefault(s["game"], {"game": s["game"], "label": self.game_label(s["game"]), "sessions": 0,
+                                           "minutes": 0, "meters": 0, "clicks": 0, "_drain": 0, "_dmin": 0,
+                                           "longest": 0})
+            mins = s.get("minutes", 0)
+            g["sessions"] += 1
+            g["minutes"] += mins
+            g["meters"] += s.get("meters", 0)
+            g["clicks"] += s.get("clicks", 0)
+            g["longest"] = max(g["longest"], mins)
+            if s.get("drain", 0) > 0 and mins >= 20:
+                g["_drain"] += s["drain"]
+                g["_dmin"] += mins
+        res = []
+        for g in out.values():
+            g["drain_h"] = round(g["_drain"] / (g["_dmin"] / 60), 1) if g["_dmin"] else None
+            g["play"] = format_hours(g["minutes"] / 60, self.t.lang)
+            res.append({k: v for k, v in g.items() if not k.startswith("_")})
+        return sorted(res, key=lambda g: g["minutes"], reverse=True)
+
+    def game_habit(self) -> dict | None:
+        """Hvornår og hvor længe du plejer at spille dit mest spillede spil (seneste 30 dage)."""
+        cutoff = time.time() - 30 * 86400
+        by_game: dict[str, list] = {}
+        for s in self.sessions(1000):
+            if self._session_ts(s) >= cutoff:
+                by_game.setdefault(s["game"], []).append(s)
+        if not by_game:
+            return None
+        game, sess = max(by_game.items(), key=lambda kv: len(kv[1]))
+        if len(sess) < 3:
+            return None
+        starts = sorted(time.localtime(self._session_ts(s)).tm_hour * 60 + time.localtime(self._session_ts(s)).tm_min
+                        for s in sess)
+        mins = sorted(s.get("minutes", 0) for s in sess)
+        drained = [s for s in sess if s.get("drain", 0) > 0 and s.get("minutes", 0) >= 20]
+        rate = (sum(s["drain"] for s in drained) / (sum(s["minutes"] for s in drained) / 60)) if drained else None
+        return {"game": game, "start_min": starts[len(starts) // 2], "minutes": mins[len(mins) // 2],
+                "drain_h": rate}
+
+    def _pregame_tick(self):
+        if not self.settings.get("pregame_warning") or self.game_active or self.charging or self.level is None:
+            return
+        today = time.strftime("%Y-%m-%d")
+        if self.state.get("pregame_day") == today:
+            return
+        h = self.game_habit()
+        if not h or not h["drain_h"]:
+            return
+        now = time.localtime()
+        now_min = now.tm_hour * 60 + now.tm_min
+        if not h["start_min"] - 60 <= now_min <= h["start_min"] + 10:
+            return
+        need = h["minutes"] / 60 * h["drain_h"]
+        if self.level - need >= 10:
+            return
+        self.state["pregame_day"] = today
+        save_state(self.state)
+        self.notify(self.t("pregame", game=self.game_label(h["game"]),
+                           at=f"{h['start_min'] // 60:02d}:{h['start_min'] % 60:02d}",
+                           dur=format_hours(h["minutes"] / 60, self.t.lang), need=round(need), level=self.level),
+                    important=True)
+
+    def wrapped_texts(self, period: str) -> dict:
+        """Tallene til KeyTray Wrapped for 'month', 'year' eller 'all'."""
+        now = time.localtime()
+        if period == "month":
+            since = time.mktime((now.tm_year, now.tm_mon, 1, 0, 0, 0, 0, 0, -1))
+            months = self.t("months").split(",")
+            title, prefix = f"{months[now.tm_mon - 1]} {now.tm_year}", time.strftime("%Y-%m")
+        elif period == "year":
+            since = time.mktime((now.tm_year, 1, 1, 0, 0, 0, 0, 0, -1))
+            title, prefix = str(now.tm_year), str(now.tm_year)
+        else:
+            since, title, prefix = 0, self.t("wr_all"), ""
+        inches = clicks = 0
+        for day, d in self.usage.days.items():
+            if day.startswith(prefix):
+                inches += d.get("inches", 0)
+                clicks += d.get("left", 0) + d.get("right", 0) + d.get("other", 0)
+        meters = inches * 0.0254
+        games = self.game_stats(since)
+        minutes = sum(g["minutes"] for g in games)
+        longest = max((g["longest"] for g in games), default=0)
+        swaps = sum(1 for ts in self.state.get("swap_log", []) if ts >= since)
+        if meters >= 42195:
+            cmp = self.t("wr_cmp_marathons", n=f"{meters / 42195:.1f}".replace(".", "," if self.t.lang == "da" else "."))
+        elif meters >= 1000:
+            cmp = self.t("wr_cmp_marathon_pct", p=round(meters / 42195 * 100))
+        else:
+            cmp = self.t("wr_cmp_eiffel", n=f"{meters / 330:.1f}".replace(".", "," if self.t.lang == "da" else "."))
+        sc = self.state.get("scores", {})
+        dash = "–"
+        return {
+            "period": title, "device": DEVICE_NAME + (" + TurboLink 8K" if self.info.get("dock") else ""),
+            "distance": self.fmt_dist(meters), "distance_cmp": cmp, "clicks": self.fmt_int(clicks),
+            "play": format_hours(minutes / 60, self.t.lang) if minutes else dash,
+            "sessions": self.fmt_int(sum(g["sessions"] for g in games)),
+            "longest": format_hours(longest / 60, self.t.lang) if longest else dash,
+            "swaps": self.fmt_int(swaps), "game": games[0]["label"] if games else dash,
+            "cps": self.t("wr_cps", v=f"{sc['cps']:.1f}".replace(".", "," if self.t.lang == "da" else ".")) if sc.get("cps") else dash,
+            "reaction": f"{sc['reaction']} ms" if sc.get("reaction") else dash,
+            **{k: self.t(k) for k in ("l_distance", "l_clicks", "l_play", "l_sessions", "l_longest", "l_swaps",
+                                       "l_game", "l_cps", "l_reaction")},
+        }
+
+    def build_wrapped(self, period: str = "month") -> Path:
+        self.usage.flush()
+        return wrapped.render({}, self.wrapped_texts(period), DATA / f"wrapped-{period}.png")
+
+    def save_wrapped(self, period: str = "month") -> Path:
+        """Gemmer billedet i Dokumenter og viser det i Stifinder."""
+        src = self.build_wrapped(period)
+        docs = Path(os.environ.get("USERPROFILE", Path.home())) / "Documents"
+        tag = {"month": time.strftime("%Y-%m"), "year": time.strftime("%Y")}.get(period, "all-time")
+        out = docs / f"KeyTray-Wrapped-{tag}.png"
+        docs.mkdir(parents=True, exist_ok=True)
+        out.write_bytes(src.read_bytes())
+        if os.name == "nt":
+            subprocess.Popen(["explorer", "/select,", str(out)])
+        return out
+
+    def wrapped_menu(self, *_):
+        threading.Thread(target=lambda: self._safe(self.save_wrapped, "month"), daemon=True).start()
+
+    def _safe(self, fn, *args):
+        try:
+            return fn(*args)
         except Exception:
-            return []
+            log.exception("%s failed", getattr(fn, "__name__", fn))
+
+    # ---------- egen baggrund ----------
+    def set_background(self, raw: bytes) -> None:
+        background.save(raw, DATA)
+        self.settings["bg_image"] = True
+        self.settings["bg_version"] = int(time.time())
+        save_settings(self.settings)
+        log.info("Custom background saved")
+
+    def remove_background(self) -> None:
+        background.remove(DATA)
+        self.settings["bg_image"] = False
+        save_settings(self.settings)
+
+    # ---------- test-scorer ----------
+    def save_score(self, kind: str, value: float) -> dict:
+        scores = self.state.setdefault("scores", {})
+        better = (lambda new, old: new > old) if kind == "cps" else (lambda new, old: new < old)
+        if kind not in scores or better(value, scores[kind]):
+            scores[kind] = value
+            save_state(self.state)
+        return scores
 
     # ---------- profilnavne ----------
     def profile_label(self, n) -> str:
@@ -695,17 +1040,23 @@ class TrayApp:
             "last_change": self.last_change, "spare": self.spare_status() if i.get("dock") else None,
             "spare_pct": self.spare_pct(),
             "avail_hz": self.avail_hz, "bt": self.bt, "active_game": self.active_game,
-            "usage_today": {"dist": format_distance(today["inches"]),
+            "usage_today": {"dist": self.fmt_dist(today["inches"] * 0.0254),
                             "clicks": today["left"] + today["right"] + today["other"]},
-            "usage_total": format_distance(self.usage.totals()["inches"]),
+            "usage_total": self.fmt_dist(self.usage.totals()["inches"] * 0.0254),
             "autostart": winutil.autostart_enabled(APP_NAME),
             "profile_labels": {str(n): self.profile_label(n) for n in range(1, (i.get("profile_count") or 5) + 1)},
             "sessions": self.sessions(8), "session_active": self.session["game"] if self.session else None,
             "packs": self.pack_stats(), "update": self.update_info,
+            "milestone": self.milestone_next(), "scores": self.state.get("scores", {}),
+            "game_stats": self.game_stats()[:6],
             "settings": self.settings,
         }
 
     def change_setting(self, key: str, value):
+        if key == "bg_dim":
+            value = max(0, min(90, int(value)))
+        elif key == "bg_blur":
+            value = max(0, min(30, int(value)))
         self.settings[key] = value
         if key == "language":
             self.t.set(value)
@@ -787,6 +1138,9 @@ class TrayApp:
         if key == "K":
             self.open_window()
             return
+        if key == "B":
+            self.show_battery_osd()
+            return
         if key == "0":
             self.next_profile(self.t("hotkey"))
         elif key.isdigit() and 1 <= int(key) <= self.profile_count:
@@ -859,6 +1213,9 @@ class TrayApp:
                 self._session_tick(running)
                 self.game_active = self.active_game is not None
                 self._spare_reminder()
+                self._milestone_tick()
+                self._pregame_tick()
+                self._weekly_tick()
                 self._auto_light()
                 if self.settings["auto_profile"] and self.proto.supports("set_profile") and self.connected \
                         and not self.sleeping:
@@ -875,7 +1232,7 @@ class TrayApp:
 
     def apply_hotkeys(self):
         if self.settings["hotkeys"]:
-            self.hotkeys.start("0123456789K")
+            self.hotkeys.start("0123456789KB")
         else:
             self.hotkeys.stop()
 
@@ -1102,6 +1459,7 @@ class TrayApp:
                 [Item(f"{n}: {v}%", None, enabled=False) for n, v in self.bt] or
                 [Item(t("no_bt"), None, enabled=False)])), visible=lambda _: self.settings["bt_devices"]),
             Item(t("battery_report"), self.open_report),
+            Item("KeyTray Wrapped", self.wrapped_menu),
             Item(t("refresh"), lambda *_: self.wake.set()),
             S,
             Item(t("settings"), Menu(
@@ -1200,6 +1558,10 @@ class TrayApp:
 
 
 if __name__ == "__main__":
+    if len(sys.argv) >= 3 and sys.argv[1] == "--window":
+        window.run(sys.argv[2])
+    if cli.is_cli(sys.argv):
+        sys.exit(cli.main(sys.argv, DATA))
     if not winutil.single_instance(APP_NAME):
         sys.exit(0)
     TrayApp().run()
