@@ -25,9 +25,15 @@ from battery import BatteryTracker, format_hours
 from i18n import STRINGS, T
 from protocol import Protocol, ProtocolError, to_hex
 from report import build_report
+from osd import OSD
+from protocol import EventListener, POLL_HZ
+from usage import UsageStore, RawInputCounter, format_distance
+import btbattery
+import backup
+from ui_server import UIServer
 
 APP_NAME = "KeyTray"
-APP_VERSION = "1.1.0"
+APP_VERSION = "1.4.0"
 AUTHOR = "mrestore"
 HOMEPAGE = "https://github.com/mrestore-dk/keytray"
 DEVICE_NAME = "Keychron G6 HE"
@@ -50,6 +56,8 @@ DATA = data_dir()
 SETTINGS_FILE = DATA / "settings.json"
 LOG_FILE = DATA / "keytray.log"
 BATTERY_CSV = DATA / "battery_log.csv"
+STATE_FILE = DATA / "state.json"
+USAGE_FILE = DATA / "usage.json"
 # protocol.json i datamappen overstyrer den indbyggede (til fremtidige firmwareændringer)
 PROTOCOL_FILE = DATA / "protocol.json" if (DATA / "protocol.json").exists() else BUNDLE / "protocol.json"
 
@@ -61,9 +69,31 @@ DEFAULT_SETTINGS = {
     "notify_profile_change": True,
     "notify_full_charge": True,
     "hotkeys": True,
+    "osd": True,
     "auto_profile": True,
     "default_profile": 1,
     "game_profiles": {"bf6.exe": 2},
+    # 1.3
+    "auto_profile_mode": "foreground",      # "foreground" = spillet skal være i forgrunden, "running" = bare køre
+    "quiet_in_games": True,                 # hold almindelige beskeder tilbage, mens et spil er aktivt
+    "osd_low_battery": True,                # batteriadvarsel som OSD oven på spillet
+    "osd_low_battery_levels": [10, 5],
+    "spare_battery_reminder": True,         # påmindelse om, at reservebatteriet i TurboLink bør være fuldt
+    "spare_charge_hours": 2.0,
+    "usage_tracking": True,                 # kilometer- og klik-tæller (gemmes kun lokalt)
+    "bt_devices": True,                     # batteri for andre Keychron-enheder via Bluetooth
+    "bt_filter": "Keychron",
+    "polling_control": False,               # må KeyTray ændre polling-raten?
+    "polling_rules": {"bf6.exe": 8000},
+    "desktop_polling": 0,                   # 0 = rør ikke polling-raten uden for spil
+    "battery_saver": False,
+    "battery_saver_below": 20,
+    "battery_saver_hz": 1000,
+    "light_control": False,                 # må KeyTray ændre lysstyrken? (eksperimentel)
+    "night_light": False,
+    "night_from": "22:00",
+    "night_to": "07:00",
+    "night_brightness": 0,
 }
 
 logging.basicConfig(filename=LOG_FILE, level=logging.INFO,
@@ -84,6 +114,25 @@ def load_settings() -> dict:
 
 def save_settings(s: dict) -> None:
     SETTINGS_FILE.write_text(json.dumps(s, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+def load_state() -> dict:
+    try:
+        return json.loads(STATE_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def save_state(st: dict) -> None:
+    try:
+        STATE_FILE.write_text(json.dumps(st, indent=2), encoding="utf-8")
+    except OSError:
+        pass
+
+
+def in_window(now_hm: str, start: str, end: str) -> bool:
+    """Om klokken er inden for et tidsrum, også hen over midnat."""
+    return start <= now_hm < end if start <= end else (now_hm >= start or now_hm < end)
 
 
 def open_path(p: Path) -> None:
@@ -113,7 +162,7 @@ def battery_color(level: int | None):
     return (235, 70, 70)
 
 
-def make_icon(level, charging, style, connected) -> Image.Image:
+def make_icon(level, charging, style, connected, sleeping=False) -> Image.Image:
     img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     col = battery_color(level) if connected else (110, 110, 110)
@@ -133,7 +182,11 @@ def make_icon(level, charging, style, connected) -> Image.Image:
                 d.rectangle([x, 22, x + 6, 42], fill=col)
         else:
             d.text((20, 15), "?", font=_font(26), fill=(200, 200, 200))
-    if charging:
+    if sleeping and connected:
+        # måne: musen sover (via TurboLink/modtager)
+        d.ellipse([36, 32, 62, 58], fill=(150, 160, 255))
+        d.ellipse([42, 28, 66, 52], fill=(0, 0, 0, 0))
+    elif charging:
         d.polygon([(46, 30), (38, 48), (44, 48), (41, 62), (52, 42), (46, 42), (50, 30)],
                   fill=(255, 225, 60), outline=(30, 30, 30))
     return img
@@ -154,6 +207,23 @@ class TrayApp:
         self.stop = threading.Event()
         self.wake = threading.Event()
         self.hotkeys = winutil.Hotkeys(self.on_hotkey)
+        self.sleeping = False
+        self.last_change: str | None = None
+        self.state = load_state()
+        self.game_active = False
+        self.active_game: str | None = None
+        self.osd_warned: set = set()
+        self.prev_level: int | None = None
+        self.last_polling_target: int | None = None
+        self.avail_hz: list[int] = []
+        self.last_light: int | None = None
+        self.bt: list[tuple[str, int]] = []
+        self.usage = UsageStore(USAGE_FILE)
+        self.counter = RawInputCounter(self.usage, lambda: self.info.get("dpi"))
+        self.data_dir = DATA
+        self.ui = UIServer(self, BUNDLE / "ui.html")
+        self.osd = OSD(self.settings["osd"])
+        self.events = EventListener(self.proto, self.on_event)
         self.icon = pystray.Icon(APP_NAME, self._image(), f"{APP_NAME} · {AUTHOR}", self._menu())
 
     # ---------- tilstand ----------
@@ -174,7 +244,7 @@ class TrayApp:
         return self.info.get("profile_count") or self.proto.profile_count
 
     def _image(self):
-        return make_icon(self.level, self.charging, self.settings["icon_style"], self.connected)
+        return make_icon(self.level, self.charging, self.settings["icon_style"], self.connected, self.sleeping)
 
     def _remaining(self) -> str | None:
         h = self.tracker.hours_left()
@@ -183,7 +253,9 @@ class TrayApp:
     def _tooltip(self) -> str:
         if not self.connected:
             return self.t("tooltip_off", name=DEVICE_NAME)
-        parts = [DEVICE_NAME]
+        parts = [DEVICE_NAME + (" · TurboLink" if self.info.get("dock") else "")]
+        if self.sleeping:
+            parts.append(self.t("sleeping"))
         if self.level is not None:
             b = f"{self.level}%" + (f" ⚡" if self.charging else "")
             rem = self._remaining()
@@ -199,7 +271,10 @@ class TrayApp:
         self.icon.title = self._tooltip()
         self.icon.update_menu()
 
-    def notify(self, msg: str):
+    def notify(self, msg: str, important: bool = False):
+        if self.settings.get("quiet_in_games") and self.game_active and not important:
+            log.info("Quiet (game active): %s", msg)
+            return
         try:
             self.icon.notify(msg, f"{APP_NAME} · {DEVICE_NAME}")
         except Exception:
@@ -212,14 +287,58 @@ class TrayApp:
         if self.connected and self.proto.supports("get_info"):
             try:
                 self.info = self.proto.get_info(max_age=0)
+                self.sleeping = False
                 self.tracker.add(self.level, self.charging, self.profile)
+                self._check_swap()
+                if self.settings["polling_control"]:
+                    try:
+                        self.avail_hz = self.proto.available_hz()
+                    except (ProtocolError, KeyError):
+                        self.avail_hz = []
             except ProtocolError as e:
                 log.warning("get_info: %s", e)
         elif not self.connected:
             self.info = {}
+            self.sleeping = False
         if was != self.connected:
             log.info("Connected: %s", self.connected)
         self._battery_notifications()
+        self._refresh_ui()
+
+    def on_event(self, ev: dict):
+        """Beskeder, musen/docken sender selv: opdater straks og vis evt. OSD."""
+        t = self.t
+        if ev["type"] == "profile":
+            old = self.profile
+            self.info["profile"] = ev["profile"]
+            if old and old != ev["profile"]:
+                self.osd.show(t("profile", n=ev["profile"]), t("osd_profile_sub"))
+                log.info("Profile changed on device: %s", ev["profile"])
+        elif ev["type"] == "base":
+            was_sleeping = self.sleeping
+            self.sleeping = self.proto.dock_mode() and not ev["awake"]
+            if self.sleeping:
+                if not was_sleeping:
+                    log.info("Mouse is sleeping")
+            else:
+                old_dpi, old_hz = self.info.get("dpi"), self.info.get("polling_hz")
+                for k in ("battery", "charging"):
+                    self.info[k] = ev[k]
+                self._check_swap()
+                if ev["dpi"]:
+                    self.info["dpi"] = ev["dpi"]
+                if ev["polling_hz"]:
+                    self.info["polling_hz"] = ev["polling_hz"]
+                changed_dpi = old_dpi and ev["dpi"] and ev["dpi"] != old_dpi
+                changed_hz = old_hz and ev["polling_hz"] and ev["polling_hz"] != old_hz
+                if changed_dpi or changed_hz:
+                    self.last_change = (f"{self.info.get('dpi', '–')} DPI · {self.info.get('polling_hz', '–')} Hz"
+                                        f" ({time.strftime('%H:%M')})")
+                    self.osd.show(f"{self.info.get('dpi', '–')} DPI",
+                                  f"{self.info.get('polling_hz', '–')} Hz", "#4cc8c0")
+                if was_sleeping:
+                    self.wake.set()
+            self._battery_notifications()
         self._refresh_ui()
 
     def _battery_notifications(self):
@@ -229,15 +348,257 @@ class TrayApp:
         if not self.charging:
             self.notified_full = False
             if lvl <= lim and not self.warned_low:
-                self.notify(self.t("low_battery", level=lvl))
+                self.notify(self.t("low_battery", level=lvl), important=True)
                 self.warned_low = True
             elif lvl > lim + 5:
                 self.warned_low = False
+            if self.settings["osd_low_battery"] and self.game_active:
+                for th in sorted(self.settings["osd_low_battery_levels"], reverse=True):
+                    if lvl <= th and th not in self.osd_warned:
+                        self.osd_warned.update(x for x in self.settings["osd_low_battery_levels"] if x >= th)
+                        self.osd.show(self.t("osd_low", level=lvl), self.t("osd_low_sub"), "#eb4646", seconds=4.0)
+                        break
+            if lvl > max(self.settings["osd_low_battery_levels"] or [0]) + 5:
+                self.osd_warned.clear()
         else:
             self.warned_low = False
+            self.osd_warned.clear()
             if lvl >= 100 and not self.notified_full and self.settings["notify_full_charge"]:
                 self.notify(self.t("full_battery"))
                 self.notified_full = True
+
+    # ---------- reservebatteri ----------
+    def _check_swap(self):
+        lvl = self.level
+        if lvl is None:
+            return
+        if self.prev_level is not None and not self.charging and lvl >= self.prev_level + 10:
+            self.mark_swap()
+        self.prev_level = lvl
+
+    def mark_swap(self, *_):
+        self.state["last_swap"] = time.time()
+        self.state["spare_notified"] = False
+        save_state(self.state)
+        log.info("Battery swap registered")
+        self.icon.update_menu()
+
+    def spare_status(self) -> str:
+        last = self.state.get("last_swap")
+        if not last:
+            return self.t("spare_unknown")
+        left = self.settings["spare_charge_hours"] * 3600 - (time.time() - last)
+        if left <= 0:
+            return self.t("spare_full")
+        return self.t("spare_charging", time=format_hours(left / 3600, self.t.lang))
+
+    def _spare_reminder(self):
+        last = self.state.get("last_swap")
+        if (self.settings["spare_battery_reminder"] and last and not self.state.get("spare_notified")
+                and time.time() - last >= self.settings["spare_charge_hours"] * 3600):
+            self.state["spare_notified"] = True
+            save_state(self.state)
+            self.notify(self.t("spare_ready"))
+
+    # ---------- spil, polling og lys ----------
+    def _scan_games(self) -> tuple[str | None, set]:
+        fg = (winutil.foreground_exe() or "").lower() or None
+        try:
+            running = {(p.info["name"] or "").lower() for p in psutil.process_iter(["name"])}
+        except Exception:
+            running = set()
+        known = {k.lower() for k in self.settings["game_profiles"]} | \
+                {k.lower() for k in self.settings["polling_rules"]}
+        if self.settings["auto_profile_mode"] == "foreground" and fg is not None:
+            active = fg if fg in known else None
+        else:
+            active = next((g for g in sorted(known) if g in running), None)
+        return active, running
+
+    def polling_target(self) -> tuple[int | None, str]:
+        st = self.settings
+        if st["battery_saver"] and self.level is not None and not self.charging \
+                and self.level <= st["battery_saver_below"]:
+            return int(st["battery_saver_hz"]), self.t("battery_saver")
+        rules = {k.lower(): v for k, v in st["polling_rules"].items()}
+        if self.active_game and self.active_game in rules:
+            return int(rules[self.active_game]), self.active_game
+        if st["desktop_polling"]:
+            return int(st["desktop_polling"]), self.t("default")
+        return self.state.get("restore_hz"), self.t("default")
+
+    def apply_polling(self, hz: int, reason: str = "", remember: bool = True):
+        try:
+            if remember and "restore_hz" not in self.state and self.info.get("polling_hz"):
+                self.state["restore_hz"] = self.info["polling_hz"]  # gendannes, når reglen ophører
+                save_state(self.state)
+            self.proto.set_polling_hz(hz)
+            self.info["polling_hz"] = hz
+            self.osd.show(f"{hz} Hz", reason or self.t("polling"), "#4cc8c0")
+            log.info("Polling %s Hz (%s)", hz, reason)
+        except ProtocolError as e:
+            self.notify(self.t("polling_failed", e=e))
+            log.warning("set_polling: %s", e)
+        self._refresh_ui()
+
+    def _auto_polling(self):
+        if not (self.settings["polling_control"] and self.connected and not self.sleeping):
+            self.last_polling_target = None
+            return
+        target, why = self.polling_target()
+        if target == self.last_polling_target:
+            return
+        self.last_polling_target = target
+        if target and target != self.info.get("polling_hz"):
+            restoring = why == self.t("default") and target == self.state.get("restore_hz")
+            self.apply_polling(target, why, remember=not restoring)
+            if restoring:
+                self.state.pop("restore_hz", None)
+                save_state(self.state)
+
+    def set_brightness(self, value: int | None, reason: str = ""):
+        """Via TurboLink styres dockens lys; ellers musens eget lys."""
+        if value is None:
+            return
+        dock = bool(self.info.get("dock"))
+        key = "day_brightness_dock" if dock else "day_brightness"
+        try:
+            cur = self.proto.get_dock_light() if dock else self.proto.get_light()
+            if self.state.get(key) is None and cur["brightness"]:
+                self.state[key] = cur["brightness"]
+                save_state(self.state)
+            if dock:
+                self.proto.set_dock_brightness(value, cur)
+            else:
+                self.proto.set_light_brightness(value, cur)
+            self.last_light = value
+            log.info("Light brightness %s (%s, %s)", value, "dock" if dock else "mouse", reason)
+        except (ProtocolError, KeyError) as e:
+            log.warning("light: %s", e)
+            if reason == "manual":
+                self.notify(self.t("light_failed", e=e))
+
+    def light_off(self, *_):
+        threading.Thread(target=self.set_brightness, args=(0, "manual"), daemon=True).start()
+
+    def _day_key(self) -> str:
+        return "day_brightness_dock" if self.info.get("dock") else "day_brightness"
+
+    def light_on(self, *_):
+        threading.Thread(target=self.set_brightness, args=(self.state.get(self._day_key()), "manual"),
+                         daemon=True).start()
+
+    def toggle_charge_indicator(self, *_):
+        def run():
+            try:
+                on = self.proto.get_charge_indicator()
+                self.proto.set_charge_indicator(not on)
+                self.state["charge_indicator"] = not on
+                save_state(self.state)
+                self.osd.show(self.t("charge_ind_on") if not on else self.t("charge_ind_off"), "TurboLink 8K")
+            except (ProtocolError, KeyError) as e:
+                self.notify(self.t("light_failed", e=e))
+            self.icon.update_menu()
+        threading.Thread(target=run, daemon=True).start()
+
+    def _auto_light(self):
+        st = self.settings
+        if not (st["light_control"] and st["night_light"] and self.connected and not self.sleeping):
+            return
+        night = in_window(time.strftime("%H:%M"), st["night_from"], st["night_to"])
+        want = st["night_brightness"] if night else self.state.get(self._day_key())
+        if want is not None and want != self.last_light:
+            self.set_brightness(want, "night" if night else "day")
+
+    # ---------- Bluetooth-enheder ----------
+    def bt_loop(self):
+        while not self.stop.is_set():
+            if self.settings["bt_devices"]:
+                self.bt = btbattery.query(self.settings["bt_filter"])
+                self.icon.update_menu()
+            self.stop.wait(300)
+
+    # ---------- programvindue ----------
+    def open_window(self, *_):
+        try:
+            self.ui.open_window()
+        except Exception:
+            log.exception("Could not open window")
+
+    def ui_state(self) -> dict:
+        i = self.info
+        today = self.usage.today()
+        return {
+            "version": APP_VERSION, "author": AUTHOR, "device": DEVICE_NAME, "lang": self.t.lang,
+            "connected": self.connected, "sleeping": self.sleeping,
+            "info": {k: i.get(k) for k in ("battery", "charging", "profile", "profile_count", "dpi", "polling_hz",
+                                            "connection", "firmware", "dock", "dock_firmware")},
+            "remaining": None if self.charging else self._remaining(),
+            "last_change": self.last_change, "spare": self.spare_status() if i.get("dock") else None,
+            "avail_hz": self.avail_hz, "bt": self.bt, "active_game": self.active_game,
+            "usage_today": {"dist": format_distance(today["inches"]),
+                            "clicks": today["left"] + today["right"] + today["other"]},
+            "usage_total": format_distance(self.usage.totals()["inches"]),
+            "autostart": winutil.autostart_enabled(APP_NAME),
+            "settings": self.settings,
+        }
+
+    def change_setting(self, key: str, value):
+        self.settings[key] = value
+        if key == "language":
+            self.t.set(value)
+        elif key == "osd":
+            self.osd.enabled = value
+        elif key == "hotkeys":
+            self.apply_hotkeys()
+        elif key == "usage_tracking" and value:
+            self.counter.start()
+        elif key in ("polling_control", "auto_profile", "auto_profile_mode", "desktop_polling", "battery_saver"):
+            self.last_auto_target = None
+            self.last_polling_target = None
+        self.settings_changed()
+
+    def settings_changed(self):
+        save_settings(self.settings)
+        self.last_auto_target = None
+        self.last_polling_target = None
+        self.rebuild_menu()
+        self._refresh_ui()
+        self.wake.set()
+
+    def build_report_file(self) -> Path:
+        self.usage.flush()
+        return build_report(BATTERY_CSV, DATA / "battery_report.html", self.t.lang,
+                            APP_NAME, AUTHOR, DEVICE_NAME, usage=self.usage.days)
+
+    def open_folder(self):
+        open_path(DATA)
+
+    def toggle_autostart(self, *_):
+        winutil.set_autostart(APP_NAME, not winutil.autostart_enabled(APP_NAME), Path(__file__).resolve())
+        self.icon.update_menu()
+
+    # ---------- backup ----------
+    def export_settings(self, *_):
+        out = backup.export(DATA, APP_VERSION)
+        self.notify(self.t("exported", f=out.name), important=True)
+        backup.reveal(out)
+
+    def import_settings(self, *_):
+        def run():
+            p = backup.pick_file(self.t("import_title"))
+            if not p:
+                return
+            try:
+                files = backup.import_file(p, DATA)
+                self.settings = load_settings()
+                self.state = load_state()
+                self.t.set(self.settings["language"])
+                self.rebuild_menu()
+                self.notify(self.t("imported", n=len(files)), important=True)
+            except Exception as e:
+                self.notify(self.t("config_error", e=e), important=True)
+        threading.Thread(target=run, daemon=True).start()
 
     def apply_profile(self, n: int, reason: str = ""):
         try:
@@ -267,13 +628,8 @@ class TrayApp:
     # ---------- spilregler ----------
     def auto_target(self) -> tuple[int, str]:
         games = {k.lower(): v for k, v in self.settings["game_profiles"].items()}
-        try:
-            running = {(p.info["name"] or "").lower() for p in psutil.process_iter(["name"])}
-        except Exception:
-            running = set()
-        for exe, prof in games.items():
-            if exe in running:
-                return int(prof), exe
+        if self.active_game and self.active_game in games:
+            return int(games[self.active_game]), self.active_game
         return int(self.settings["default_profile"]), self.t("default")
 
     def assign_active(self, n: int):
@@ -289,6 +645,26 @@ class TrayApp:
             self.notify(self.t("assigned", exe=exe, n=n))
             self.rebuild_menu()
         threading.Thread(target=run, daemon=True).start()
+
+    def assign_polling(self, hz: int):
+        def run():
+            self.notify(self.t("assign_started_hz", hz=hz), important=True)
+            time.sleep(5)
+            exe = winutil.foreground_exe()
+            if not exe or exe.lower() in ("explorer.exe", "keytray.exe", "python.exe", "pythonw.exe"):
+                return
+            self.settings["polling_rules"][exe.lower()] = hz
+            save_settings(self.settings)
+            self.last_polling_target = None
+            self.notify(self.t("assigned_hz", exe=exe, hz=hz), important=True)
+            self.rebuild_menu()
+        threading.Thread(target=run, daemon=True).start()
+
+    def remove_polling_rule(self, exe: str):
+        self.settings["polling_rules"].pop(exe, None)
+        save_settings(self.settings)
+        self.last_polling_target = None
+        self.rebuild_menu()
 
     def remove_rule(self, exe: str):
         self.settings["game_profiles"].pop(exe, None)
@@ -308,14 +684,23 @@ class TrayApp:
 
     def auto_loop(self):
         while not self.stop.wait(3):
-            if not (self.settings["auto_profile"] and self.proto.supports("set_profile") and self.connected):
-                self.last_auto_target = None
-                continue
-            target, why = self.auto_target()
-            if target != self.last_auto_target:  # kun ved ændring, så manuelle valg bevares
-                self.last_auto_target = target
-                if target != self.profile:
-                    self.apply_profile(target, why)
+            try:
+                self.active_game, _ = self._scan_games()
+                self.game_active = self.active_game is not None
+                self._spare_reminder()
+                self._auto_light()
+                if self.settings["auto_profile"] and self.proto.supports("set_profile") and self.connected \
+                        and not self.sleeping:
+                    target, why = self.auto_target()
+                    if target != self.last_auto_target:  # kun ved ændring, så manuelle valg bevares
+                        self.last_auto_target = target
+                        if target != self.profile:
+                            self.apply_profile(target, why)
+                else:
+                    self.last_auto_target = None
+                self._auto_polling()
+            except Exception:
+                log.exception("Auto loop failed")
 
     def apply_hotkeys(self):
         if self.settings["hotkeys"]:
@@ -328,7 +713,7 @@ class TrayApp:
         i = self.info
         lines = [f"{APP_NAME} {APP_VERSION} ({AUTHOR})", DEVICE_NAME]
         for k in ("battery", "charging", "profile", "profile_count", "dpi", "polling_hz",
-                  "connection", "firmware", "pid"):
+                  "connection", "firmware", "pid", "dock_firmware", "dock_pid"):
             if i.get(k) is not None:
                 lines.append(f"{k}: {i[k]}")
         return "\n".join(lines)
@@ -336,8 +721,9 @@ class TrayApp:
     def open_report(self, *_):
         def run():
             try:
+                self.usage.flush()
                 out = build_report(BATTERY_CSV, DATA / "battery_report.html", self.t.lang,
-                                   APP_NAME, AUTHOR, DEVICE_NAME)
+                                   APP_NAME, AUTHOR, DEVICE_NAME, usage=self.usage.days)
                 webbrowser.open(out.as_uri())
             except Exception:
                 log.exception("Battery report failed")
@@ -395,6 +781,8 @@ class TrayApp:
         def batt_text(_):
             if not self.connected:
                 return t("not_connected")
+            if self.sleeping:
+                return t("sleeping") + (f" · {t('battery', level=self.level)}" if self.level is not None else "")
             if self.level is None:
                 return t("battery_unknown")
             s = t("battery", level=self.level)
@@ -461,9 +849,50 @@ class TrayApp:
                 [Item(t("no_rules"), None, enabled=False)]
         assign = [Item(t("assign_active", n=n), lambda *_, n=n: self.assign_active(n)) for n in range(1, 6)]
 
+        hz_all = [500, 1000, 2000, 4000, 8000, 125, 250]
+        prules = [Item(f"{exe} → {hz} Hz", Menu(Item(t("remove_rule", exe=exe),
+                       lambda *_, e=exe: self.remove_polling_rule(e))))
+                  for exe, hz in sorted(self.settings["polling_rules"].items())] or \
+                 [Item(t("no_rules"), None, enabled=False)]
+        polling_items = [
+            Item(lambda _: t("polling_now", hz=self.info.get("polling_hz") or "–"), None, enabled=False),
+            S,
+            *[Item(f"{hz} Hz", lambda *_, h=hz: threading.Thread(target=self.apply_polling,
+                                                                  args=(h, t("manual"), False), daemon=True).start(),
+                   checked=lambda _, h=hz: self.info.get("polling_hz") == h, radio=True,
+                   visible=lambda _, h=hz: h in self.avail_hz) for hz in hz_all],
+            S,
+            Item(t("polling_rules"), Menu(*prules, S, *[
+                Item(t("assign_active_hz", hz=hz), lambda *_, h=hz: self.assign_polling(h),
+                     visible=lambda _, h=hz: h in self.avail_hz) for hz in hz_all])),
+            Item(t("desktop_polling"), Menu(
+                Item(t("no_change"), setv("desktop_polling", 0), radio=True,
+                     checked=lambda _: not self.settings["desktop_polling"]),
+                *[Item(f"{hz} Hz", setv("desktop_polling", hz), radio=True,
+                       checked=lambda _, h=hz: self.settings["desktop_polling"] == h,
+                       visible=lambda _, h=hz: h in self.avail_hz) for hz in hz_all])),
+            Item(lambda _: t("battery_saver_item", below=self.settings["battery_saver_below"],
+                             hz=self.settings["battery_saver_hz"]),
+                 toggle("battery_saver"), checked=lambda _: self.settings["battery_saver"]),
+        ]
+
         return Menu(
+            Item(t("open_app"), self.open_window, default=True),
+            S,
             Item(batt_text, None, enabled=False),
             Item(lambda _: t("active_profile", p=self.profile or "?"), None, enabled=False),
+            S,
+            Item(lambda _: t("dock_title"), Menu(
+                Item(lambda _: t("dock_mouse_sleeping") if self.sleeping else t("dock_mouse_awake"), None, enabled=False),
+                Item(lambda _: t("dock_fw", v=self.info.get("dock_firmware") or "–"), None, enabled=False),
+                Item(lambda _: t("dock_mouse_fw", v=self.info.get("firmware") or "–"), None, enabled=False),
+                Item(lambda _: t("dock_last", v=self.last_change or t("dock_none")), None, enabled=False),
+                S,
+                Item(lambda _: t("spare_label", v=self.spare_status()), None, enabled=False),
+                Item(t("spare_mark"), self.mark_swap),
+                S,
+                Item(t("dock_update"), lambda *_: webbrowser.open("https://launcher.keychron.com")),
+            ), visible=lambda _: bool(self.info.get("dock"))),
             S,
             Item(t("switch_profile"), Menu(
                 *profiles,
@@ -471,15 +900,30 @@ class TrayApp:
                 Item(t("next_profile") + "\tCtrl+Alt+0", lambda *_: self.next_profile(t("manual")), enabled=can_set),
             )),
             Item(t("auto_profile"), toggle("auto_profile"), checked=lambda _: self.settings["auto_profile"]),
-            Item(t("game_rules"), Menu(*rules, S, *assign)),
+            Item(t("game_rules"), Menu(
+                *rules, S, *assign, S,
+                Item(t("mode_foreground"), setv("auto_profile_mode", "foreground"), radio=True,
+                     checked=lambda _: self.settings["auto_profile_mode"] == "foreground"),
+                Item(t("mode_running"), setv("auto_profile_mode", "running"), radio=True,
+                     checked=lambda _: self.settings["auto_profile_mode"] == "running"),
+            )),
+            Item(t("polling"), Menu(*polling_items), visible=lambda _: self.settings["polling_control"]),
             Item(t("info"), Menu(
                 info_item("dpi", "info_dpi"),
                 info_item("polling_hz", "info_poll"),
                 info_item("connection", "info_conn", lambda v: t(f"conn_{v}") if f"conn_{v}" in STRINGS["en"] else v),
                 info_item("firmware", "info_fw"),
+                Item(lambda _: t("info_dock_fw", v=self.info.get("dock_firmware") or "–"), None, enabled=False,
+                     visible=lambda _: bool(self.info.get("dock"))),
+                Item(lambda _: t("usage_today", d=format_distance(self.usage.today()["inches"]),
+                                 c=f"{sum(self.usage.today()[k] for k in ('left', 'right', 'other')):,}".replace(",", ".")),
+                     None, enabled=False, visible=lambda _: self.settings["usage_tracking"]),
                 S,
                 Item(t("copy_info"), self.copy_info),
             )),
+            Item(t("other_devices"), Menu(lambda: (
+                [Item(f"{n}: {v}%", None, enabled=False) for n, v in self.bt] or
+                [Item(t("no_bt"), None, enabled=False)])), visible=lambda _: self.settings["bt_devices"]),
             Item(t("battery_report"), self.open_report),
             Item(t("refresh"), lambda *_: self.wake.set()),
             S,
@@ -495,8 +939,36 @@ class TrayApp:
                 Item(t("hotkeys"), toggle("hotkeys", self.apply_hotkeys), checked=lambda _: self.settings["hotkeys"]),
                 Item(t("notify_profile"), toggle("notify_profile_change"),
                      checked=lambda _: self.settings["notify_profile_change"]),
+                Item(t("osd_toggle"), toggle("osd", lambda: setattr(self.osd, "enabled", self.settings["osd"])),
+                     checked=lambda _: self.settings["osd"]),
                 Item(t("notify_full"), toggle("notify_full_charge"),
                      checked=lambda _: self.settings["notify_full_charge"]),
+                Item(t("quiet_games"), toggle("quiet_in_games"), checked=lambda _: self.settings["quiet_in_games"]),
+                Item(t("osd_low_toggle"), toggle("osd_low_battery"), checked=lambda _: self.settings["osd_low_battery"]),
+                Item(t("spare_toggle"), toggle("spare_battery_reminder"),
+                     checked=lambda _: self.settings["spare_battery_reminder"]),
+                Item(t("usage_toggle"), toggle("usage_tracking", lambda: self.counter.start() if self.settings["usage_tracking"] else None),
+                     checked=lambda _: self.settings["usage_tracking"]),
+                Item(t("bt_toggle"), toggle("bt_devices"), checked=lambda _: self.settings["bt_devices"]),
+                S,
+                Item(t("polling_control"), toggle("polling_control", lambda: self.wake.set()),
+                     checked=lambda _: self.settings["polling_control"]),
+                Item(t("light"), Menu(
+                    Item(t("light_control"), toggle("light_control"), checked=lambda _: self.settings["light_control"]),
+                    S,
+                    Item(t("light_off"), self.light_off, enabled=lambda _: self.settings["light_control"]),
+                    Item(t("light_on"), self.light_on,
+                         enabled=lambda _: self.settings["light_control"] and self.state.get(self._day_key()) is not None),
+                    Item(lambda _: t("light_target_dock") if self.info.get("dock") else t("light_target_mouse"),
+                         None, enabled=False),
+                    Item(t("charge_ind"), self.toggle_charge_indicator,
+                         checked=lambda _: self.state.get("charge_indicator", True),
+                         enabled=lambda _: self.settings["light_control"],
+                         visible=lambda _: bool(self.info.get("dock"))),
+                    Item(lambda _: t("night_light", a=self.settings["night_from"], b=self.settings["night_to"]),
+                         toggle("night_light"), checked=lambda _: self.settings["night_light"],
+                         enabled=lambda _: self.settings["light_control"]),
+                )),
                 Item(t("autostart"), lambda *_: (winutil.set_autostart(APP_NAME, not winutil.autostart_enabled(APP_NAME),
                                                                        Path(__file__).resolve()), self.icon.update_menu()),
                      checked=lambda _: winutil.autostart_enabled(APP_NAME)),
@@ -507,6 +979,8 @@ class TrayApp:
                     Item("English", set_lang("en"), radio=True, checked=lambda _: self.settings["language"] == "en"),
                 )),
                 S,
+                Item(t("export"), self.export_settings),
+                Item(t("import"), self.import_settings),
                 Item(t("edit_settings"), lambda *_: open_path(SETTINGS_FILE)),
                 Item(t("reload"), reload_cfg),
             )),
@@ -524,6 +998,9 @@ class TrayApp:
         )
 
     def quit(self, *_):
+        self.ui.stop()
+        self.counter.stop()
+        self.events.stop.set()
         self.stop.set()
         self.wake.set()
         self.hotkeys.stop()
@@ -533,6 +1010,11 @@ class TrayApp:
         threading.Thread(target=self.poll_loop, daemon=True).start()
         threading.Thread(target=self.auto_loop, daemon=True).start()
         self.apply_hotkeys()
+        self.events.start()
+        threading.Thread(target=self.bt_loop, daemon=True).start()
+        self.ui.start()
+        if self.settings["usage_tracking"]:
+            self.counter.start()
         log.info("%s %s started. Protocol: %s", APP_NAME, APP_VERSION, PROTOCOL_FILE)
         self.icon.run()
 

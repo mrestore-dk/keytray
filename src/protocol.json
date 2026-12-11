@@ -7,6 +7,8 @@
     "usage": "0x01"
   },
   "timeout_ms": 800,
+  "_dock_mode": "auto, true or false. auto = detect TurboLink/receiver from the HID product name",
+  "dock_mode": "auto",
   "profile_count": 5,
   "commands": {
     "get_info": {
@@ -22,8 +24,31 @@
     "get_version": {
       "report_id": "0xB5",
       "length": 20,
-      "send": "02 00",
+      "send": "02 {w}",
       "response_match": "02"
+    },
+    "polling": {
+      "_note": "Launcher's own polling commands. KeyTray only picks one of the steps already saved on the mouse.",
+      "report_id": "0xB5",
+      "set": "0x41",
+      "set_separate": "0x4A",
+      "get_separate": "0x4B"
+    },
+    "light": {
+      "_note": "Get [23] -> [21 mode brightness speed r g b]. KeyTray only changes the brightness.",
+      "report_id": "0xB5",
+      "get": "0x23",
+      "reply": "0x21",
+      "set": "0x24"
+    },
+    "dock_light": {
+      "_note": "TurboLink dock light in Launcher's bridge format: [cmd, target, ...]. Target 0 = the dock.",
+      "report_id": "0xB5",
+      "target": 0,
+      "get": "0x20",
+      "set": "0x24",
+      "indicator_get": "0x2A",
+      "indicator_set": "0x2B"
     },
     "set_profile": {
       "_note": "{p} = profile (0-based), {n} = number of profiles (sent unchanged)",

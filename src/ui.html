@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KeyTray</title>
+<style>
+:root{--bg:#0f0d1c;--side:#141127;--panel:#1a1730;--panel2:#211d3b;--line:#2c2850;--txt:#ecebf5;--mut:#9c97c0;--acc:#8b6cf2;--acc2:#a48cf7;--teal:#4cc8c0;--ok:#4cc86e;--warn:#f0be3c;--bad:#eb4646}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:"Segoe UI",Inter,system-ui,sans-serif;font-size:14px;display:flex;overflow:hidden}
+aside{width:210px;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 12px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px}
+.logo{width:36px;height:36px;border-radius:9px;background:linear-gradient(180deg,#7c5ce6,#4634aa);display:flex;align-items:center;justify-content:center}
+.brand b{font-size:17px;display:block}.brand span{font-size:11px;color:var(--mut)}
+nav button{all:unset;display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:10px 12px;border-radius:8px;color:var(--mut);cursor:pointer;margin-bottom:2px}
+nav button:hover{background:#ffffff0a;color:var(--txt)}nav button.on{background:#8b6cf226;color:#fff}
+nav svg{width:18px;height:18px;flex:none}
+.foot{margin-top:auto;font-size:11px;color:var(--mut);padding:8px}
+main{flex:1;overflow-y:auto;padding:26px 30px 40px;background:radial-gradient(ellipse at 30% -10%,#2a2357 0%,var(--bg) 55%)}
+h1{font-size:22px;margin:0 0 4px}.sub{color:var(--mut);font-size:13px;margin-bottom:20px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.badge{font-size:12px;padding:3px 9px;border-radius:20px;background:#ffffff12;color:var(--txt)}
+.badge.ok{background:#4cc86e26;color:#8fe3a8}.badge.warn{background:#f0be3c26;color:#f5d47a}.badge.off{background:#eb464626;color:#f39b9b}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h3{margin:0 0 12px;font-size:13px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.big{font-size:30px;font-weight:700}.muted{color:var(--mut)}.small{font-size:12px}
+.ring{display:flex;align-items:center;gap:18px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{all:unset;cursor:pointer;padding:9px 14px;border-radius:9px;background:var(--panel2);border:1px solid var(--line);color:var(--txt);font-size:13px;text-align:center;transition:.12s}
+.btn:hover{border-color:var(--acc)}.btn.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.btn.prof{min-width:44px;font-size:16px;font-weight:600}.btn.danger:hover{border-color:var(--bad)}
+.btn:disabled,.btn.dis{opacity:.4;pointer-events:none}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px}.kv div:nth-child(odd){color:var(--mut)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid #ffffff0d}
+.row:last-child{border-bottom:0}.row .l b{display:block;font-weight:500}.row .l span{color:var(--mut);font-size:12px}
+.sw{position:relative;width:42px;height:24px;flex:none}.sw input{display:none}
+.sw i{position:absolute;inset:0;border-radius:12px;background:#3a355e;cursor:pointer;transition:.15s}
+.sw i:after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:9px;background:#fff;transition:.15s}
+.sw input:checked+i{background:var(--acc)}.sw input:checked+i:after{left:21px}
+select,input[type=number],input[type=text],input[type=time]{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:7px 9px;font:inherit;font-size:13px}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px 6px;border-bottom:1px solid #ffffff0d;font-size:13px}th{color:var(--mut);font-weight:500}
+.add{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.add input[type=text]{flex:1;min-width:140px}
+.sec{display:none}.sec.on{display:block}
+.toast{position:fixed;right:20px;bottom:20px;background:#2b2645;border:1px solid #3d3770;padding:11px 16px;border-radius:10px;display:none;max-width:420px}
+.toast.err{border-color:var(--bad)}
+iframe{width:100%;height:calc(100vh - 140px);border:0;border-radius:14px;background:var(--bg)}
+.note{font-size:12px;color:var(--mut);margin-top:8px}
+.hidden{display:none!important}
+</style></head><body>
+<aside>
+ <div class="brand"><div class="logo"><svg width="18" height="22" viewBox="0 0 22 26" fill="none" stroke="#fff" stroke-width="2.4"><rect x="2" y="1.5" width="18" height="23" rx="9"/><path d="M11 2v8"/></svg></div>
+ <div><b>KeyTray</b><span>by mrestore</span></div></div>
+ <nav id="nav"></nav>
+ <div class="foot" id="foot"></div>
+</aside>
+<main>
+ <section class="sec on" id="s-overview">
+  <h1 id="devName">Keychron G6 HE</h1><div class="sub" id="badges"></div>
+  <div class="grid">
+   <div class="card"><h3 data-t="battery"></h3>
+    <div class="ring"><svg width="96" height="96" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" stroke="#2c2850" stroke-width="10" fill="none"/>
+     <circle id="ringArc" cx="50" cy="50" r="42" stroke="#4cc86e" stroke-width="10" fill="none" stroke-linecap="round" transform="rotate(-90 50 50)" stroke-dasharray="0 264"/>
+     <text id="ringTxt" x="50" y="57" text-anchor="middle" fill="#fff" font-size="22" font-weight="700">–</text></svg>
+     <div><div style="font-size:18px;font-weight:600" id="battTxt">–</div><div class="muted small" id="battSub"></div></div></div>
+   </div>
+   <div class="card"><h3 data-t="profile"></h3><div class="btns" id="profBtns"></div>
+    <div class="note" id="profNote"></div><div style="margin-top:12px"><button class="btn" id="nextBtn" data-t="next_profile"></button></div></div>
+   <div class="card"><h3 data-t="mouse"></h3><div class="kv" id="mouseKv"></div></div>
+   <div class="card" id="pollCard"><h3 data-t="polling"></h3><div class="btns" id="pollBtns"></div><div class="note" id="pollNote"></div></div>
+   <div class="card" id="dockCard"><h3>TurboLink 8K</h3><div class="kv" id="dockKv"></div>
+    <div class="btns" style="margin-top:14px"><button class="btn" data-act="swap" data-t="swapped"></button></div></div>
+   <div class="card" id="usageCard"><h3 data-t="usage"></h3><div class="kv" id="usageKv"></div></div>
+   <div class="card" id="btCard"><h3 data-t="other_devices"></h3><div id="btList" class="kv"></div></div>
+  </div>
+ </section>
+
+ <section class="sec" id="s-rules">
+  <h1 data-t="rules"></h1><div class="sub" data-t="rules_sub"></div>
+  <div class="grid">
+   <div class="card"><h3 data-t="auto"></h3>
+    <div class="row"><div class="l"><b data-t="auto_on"></b></div><label class="sw"><input type="checkbox" data-set="auto_profile"><i></i></label></div>
+    <div class="row"><div class="l"><b data-t="when"></b></div><select data-set="auto_profile_mode"><option value="foreground" data-t="mode_fg"></option><option value="running" data-t="mode_run"></option></select></div>
+    <div class="row"><div class="l"><b data-t="default_profile"></b><span data-t="default_profile_sub"></span></div><select data-set="default_profile" id="defProf"></select></div>
+   </div>
+   <div class="card"><h3 data-t="profile_rules"></h3><table><thead><tr><th data-t="program"></th><th data-t="profile"></th><th></th></tr></thead><tbody id="profRules"></tbody></table>
+    <div class="add"><input type="text" id="newExe" placeholder="bf6.exe"><select id="newProf"></select><button class="btn" id="addProf" data-t="add"></button></div>
+    <div class="note" data-t="exe_hint"></div></div>
+   <div class="card" id="pollRulesCard"><h3 data-t="polling_rules"></h3><table><thead><tr><th data-t="program"></th><th>Hz</th><th></th></tr></thead><tbody id="pollRules"></tbody></table>
+    <div class="add"><input type="text" id="newExe2" placeholder="bf6.exe"><select id="newHz"></select><button class="btn" id="addHz" data-t="add"></button></div>
+    <div class="note" data-t="hz_hint"></div></div>
+  </div>
+ </section>
+
+ <section class="sec" id="s-settings">
+  <h1 data-t="settings"></h1><div class="sub" data-t="settings_sub"></div>
+  <div class="grid" id="settingsGrid"></div>
+ </section>
+
+ <section class="sec" id="s-stats"><iframe id="reportFrame" title="report"></iframe></section>
+
+ <section class="sec" id="s-about">
+  <h1>KeyTray</h1><div class="sub" id="aboutVer"></div>
+  <div class="grid"><div class="card"><h3 data-t="about"></h3><p data-t="about_txt"></p><p class="muted small" data-t="unofficial"></p>
+   <p class="small">github.com/mrestore-dk/keytray · MIT License</p></div>
+   <div class="card"><h3 data-t="backup"></h3><div class="btns"><button class="btn" data-act="export" data-t="export"></button><button class="btn" data-act="import" data-t="import"></button><button class="btn" data-act="report_folder" data-t="folder"></button></div></div>
+  </div>
+ </section>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const TOKEN=new URLSearchParams(location.search).get("t")||"";
+const T={
+ da:{overview:"Oversigt",rules:"Spilregler",settings:"Indstillinger",stats:"Statistik",about:"Om",battery:"Batteri",profile:"Profil",mouse:"Mus",
+  polling:"Polling-rate",usage:"Forbrug i dag",other_devices:"Andre Keychron-enheder",next_profile:"Næste profil",swapped:"Jeg har lige skiftet batteri",
+  charging:"Lader",left:"tilbage",connected:"Forbundet",not_connected:"Ikke forbundet",sleeping:"Musen sover",awake:"Vågen",via_dock:"Via TurboLink 8K",wired:"Kabel",
+  dpi:"DPI",hz:"Polling",fw:"Firmware",dock_fw:"Dock-firmware",last_preset:"Seneste preset",spare:"Reservebatteri",distance:"Distance",clicks:"Klik",total:"I alt",
+  none_bt:"Ingen fundet (kun Bluetooth)",game:"Aktivt spil",rules_sub:"Profil og polling-rate skifter automatisk, når et spil er aktivt.",auto:"Automatik",auto_on:"Automatisk profil til spil",
+  when:"Skift når spillet",mode_fg:"er i forgrunden",mode_run:"kører",default_profile:"Standardprofil",default_profile_sub:"Bruges, når intet spil er aktivt",
+  profile_rules:"Profil pr. spil",polling_rules:"Polling-rate pr. spil",program:"Program",add:"Tilføj",remove:"Fjern",
+  exe_hint:"Programnavnet står i Jobliste → Detaljer, fx bf6.exe.",hz_hint:"Kun polling-trin, der er gemt på musen, kan vælges. Kræver at polling-styring er slået til.",
+  settings_sub:"Ændringer gemmes med det samme.",backup:"Backup",export:"Eksportér",import:"Importér",folder:"Åbn datamappe",
+  about_txt:"KeyTray viser batteri, profiler og musinfo for Keychron G6 HE og kan skifte profil og polling-rate automatisk.",unofficial:"Uofficielt værktøj. Ikke tilknyttet Keychron.",
+  pol_off:"Polling-styring er slået fra under Indstillinger.",saved:"Gemt",
+  g_general:"Generelt",g_notify:"Beskeder",g_battery:"Batteri",g_polling:"Polling-rate",g_light:"Lys (eksperimentel)",g_other:"Andet",
+  language:"Sprog",lang_auto:"Automatisk",icon_style:"Ikon",icon_bars:"Batteri-trin",icon_number:"Procenttal",update_seconds:"Opdater hver",hotkeys:"Genvejstaster",hotkeys_sub:"Ctrl+Alt+1–5, Ctrl+Alt+0 = næste",
+  autostart:"Start med Windows",notify_profile_change:"Besked ved profilskift",notify_full_charge:"Besked når batteriet er fuldt",osd:"Vis skift på skærmen (OSD)",
+  quiet_in_games:"Spilletilstand",quiet_sub:"Ingen almindelige beskeder, mens et spil er aktivt",osd_low_battery:"Batteriadvarsel på skærmen i spil",
+  low_battery_warning:"Advarsel ved lavt batteri (%)",spare_battery_reminder:"Påmindelse om reservebatteri",spare_charge_hours:"Opladningstid for reservebatteri (timer)",
+  usage_tracking:"Kilometer- og klik-tæller",usage_sub:"Gemmes kun lokalt",bt_devices:"Vis andre Keychron-enheder (Bluetooth)",
+  polling_control:"Lad KeyTray styre polling-raten",desktop_polling:"Uden for spil",no_change:"Ingen ændring",battery_saver:"Batterisparer",
+  battery_saver_below:"Batterisparer under (%)",battery_saver_hz:"Batterisparer polling",light_control:"Lad KeyTray styre lysstyrken",night_light:"Nattilstand",
+  night_from:"Nattilstand fra",estimating:"Beregner resttid…",estimating_sub:"Kræver ca. en halv times brug",estimated:"anslået tid tilbage",night_to:"Nattilstand til",light_off:"Sluk lys",light_on:"Tænd lys",charge_ind:"Ladeindikator på docken",s:"sek.",min:"min."},
+ en:{overview:"Overview",rules:"Game rules",settings:"Settings",stats:"Statistics",about:"About",battery:"Battery",profile:"Profile",mouse:"Mouse",
+  polling:"Polling rate",usage:"Usage today",other_devices:"Other Keychron devices",next_profile:"Next profile",swapped:"I just swapped the battery",
+  charging:"Charging",left:"left",connected:"Connected",not_connected:"Not connected",sleeping:"Mouse is sleeping",awake:"Awake",via_dock:"Via TurboLink 8K",wired:"Wired",
+  dpi:"DPI",hz:"Polling",fw:"Firmware",dock_fw:"Dock firmware",last_preset:"Last preset",spare:"Spare battery",distance:"Distance",clicks:"Clicks",total:"Total",
+  none_bt:"None found (Bluetooth only)",game:"Active game",rules_sub:"Profile and polling rate switch automatically when a game is active.",auto:"Automation",auto_on:"Automatic profile for games",
+  when:"Switch when the game",mode_fg:"is in the foreground",mode_run:"is running",default_profile:"Default profile",default_profile_sub:"Used when no game is active",
+  profile_rules:"Profile per game",polling_rules:"Polling rate per game",program:"Program",add:"Add",remove:"Remove",
+  exe_hint:"Find the program name in Task Manager → Details, e.g. bf6.exe.",hz_hint:"Only polling steps saved on the mouse can be chosen. Requires polling control to be on.",
+  settings_sub:"Changes are saved immediately.",backup:"Backup",export:"Export",import:"Import",folder:"Open data folder",
+  about_txt:"KeyTray shows battery, profiles and mouse info for the Keychron G6 HE and can switch profile and polling rate automatically.",unofficial:"Unofficial tool. Not affiliated with Keychron.",
+  pol_off:"Polling control is off in Settings.",saved:"Saved",
+  g_general:"General",g_notify:"Notifications",g_battery:"Battery",g_polling:"Polling rate",g_light:"Light (experimental)",g_other:"Other",
+  language:"Language",lang_auto:"Automatic",icon_style:"Icon",icon_bars:"Battery bars",icon_number:"Percentage",update_seconds:"Update every",hotkeys:"Hotkeys",hotkeys_sub:"Ctrl+Alt+1–5, Ctrl+Alt+0 = next",
+  autostart:"Start with Windows",notify_profile_change:"Notify on profile change",notify_full_charge:"Notify when fully charged",osd:"Show changes on screen (OSD)",
+  quiet_in_games:"Game mode",quiet_sub:"No normal notifications while a game is active",osd_low_battery:"On-screen battery warning in games",
+  low_battery_warning:"Low battery warning (%)",spare_battery_reminder:"Spare battery reminder",spare_charge_hours:"Spare battery charge time (hours)",
+  usage_tracking:"Distance and click counter",usage_sub:"Stored locally only",bt_devices:"Show other Keychron devices (Bluetooth)",
+  polling_control:"Let KeyTray control the polling rate",desktop_polling:"Outside games",no_change:"No change",battery_saver:"Battery saver",
+  battery_saver_below:"Battery saver below (%)",battery_saver_hz:"Battery saver polling",light_control:"Let KeyTray control the brightness",night_light:"Night mode",
+  night_from:"Night mode from",estimating:"Estimating time left…",estimating_sub:"Needs about half an hour of use",estimated:"estimated time left",night_to:"Night mode until",light_off:"Light off",light_on:"Light on",charge_ind:"Charging indicator on the dock",s:"s",min:"min"}};
+let S=null,L="en",sec="overview";
+const $=id=>document.getElementById(id),tr=k=>(T[L]||T.en)[k]||k;
+const ICONS={overview:'<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>',rules:'<path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><rect x="2" y="6" width="20" height="12" rx="6"/>',
+ settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+ stats:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',about:'<circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/>'};
+function nav(){$("nav").innerHTML=Object.keys(ICONS).map(k=>`<button data-sec="${k}" class="${k==sec?"on":""}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg>${tr(k)}</button>`).join("");
+ $("nav").querySelectorAll("button").forEach(b=>b.onclick=()=>{sec=b.dataset.sec;document.querySelectorAll(".sec").forEach(s=>s.classList.toggle("on",s.id=="s-"+sec));nav();
+  if(sec=="stats")$("reportFrame").src="/report?t="+encodeURIComponent(TOKEN)+"&r="+Date.now()})}
+function toast(msg,err){const t=$("toast");t.textContent=msg;t.className="toast"+(err?" err":"");t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",2600)}
+async function post(path,body,errMsg){try{const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json","X-KeyTray-Token":TOKEN},body:JSON.stringify(body)});
+ const j=await r.json();if(!j.ok)toast(errMsg||j.error||"Error",1);setTimeout(load,350);return j.ok}catch(e){toast(String(e),1)}}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function kv(rows){return rows.filter(r=>r[1]!==null&&r[1]!==undefined&&r[1]!=="").map(([k,v])=>`<div>${esc(k)}</div><div>${esc(v)}</div>`).join("")}
+function staticText(){document.querySelectorAll("[data-t]").forEach(e=>e.textContent=tr(e.dataset.t));document.documentElement.lang=L}
+function render(){const s=S,i=s.info||{},st=s.settings;L=s.lang;staticText();nav();
+ $("foot").textContent=`v${s.version} · ${s.author}`;$("aboutVer").textContent=`v${s.version} · by ${s.author}`;
+ const b=[];b.push(s.connected?`<span class="badge ok">${tr("connected")}</span>`:`<span class="badge off">${tr("not_connected")}</span>`);
+ if(s.connected)b.push(`<span class="badge">${i.dock?tr("via_dock"):tr("wired")}</span>`);if(s.sleeping)b.push(`<span class="badge warn">${tr("sleeping")}</span>`);
+ if(s.active_game)b.push(`<span class="badge">${tr("game")}: ${esc(s.active_game)}</span>`);$("badges").innerHTML=b.join("");
+ const lvl=i.battery,col=lvl==null?"#666":lvl>=50?"#4cc86e":lvl>=20?"#f0be3c":"#eb4646";
+ $("ringArc").setAttribute("stroke",col);$("ringArc").setAttribute("stroke-dasharray",`${(lvl||0)/100*264} 264`);
+ $("ringTxt").textContent=lvl==null?"–":lvl+"%";
+ $("battTxt").textContent=!s.connected?tr("not_connected"):i.charging?"⚡ "+tr("charging"):(s.remaining||tr("estimating"));
+ $("battSub").textContent=s.connected&&!i.charging?(s.remaining?tr("estimated"):tr("estimating_sub")):"";
+ const n=i.profile_count||5;$("profBtns").innerHTML=Array.from({length:n},(_,k)=>`<button class="btn prof ${i.profile==k+1?"on":""} ${s.connected?"":"dis"}" data-p="${k+1}">${k+1}</button>`).join("");
+ $("profBtns").querySelectorAll("button").forEach(x=>x.onclick=()=>post("/api/profile",{n:+x.dataset.p}));
+ $("nextBtn").classList.toggle("dis",!s.connected);
+ $("mouseKv").innerHTML=kv([[tr("dpi"),i.dpi],[tr("hz"),i.polling_hz?i.polling_hz+" Hz":null],[tr("fw"),i.firmware]]);
+ $("pollCard").classList.toggle("hidden",!st.polling_control);
+ $("pollBtns").innerHTML=(s.avail_hz||[]).map(h=>`<button class="btn ${i.polling_hz==h?"on":""}" data-h="${h}">${h} Hz</button>`).join("");
+ $("pollBtns").querySelectorAll("button").forEach(x=>x.onclick=()=>post("/api/polling",{hz:+x.dataset.h}));
+ $("dockCard").classList.toggle("hidden",!i.dock);
+ $("dockKv").innerHTML=kv([[tr("mouse"),s.sleeping?tr("sleeping"):tr("awake")],[tr("dock_fw"),i.dock_firmware],[tr("last_preset"),s.last_change],[tr("spare"),s.spare]]);
+ $("usageCard").classList.toggle("hidden",!st.usage_tracking);
+ $("usageKv").innerHTML=kv([[tr("distance"),s.usage_today.dist],[tr("clicks"),s.usage_today.clicks.toLocaleString(L=="da"?"da-DK":"en-US")],[tr("total"),s.usage_total]]);
+ $("btCard").classList.toggle("hidden",!st.bt_devices);$("btList").innerHTML=s.bt.length?kv(s.bt.map(([n,v])=>[n,v+"%"])):`<div class="muted">${tr("none_bt")}</div>`;
+ // regler
+ const popts=Array.from({length:n},(_,k)=>`<option value="${k+1}">${tr("profile")} ${k+1}</option>`).join("");
+ if(document.activeElement?.id!=="defProf"){$("defProf").innerHTML=popts;}
+ if(!$("newProf").options.length||$("newProf").options.length!=n)$("newProf").innerHTML=popts;
+ const hz=s.avail_hz||[];if($("newHz").options.length!=hz.length)$("newHz").innerHTML=hz.map(h=>`<option value="${h}">${h} Hz</option>`).join("");
+ const rowsP=Object.entries(st.game_profiles).sort();$("profRules").innerHTML=rowsP.map(([e,p])=>`<tr><td>${esc(e)}</td><td>${tr("profile")} ${p}</td><td style="text-align:right"><button class="btn danger" data-rm="${esc(e)}">${tr("remove")}</button></td></tr>`).join("");
+ $("profRules").querySelectorAll("[data-rm]").forEach(x=>x.onclick=()=>post("/api/rule",{kind:"profile",exe:x.dataset.rm,remove:true}));
+ const rowsH=Object.entries(st.polling_rules).sort();$("pollRules").innerHTML=rowsH.map(([e,h])=>`<tr><td>${esc(e)}</td><td>${h} Hz</td><td style="text-align:right"><button class="btn danger" data-rm="${esc(e)}">${tr("remove")}</button></td></tr>`).join("");
+ $("pollRules").querySelectorAll("[data-rm]").forEach(x=>x.onclick=()=>post("/api/rule",{kind:"polling",exe:x.dataset.rm,remove:true}));
+ $("pollRulesCard").style.opacity=st.polling_control?1:.55;
+ document.querySelectorAll("[data-set]").forEach(el=>{if(document.activeElement===el)return;const v=st[el.dataset.set];if(el.type=="checkbox")el.checked=!!v;else el.value=v});
+ settingsUI()}
+function settingsUI(){const st=S.settings,hz=S.avail_hz||[];if(document.activeElement&&$("settingsGrid").contains(document.activeElement))return;
+ const sw=(k,sub)=>`<div class="row"><div class="l"><b>${tr(k)}</b>${sub?`<span>${tr(sub)}</span>`:""}</div><label class="sw"><input type="checkbox" data-k="${k}" ${st[k]?"checked":""}><i></i></label></div>`;
+ const num=(k,min,max,step=1)=>`<div class="row"><div class="l"><b>${tr(k)}</b></div><input type="number" data-k="${k}" data-num="1" value="${st[k]}" min="${min}" max="${max}" step="${step}"></div>`;
+ const sel=(k,opts)=>`<div class="row"><div class="l"><b>${tr(k)}</b></div><select data-k="${k}">${opts.map(([v,l])=>`<option value="${v}" ${String(st[k])==String(v)?"selected":""}>${l}</option>`).join("")}</select></div>`;
+ const time=k=>`<div class="row"><div class="l"><b>${tr(k)}</b></div><input type="time" data-k="${k}" value="${st[k]}"></div>`;
+ const card=(t,body)=>`<div class="card"><h3>${tr(t)}</h3>${body}</div>`;
+ const hzOpts=hz.length?hz:[1000,2000,4000,8000];
+ $("settingsGrid").innerHTML=[
+  card("g_general",sel("language",[["auto",tr("lang_auto")],["da","Dansk"],["en","English"]])+sel("icon_style",[["bars",tr("icon_bars")],["number",tr("icon_number")]])+
+   sel("update_seconds",[[30,"30 "+tr("s")],[60,"1 "+tr("min")],[300,"5 "+tr("min")]])+sw("hotkeys","hotkeys_sub")+
+   `<div class="row"><div class="l"><b>${tr("autostart")}</b></div><label class="sw"><input type="checkbox" data-action="autostart" ${S.autostart?"checked":""}><i></i></label></div>`),
+  card("g_notify",sw("notify_profile_change")+sw("notify_full_charge")+sw("osd")+sw("quiet_in_games","quiet_sub")+sw("osd_low_battery")),
+  card("g_battery",num("low_battery_warning",5,50)+sw("spare_battery_reminder")+num("spare_charge_hours",0.5,8,0.5)+sw("usage_tracking","usage_sub")+sw("bt_devices")),
+  card("g_polling",sw("polling_control")+sel("desktop_polling",[[0,tr("no_change")],...hzOpts.map(h=>[h,h+" Hz"])])+sw("battery_saver")+num("battery_saver_below",5,50)+
+   sel("battery_saver_hz",hzOpts.map(h=>[h,h+" Hz"]))),
+  card("g_light",sw("light_control")+sw("night_light")+time("night_from")+time("night_to")+
+   `<div class="btns" style="margin-top:12px"><button class="btn ${st.light_control?"":"dis"}" data-act="light_off">${tr("light_off")}</button><button class="btn ${st.light_control?"":"dis"}" data-act="light_on">${tr("light_on")}</button>${S.info?.dock?`<button class="btn ${st.light_control?"":"dis"}" data-act="charge_indicator">${tr("charge_ind")}</button>`:""}</div>`),
+ ].join("");
+ $("settingsGrid").querySelectorAll("[data-k]").forEach(el=>el.onchange=()=>{let v=el.type=="checkbox"?el.checked:el.value;
+  if(el.dataset.num||/^-?\d+(\.\d+)?$/.test(v))v=Number(v);post("/api/setting",{key:el.dataset.k,value:v}).then(ok=>ok&&toast(tr("saved")))});
+ $("settingsGrid").querySelectorAll("[data-action]").forEach(el=>el.onchange=()=>post("/api/action",{name:el.dataset.action}));
+ bindActs($("settingsGrid"))}
+function bindActs(root){root.querySelectorAll("[data-act]").forEach(el=>el.onclick=()=>post("/api/action",{name:el.dataset.act}))}
+document.querySelectorAll("[data-set]").forEach(el=>el.onchange=()=>{let v=el.type=="checkbox"?el.checked:el.value;if(/^\d+$/.test(v))v=+v;post("/api/setting",{key:el.dataset.set,value:v})});
+const exeOk=e=>/^[\w .()+-]+\.exe$/i.test(e);
+$("addProf").onclick=()=>{const e=$("newExe").value.trim();if(!exeOk(e))return toast(tr("exe_hint"),1);post("/api/rule",{kind:"profile",exe:e,value:+$("newProf").value},tr("exe_hint")).then(ok=>ok&&($("newExe").value=""))};
+$("addHz").onclick=()=>{const e=$("newExe2").value.trim();if(!exeOk(e))return toast(tr("exe_hint"),1);post("/api/rule",{kind:"polling",exe:e,value:+$("newHz").value},tr("exe_hint")).then(ok=>ok&&($("newExe2").value=""))};
+$("nextBtn").onclick=()=>post("/api/action",{name:"next_profile"});bindActs(document);
+async function load(){try{const r=await fetch("/api/state",{headers:{"X-KeyTray-Token":TOKEN}});if(r.ok){S=await r.json();render()}}catch(e){}}
+load();setInterval(load,2000);
+</script></body></html>

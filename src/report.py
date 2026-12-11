@@ -21,6 +21,8 @@ TEXT = {
         "Ingen data endnu. KeyTray logger batteriet hvert minut, mens musen er forbundet.",
         "r24": "24 t", "r7": "7 dage", "r30": "30 dage", "rall": "Alt",
         "daily": "Brugt batteri pr. dag", "unknown": "ukendt", "csv": "Rådata: battery_log.csv",
+        "dist_today": "Distance i dag", "clicks_today": "Klik i dag", "dist_total": "Distance i alt",
+        "dist_daily": "Distance og klik pr. dag", "clicks": "klik",
     },
     "en": {
         "title": "Battery report", "generated": "Updated {t}",
@@ -31,6 +33,8 @@ TEXT = {
         "No data yet. KeyTray logs the battery every minute while the mouse is connected.",
         "r24": "24 h", "r7": "7 days", "r30": "30 days", "rall": "All",
         "daily": "Battery used per day", "unknown": "unknown", "csv": "Raw data: battery_log.csv",
+        "dist_today": "Distance today", "clicks_today": "Clicks today", "dist_total": "Total distance",
+        "dist_daily": "Distance and clicks per day", "clicks": "clicks",
     },
 }
 
@@ -78,8 +82,13 @@ def analyse(rows: list[dict], gap: float = 900) -> dict:
             "profile_time": dict(sorted(prof_time.items())), "daily": dict(sorted(daily.items())[-14:])}
 
 
+def _dist(inches: float) -> str:
+    m = inches * 0.0254
+    return f"{m / 1000:.2f} km" if m >= 1000 else f"{m:.0f} m"
+
+
 def build_report(csv_path: Path, out_path: Path, lang: str = "en", app: str = "KeyTray",
-                 author: str = "mrestore", device: str = "Keychron G6 HE") -> Path:
+                 author: str = "mrestore", device: str = "Keychron G6 HE", usage: dict | None = None) -> Path:
     tx = TEXT.get(lang, TEXT["en"])
     rows = read_csv(csv_path)
     st = analyse(rows)
@@ -100,6 +109,15 @@ def build_report(csv_path: Path, out_path: Path, lang: str = "en", app: str = "K
         (tx["charges"], str(st["charges"])),
         (tx["samples"], f"{len(rows):,}".replace(",", ".")),
     ]
+    usage = usage or {}
+    if usage:
+        today = usage.get(datetime.now().strftime("%Y-%m-%d"), {})
+        clicks = sum(today.get(k, 0) for k in ("left", "right", "other"))
+        cards += [(tx["dist_today"], _dist(today.get("inches", 0))),
+                  (tx["clicks_today"], f"{clicks:,}".replace(",", ".")),
+                  (tx["dist_total"], _dist(sum(d.get("inches", 0) for d in usage.values())))]
+    udaily = {k: {"m": round(v.get("inches", 0) * 0.0254), "c": v.get("left", 0) + v.get("right", 0) + v.get("other", 0)}
+              for k, v in sorted(usage.items())[-14:]}
     data = [[int(r["t"]), r["b"], 1 if r["c"] else 0, r["p"] or 0] for r in rows]
     page = TEMPLATE
     repl = {
@@ -110,7 +128,7 @@ def build_report(csv_path: Path, out_path: Path, lang: str = "en", app: str = "K
         "__CARDS__": "".join(f'<div class="card"><div class="k">{html.escape(k)}</div>'
                              f'<div class="v">{html.escape(v)}</div></div>' for k, v in cards),
         "__DATA__": json.dumps(data), "__PROF__": json.dumps(st["profile_time"]),
-        "__DAILY__": json.dumps(st["daily"]), "__TX__": json.dumps(tx),
+        "__DAILY__": json.dumps(st["daily"]), "__TX__": json.dumps(tx), "__USAGE__": json.dumps(udaily),
     }
     for k, v in repl.items():
         page = page.replace(k, v)
@@ -158,9 +176,11 @@ footer{color:var(--mut);font-size:12px;text-align:center;margin-top:8px}
 <div class="panel"><div class="ph"><h2 id="dTitle"></h2></div><svg id="daily" viewBox="0 0 500 220" style="height:220px"></svg></div>
 <div class="panel"><div class="ph"><h2 id="pTitle"></h2></div><div id="ptime"></div></div>
 </div>
+<div class="panel" id="usagePanel" style="display:none"><div class="ph"><h2 id="uTitle"></h2></div>
+<svg id="udaily" viewBox="0 0 1000 220" style="height:220px"></svg></div>
 <footer id="foot"></footer></div><div class="tip" id="tip"></div>
 <script>
-const D=__DATA__, PT=__PROF__, DY=__DAILY__, TX=__TX__;
+const D=__DATA__, PT=__PROF__, DY=__DAILY__, TX=__TX__, UD=__USAGE__;
 const PC=["#5ca8f2","#4cc8c0","#f0be3c","#eb7a46","#e65ca8","#6ca8f2","#a8e05c","#c0c0c0"];
 const $=id=>document.getElementById(id), NS="http://www.w3.org/2000/svg";
 const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
@@ -213,6 +233,13 @@ function ptime(){const k=Object.keys(PT),box=$("ptime");if(!k.length){box.innerH
  return `<div style="display:flex;align-items:center;gap:10px;margin:10px 0"><div style="width:70px;color:#9c97c0;font-size:13px">${TX.profile} ${p}</div>
  <div style="flex:1;background:#ffffff0d;border-radius:6px;height:22px"><div style="width:${Math.max(2,v/mx*100)}%;height:100%;background:${c};border-radius:6px"></div></div>
  <div style="width:70px;text-align:right;font-size:13px">${v.toFixed(1)} ${TX.hours}</div></div>`}).join("")}
-draw();daily();ptime();
+function usage(){const k=Object.keys(UD);if(!k.length)return;$("usagePanel").style.display="";$("uTitle").textContent=TX.dist_daily;
+ const svg=$("udaily"),W=1000,H=220,B=24,T=18,mx=Math.max(...k.map(d=>UD[d].m),10),bw=(W-20)/k.length;
+ k.forEach((d,i)=>{const v=UD[d],h=(H-B-T)*v.m/mx,xx=10+i*bw+bw*.2;
+  el("rect",{x:xx,y:H-B-h,width:bw*.6,height:h,rx:4,fill:"#4cc8c0"},svg);
+  const t=el("text",{x:xx+bw*.3,y:H-B-h-5,"text-anchor":"middle",fill:"#ecebf5","font-size":11},svg);
+  t.textContent=(v.m>=1000?(v.m/1000).toFixed(1)+" km":v.m+" m")+" · "+v.c.toLocaleString()+" "+TX.clicks;
+  const l=el("text",{x:xx+bw*.3,y:H-6,"text-anchor":"middle",fill:"#9c97c0","font-size":10},svg);l.textContent=d.slice(8)+"/"+d.slice(5,7)})}
+draw();daily();ptime();usage();
 </script></body></html>
 """

@@ -9,6 +9,7 @@ pyinstaller --noconfirm --noconsole --onefile --name KeyTray ^
   --icon assets\keytray.ico ^
   --version-file version_info.txt ^
   --add-data "src\protocol.json;." ^
+  --add-data "src\ui.html;." ^
   --paths src ^
   src\app.py
 echo.
