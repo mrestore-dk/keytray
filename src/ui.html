@@ -1,114 +1,259 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en" data-theme="auto"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KeyTray</title>
 <style>
-:root{--bg:#0f0d1c;--side:#141127;--panel:#1a1730;--panel2:#211d3b;--line:#2c2850;--txt:#ecebf5;--mut:#9c97c0;--acc:#8b6cf2;--acc2:#a48cf7;--teal:#4cc8c0;--ok:#4cc86e;--warn:#f0be3c;--bad:#eb4646}
+/* KeyTray: farver fra hardwaren
+   graphite  #1C1926  bund (mørk grafit med et strejf af skallens lilla)
+   surface   #252131  flader
+   frost     #C9B8F0  den frostede lavendelskal
+   mint      #7FE0C8  scrollhjul og sideknapper = aktiv / til
+   nixie     #FFA24C  dockens rør-glød, kun til de store aflæsninger
+   ink       #EEEAF6  tekst, mist #9D96B3 sekundær tekst */
+:root{--graphite:#1C1926;--surface:#252131;--surface2:#2D2840;--rule:#3A3450;--frost:#C9B8F0;--frost-d:#8E7BCB;--mint:#7FE0C8;
+ --nixie:#FFA24C;--ink:#EEEAF6;--mist:#9D96B3;--red:#F06A6A;--amber:#F2C14E;
+ --hover:#ffffff0a;--hair:#ffffff0c;--on-frost:#211a38;--on-mint:#1C1926;--knob:#EEEAF6;--track:#433C5C;color-scheme:dark;
+ --num:"Bahnschrift","DIN Alternate","Arial Narrow",sans-serif;--body:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
 *{box-sizing:border-box}html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--txt);font-family:"Segoe UI",Inter,system-ui,sans-serif;font-size:14px;display:flex;overflow:hidden}
-aside{width:210px;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 12px}
-.brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px}
-.logo{width:36px;height:36px;border-radius:9px;background:linear-gradient(180deg,#7c5ce6,#4634aa);display:flex;align-items:center;justify-content:center}
-.brand b{font-size:17px;display:block}.brand span{font-size:11px;color:var(--mut)}
-nav button{all:unset;display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:10px 12px;border-radius:8px;color:var(--mut);cursor:pointer;margin-bottom:2px}
-nav button:hover{background:#ffffff0a;color:var(--txt)}nav button.on{background:#8b6cf226;color:#fff}
+body{margin:0;background:var(--graphite);color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.45;display:flex;overflow:hidden}
+button,select,input{font-family:inherit}
+:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+
+/* sidebjælke */
+aside{width:196px;flex:none;display:flex;flex-direction:column;padding:20px 12px 14px;border-right:1px solid var(--rule)}
+.brand{display:flex;align-items:center;gap:11px;padding:0 8px 26px}
+.brand svg{flex:none}
+.brand b{font-family:var(--num);font-weight:600;font-size:19px;letter-spacing:.01em;display:block;line-height:1.1}
+.brand small{color:var(--mist);font-size:11.5px}
+nav button{all:unset;display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;color:var(--mist);cursor:pointer;margin-bottom:2px;position:relative}
+nav button:hover{color:var(--ink);background:var(--hover)}
+nav button.on{color:var(--ink);background:var(--surface)}
+nav button.on:before{content:"";position:absolute;left:-12px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--mint)}
 nav svg{width:18px;height:18px;flex:none}
-.foot{margin-top:auto;font-size:11px;color:var(--mut);padding:8px}
-main{flex:1;overflow-y:auto;padding:26px 30px 40px;background:radial-gradient(ellipse at 30% -10%,#2a2357 0%,var(--bg) 55%)}
-h1{font-size:22px;margin:0 0 4px}.sub{color:var(--mut);font-size:13px;margin-bottom:20px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.badge{font-size:12px;padding:3px 9px;border-radius:20px;background:#ffffff12;color:var(--txt)}
-.badge.ok{background:#4cc86e26;color:#8fe3a8}.badge.warn{background:#f0be3c26;color:#f5d47a}.badge.off{background:#eb464626;color:#f39b9b}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
-.card h3{margin:0 0 12px;font-size:13px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
-.big{font-size:30px;font-weight:700}.muted{color:var(--mut)}.small{font-size:12px}
-.ring{display:flex;align-items:center;gap:18px}
-.btns{display:flex;flex-wrap:wrap;gap:8px}
-.btn{all:unset;cursor:pointer;padding:9px 14px;border-radius:9px;background:var(--panel2);border:1px solid var(--line);color:var(--txt);font-size:13px;text-align:center;transition:.12s}
-.btn:hover{border-color:var(--acc)}.btn.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
-.btn.prof{min-width:44px;font-size:16px;font-weight:600}.btn.danger:hover{border-color:var(--bad)}
-.btn:disabled,.btn.dis{opacity:.4;pointer-events:none}
-.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px}.kv div:nth-child(odd){color:var(--mut)}
-.row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid #ffffff0d}
-.row:last-child{border-bottom:0}.row .l b{display:block;font-weight:500}.row .l span{color:var(--mut);font-size:12px}
-.sw{position:relative;width:42px;height:24px;flex:none}.sw input{display:none}
-.sw i{position:absolute;inset:0;border-radius:12px;background:#3a355e;cursor:pointer;transition:.15s}
-.sw i:after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:9px;background:#fff;transition:.15s}
-.sw input:checked+i{background:var(--acc)}.sw input:checked+i:after{left:21px}
-select,input[type=number],input[type=text],input[type=time]{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:7px 9px;font:inherit;font-size:13px}
-input[type=number]{width:80px}
-table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px 6px;border-bottom:1px solid #ffffff0d;font-size:13px}th{color:var(--mut);font-weight:500}
-.add{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.add input[type=text]{flex:1;min-width:140px}
-.sec{display:none}.sec.on{display:block}
-.toast{position:fixed;right:20px;bottom:20px;background:#2b2645;border:1px solid #3d3770;padding:11px 16px;border-radius:10px;display:none;max-width:420px}
-.toast.err{border-color:var(--bad)}
-iframe{width:100%;height:calc(100vh - 140px);border:0;border-radius:14px;background:var(--bg)}
-.note{font-size:12px;color:var(--mut);margin-top:8px}
+.foot{margin-top:auto;padding:0 10px;color:var(--mist);font-size:11.5px}
+
+main{flex:1;overflow-y:auto;padding:30px 36px 48px}
+.page{display:none;max-width:980px}.page.on{display:block}
+h1{font-family:var(--num);font-weight:600;font-size:28px;letter-spacing:.005em;margin:0;line-height:1.1}
+h2{font-family:var(--num);font-weight:600;font-size:17px;margin:0 0 4px}
+.lede{color:var(--mist);margin:6px 0 26px;max-width:62ch}
+.status{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0 0;color:var(--mist);font-size:13px}
+.status span{display:inline-flex;align-items:center;gap:7px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mist)}.dot.ok{background:var(--mint);box-shadow:0 0 8px #7fe0c888}.dot.off{background:var(--red)}.dot.warn{background:var(--amber)}
+
+/* hero: musen med batteri som "væske" i skallen + Nixie-aflæsninger */
+.hero{display:grid;grid-template-columns:200px 1fr;gap:34px;align-items:center;margin:26px 0 30px;padding:26px 30px;border-radius:22px;
+ background:linear-gradient(160deg,#2B2540 0%,#221E30 70%);border:1px solid var(--rule)}
+.mouse{width:150px;height:226px;justify-self:center}
+.mouse .fill{transition:y 1.4s cubic-bezier(.2,.8,.2,1),height 1.4s cubic-bezier(.2,.8,.2,1)}
+.readouts{display:grid;grid-template-columns:auto auto;gap:22px 46px;align-content:center;justify-content:start}
+.ro .v{font-family:var(--num);font-weight:300;font-stretch:condensed;font-size:44px;line-height:1;color:var(--nixie);
+ text-shadow:0 0 10px #ffa24c88,0 0 26px #ff7a1a44;font-variant-numeric:tabular-nums}
+.ro .v small{font-size:20px;margin-left:3px;opacity:.85}
+.ro .l{color:var(--mist);font-size:12.5px;margin-top:6px}
+.ro.main{grid-column:1/-1}.ro.main .v{font-size:92px;font-weight:300}
+.ro.main .v small{font-size:34px}
+.ro.dim .v{color:#6d6683;text-shadow:none}
+.toast{color:var(--ink)}
+
+/* kontroller */
+.ctl{display:grid;grid-template-columns:110px 1fr;align-items:center;gap:14px;padding:14px 0;border-top:1px solid var(--rule)}
+.hero+.ctl{border-top:0}
+.cols>*,.twocol>*{min-width:0}
+.ctl>label{color:var(--mist)}
+.seg{display:inline-flex;background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:4px;gap:3px;flex-wrap:wrap}
+.seg button{all:unset;cursor:pointer;min-width:52px;padding:9px 14px;border-radius:9px;text-align:center;font-family:var(--num);font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
+.seg button:hover{background:var(--hover)}
+.seg button.on{background:var(--frost);color:var(--on-frost);font-weight:600}
+.seg button:focus-visible{outline:2px solid var(--mint)}
+.seg.dis{opacity:.45;pointer-events:none}
+.link{all:unset;cursor:pointer;color:var(--frost);font-size:13px;margin-left:14px}.link:hover{text-decoration:underline}
+.btn{all:unset;cursor:pointer;display:inline-block;padding:8px 14px;border-radius:9px;border:1px solid var(--rule);background:var(--surface);color:var(--ink);font-size:13px}
+.btn:hover{border-color:var(--frost-d)}.btn.primary{background:var(--frost);border-color:var(--frost);color:var(--on-frost);font-weight:600}
+.btn.quiet{background:transparent}.btn.danger:hover{border-color:var(--red);color:#ffb3b3}
+.btn.dis{opacity:.4;pointer-events:none}
+
+/* lister i to kolonner */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px 40px;margin-top:30px}
+.block h2{margin-bottom:10px}
+.list{margin:0;padding:0}
+.list div{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--hair)}
+.list dt{color:var(--mist)}.list dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.meter{height:6px;border-radius:3px;background:var(--surface2);overflow:hidden;margin:4px 0 12px}
+.meter i{display:block;height:100%;background:var(--mint);border-radius:3px}
+.muted{color:var(--mist)}.small{font-size:12.5px}
+
+/* indstillinger og regler */
+.group{margin-bottom:34px}
+.group h2{padding-bottom:8px;border-bottom:1px solid var(--rule);margin-bottom:2px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:12px 0;border-bottom:1px solid var(--hair)}
+.row .t b{font-weight:500;display:block}.row .t span{color:var(--mist);font-size:12.5px}
+.sw{position:relative;width:40px;height:22px;flex:none}.sw input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.sw i{position:absolute;inset:0;border-radius:11px;background:var(--track);pointer-events:none;transition:background .15s}
+.sw i:after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:var(--knob);transition:left .15s}
+.sw input:checked+i{background:var(--mint)}.sw input:checked+i:after{left:21px;background:var(--on-mint)}
+.sw input:focus-visible+i{outline:2px solid var(--mint);outline-offset:2px}
+select,input[type=number],input[type=text],input[type=time]{background:var(--surface);border:1px solid var(--rule);color:var(--ink);border-radius:8px;padding:7px 10px;font-size:13px}
+input[type=number]{width:84px}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:0 44px}
+table{width:100%;border-collapse:collapse}td{padding:10px 0;border-bottom:1px solid var(--hair)}
+td.exe{font-family:var(--num);font-size:15px}td.act{text-align:right}
+.empty{color:var(--mist);padding:12px 0}
+.add{display:flex;gap:8px;margin-top:14px}.add input[type=text]{flex:1;min-width:0}.add select{flex:none}
+.hint{color:var(--mist);font-size:12.5px;margin-top:8px}
+iframe{width:100%;height:calc(100vh - 80px);border:0;border-radius:16px;background:var(--graphite)}
+.page#p-stats{max-width:none}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--surface2);border:1px solid var(--rule);padding:10px 16px;border-radius:10px;display:none;max-width:460px;font-size:13px}
+.toast.err{border-color:var(--red)}
 .hidden{display:none!important}
+.banner{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:18px 0 0;padding:12px 16px;border-radius:12px;border:1px solid var(--mint);background:color-mix(in srgb,var(--mint) 12%,transparent)}
+.seg button small{display:block;font-family:var(--body);font-size:11px;color:inherit;opacity:.75;max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.prow{display:grid;grid-template-columns:40px 1fr auto;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--hair)}
+.prow .n{font-family:var(--num);font-size:20px;color:var(--mist)}
+.swatches{display:flex;gap:6px}.swatches button{all:unset;cursor:pointer;width:20px;height:20px;border-radius:50%;border:2px solid transparent}
+.swatches button.on{border-color:var(--graphite);box-shadow:0 0 0 2px var(--ink)}.swatches button:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.packs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+.pack{padding:12px 14px 12px 18px;border-radius:12px;border:1px solid var(--rule);position:relative;overflow:hidden}
+.pack:before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--pc,var(--rule))}
+.pack.on{border-color:var(--pc,var(--mint));box-shadow:inset 0 0 0 1px var(--pc,var(--mint))}
+.packrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--hair)}
+.packrow .tag{font-family:var(--num);font-size:15px;color:var(--mist);width:64px}
+.packrow input{width:100%;min-width:0}.packrow .swatches{grid-column:2}
+.pack b{font-family:var(--num);font-size:17px;font-weight:600}.pack .v{font-family:var(--num);font-size:24px;margin-top:4px}
+.warn{color:var(--amber);font-size:12.5px;margin-top:8px}
+.testpad{margin-top:18px;height:300px;border-radius:18px;border:1.5px dashed var(--rule);display:flex;align-items:center;justify-content:center;
+ color:var(--mist);cursor:crosshair;user-select:none;touch-action:none;text-align:center;padding:20px}
+.testpad.live{border-style:solid;border-color:var(--mint);color:var(--ink)}
+#spark{width:100%;height:70px;display:block;margin-top:6px}
+/* lyst tema: kølig lavendel-hvid; hero forbliver mørkt "rørglas" */
+:root[data-theme=light]{--graphite:#F2F0F8;--surface:#FFFFFF;--surface2:#ECE8F6;--rule:#DDD6EC;--frost:#7A62C9;--frost-d:#6A53B8;
+ --mint:#169A7F;--ink:#1F1A2E;--mist:#686180;--hover:#2a1f5a0d;--hair:#2a1f5a14;--on-frost:#FFFFFF;--on-mint:#FFFFFF;--knob:#FFFFFF;--track:#CFC8E0;color-scheme:light}
+@media (prefers-color-scheme:light){:root[data-theme=auto]{--graphite:#F2F0F8;--surface:#FFFFFF;--surface2:#ECE8F6;--rule:#DDD6EC;--frost:#7A62C9;--frost-d:#6A53B8;
+ --mint:#169A7F;--ink:#1F1A2E;--mist:#686180;--hover:#2a1f5a0d;--hair:#2a1f5a14;--on-frost:#FFFFFF;--on-mint:#FFFFFF;--knob:#FFFFFF;--track:#CFC8E0;color-scheme:light}}
+.hero{--ink:#EEEAF6;--mist:#A59EBB;color:var(--ink)}
+.theme{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:9px 10px;border-radius:8px;color:var(--mist);font-size:13px}
+.theme:hover{color:var(--ink);background:var(--hover)}.theme svg{width:18px;height:18px}
+@media (max-width:860px){.hero{grid-template-columns:1fr}.cols,.twocol{grid-template-columns:1fr}.ro.main .v{font-size:72px}}
+@media (prefers-reduced-motion:reduce){.mouse .fill{transition:none}}
 </style></head><body>
 <aside>
- <div class="brand"><div class="logo"><svg width="18" height="22" viewBox="0 0 22 26" fill="none" stroke="#fff" stroke-width="2.4"><rect x="2" y="1.5" width="18" height="23" rx="9"/><path d="M11 2v8"/></svg></div>
- <div><b>KeyTray</b><span>by mrestore</span></div></div>
- <nav id="nav"></nav>
+ <div class="brand">
+  <svg width="30" height="38" viewBox="0 0 30 38" aria-hidden="true"><path d="M15 1.5C23 1.5 28 7 28 15v8c0 8-5.5 13.5-13 13.5S2 31 2 23v-8C2 7 7 1.5 15 1.5Z" style="fill:var(--frost);fill-opacity:.22;stroke:var(--frost)" stroke-width="1.6"/><path d="M15 2v11" style="stroke:var(--frost)" stroke-width="1.6"/><rect x="13.4" y="5.5" width="3.2" height="6" rx="1.6" style="fill:var(--mint)"/></svg>
+  <div><b>KeyTray</b><small>by mrestore</small></div></div>
+ <nav id="nav" aria-label="Sections"></nav>
+ <button class="theme" id="themeBtn" type="button"></button>
  <div class="foot" id="foot"></div>
 </aside>
 <main>
- <section class="sec on" id="s-overview">
-  <h1 id="devName">Keychron G6 HE</h1><div class="sub" id="badges"></div>
-  <div class="grid">
-   <div class="card"><h3 data-t="battery"></h3>
-    <div class="ring"><svg width="96" height="96" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" stroke="#2c2850" stroke-width="10" fill="none"/>
-     <circle id="ringArc" cx="50" cy="50" r="42" stroke="#4cc86e" stroke-width="10" fill="none" stroke-linecap="round" transform="rotate(-90 50 50)" stroke-dasharray="0 264"/>
-     <text id="ringTxt" x="50" y="57" text-anchor="middle" fill="#fff" font-size="22" font-weight="700">–</text></svg>
-     <div><div style="font-size:18px;font-weight:600" id="battTxt">–</div><div class="muted small" id="battSub"></div></div></div>
+ <section class="page on" id="p-overview">
+  <h1 id="devName">Keychron G6 HE</h1>
+  <div class="status" id="badges"></div>
+  <div class="banner hidden" id="updBanner"><span id="updTxt"></span><button class="btn primary" data-act="update_open" data-t="get_update"></button></div>
+  <div class="hero">
+   <svg class="mouse" viewBox="0 0 160 240" role="img" aria-label="battery">
+    <defs>
+     <clipPath id="shell"><path d="M80 6C122 6 148 40 150 92l2 78c0 44-30 66-72 66S8 214 8 170l2-78C12 40 38 6 80 6Z"/></clipPath>
+     <linearGradient id="liquid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D9CCFA"/><stop offset="1" stop-color="#8E7BCB"/></linearGradient>
+     <pattern id="ribs" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M0 11h22M11 0v22" stroke="#ffffff" stroke-opacity=".06" stroke-width="1"/></pattern>
+    </defs>
+    <g clip-path="url(#shell)">
+     <rect width="160" height="240" fill="#C9B8F0" fill-opacity=".10"/>
+     <rect class="fill" id="mFill" x="0" y="240" width="160" height="0" fill="url(#liquid)" fill-opacity=".85"/>
+     <rect width="160" height="240" fill="url(#ribs)"/>
+    </g>
+    <path d="M80 6C122 6 148 40 150 92l2 78c0 44-30 66-72 66S8 214 8 170l2-78C12 40 38 6 80 6Z" fill="none" stroke="#C9B8F0" stroke-opacity=".7" stroke-width="2"/>
+    <path d="M80 7v86" stroke="#C9B8F0" stroke-opacity=".55" stroke-width="1.6"/>
+    <rect x="72" y="30" width="16" height="40" rx="8" fill="#7FE0C8"/>
+    <rect x="5" y="98" width="6" height="22" rx="3" fill="#7FE0C8"/><rect x="5" y="126" width="6" height="22" rx="3" fill="#7FE0C8"/>
+    <path id="mBolt" d="M86 128l-16 26h11l-5 22 18-30H82l4-18Z" fill="#FFA24C" opacity="0"/>
+    <text id="mZz" x="80" y="160" text-anchor="middle" fill="#EEEAF6" font-family="Bahnschrift,sans-serif" font-size="26" opacity="0">z z</text>
+   </svg>
+   <div class="readouts">
+    <div class="ro main" id="roBatt"><div class="v" id="battTxt">–</div><div class="l" id="battSub"></div></div>
+    <div class="ro" id="roDpi"><div class="v" id="dpiTxt">–</div><div class="l">DPI</div></div>
+    <div class="ro" id="roHz"><div class="v" id="hzTxt">–</div><div class="l" data-t="polling"></div></div>
    </div>
-   <div class="card"><h3 data-t="profile"></h3><div class="btns" id="profBtns"></div>
-    <div class="note" id="profNote"></div><div style="margin-top:12px"><button class="btn" id="nextBtn" data-t="next_profile"></button></div></div>
-   <div class="card"><h3 data-t="mouse"></h3><div class="kv" id="mouseKv"></div></div>
-   <div class="card" id="pollCard"><h3 data-t="polling"></h3><div class="btns" id="pollBtns"></div><div class="note" id="pollNote"></div></div>
-   <div class="card" id="dockCard"><h3>TurboLink 8K</h3><div class="kv" id="dockKv"></div>
-    <div class="btns" style="margin-top:14px"><button class="btn" data-act="swap" data-t="swapped"></button></div></div>
-   <div class="card" id="usageCard"><h3 data-t="usage"></h3><div class="kv" id="usageKv"></div></div>
-   <div class="card" id="btCard"><h3 data-t="other_devices"></h3><div id="btList" class="kv"></div></div>
+  </div>
+
+  <div class="ctl"><label data-t="profile"></label><div><div class="seg" id="profBtns" role="group"></div><button class="link" id="nextBtn" data-t="next_profile"></button></div></div>
+  <div class="ctl" id="pollCard"><label data-t="polling"></label><div><div class="seg" id="pollBtns" role="group"></div></div></div>
+
+  <div class="cols">
+   <div class="block" id="dockCard"><h2>TurboLink 8K</h2><dl class="list" id="dockKv"></dl>
+    <div id="spareWrap" style="margin-top:14px"><div class="small muted" id="spareTxt"></div><div class="meter"><i id="spareBar" style="width:0"></i></div>
+     <button class="btn" data-act="swap" data-t="swapped"></button></div></div>
+   <div class="block" id="usageCard"><h2 data-t="usage"></h2><dl class="list" id="usageKv"></dl></div>
+   <div class="block" id="mouseCard"><h2 data-t="mouse"></h2><dl class="list" id="mouseKv"></dl></div>
+   <div class="block" id="packCard"><h2 data-t="packs"></h2><div class="packs" id="packs"></div><div class="warn hidden" id="packWarn"></div></div>
+   <div class="block" id="sessCard"><h2 data-t="sessions"></h2><dl class="list" id="sessList"></dl></div>
+   <div class="block" id="btCard"><h2 data-t="other_devices"></h2><dl class="list" id="btList"></dl></div>
   </div>
  </section>
 
- <section class="sec" id="s-rules">
-  <h1 data-t="rules"></h1><div class="sub" data-t="rules_sub"></div>
-  <div class="grid">
-   <div class="card"><h3 data-t="auto"></h3>
-    <div class="row"><div class="l"><b data-t="auto_on"></b></div><label class="sw"><input type="checkbox" data-set="auto_profile"><i></i></label></div>
-    <div class="row"><div class="l"><b data-t="when"></b></div><select data-set="auto_profile_mode"><option value="foreground" data-t="mode_fg"></option><option value="running" data-t="mode_run"></option></select></div>
-    <div class="row"><div class="l"><b data-t="default_profile"></b><span data-t="default_profile_sub"></span></div><select data-set="default_profile" id="defProf"></select></div>
+ <section class="page" id="p-test">
+  <h1 data-t="test"></h1><p class="lede" data-t="test_sub"></p>
+  <div class="hero" style="grid-template-columns:1fr;margin-bottom:0">
+   <div class="readouts" style="grid-template-columns:repeat(3,auto)">
+    <div class="ro main" style="grid-column:auto"><div class="v" id="tNow">–</div><div class="l" data-t="t_now"></div></div>
+    <div class="ro"><div class="v" id="tAvg">–</div><div class="l" data-t="t_avg"></div></div>
+    <div class="ro"><div class="v" id="tMax">–</div><div class="l" data-t="t_max"></div></div>
    </div>
-   <div class="card"><h3 data-t="profile_rules"></h3><table><thead><tr><th data-t="program"></th><th data-t="profile"></th><th></th></tr></thead><tbody id="profRules"></tbody></table>
-    <div class="add"><input type="text" id="newExe" placeholder="bf6.exe"><select id="newProf"></select><button class="btn" id="addProf" data-t="add"></button></div>
-    <div class="note" data-t="exe_hint"></div></div>
-   <div class="card" id="pollRulesCard"><h3 data-t="polling_rules"></h3><table><thead><tr><th data-t="program"></th><th>Hz</th><th></th></tr></thead><tbody id="pollRules"></tbody></table>
-    <div class="add"><input type="text" id="newExe2" placeholder="bf6.exe"><select id="newHz"></select><button class="btn" id="addHz" data-t="add"></button></div>
-    <div class="note" data-t="hz_hint"></div></div>
+   <canvas id="spark" aria-hidden="true"></canvas>
+  </div>
+  <div class="testpad" id="pad" tabindex="0"></div>
+  <div style="display:flex;gap:10px;align-items:center;margin-top:12px"><button class="btn" id="tReset" data-t="t_reset"></button><span class="hint" id="tMethod" style="margin:0"></span></div>
+  <p class="hint" data-t="test_note" style="max-width:70ch"></p>
+ </section>
+
+ <section class="page" id="p-rules">
+  <h1 data-t="rules"></h1><p class="lede" data-t="rules_sub"></p>
+  <div class="group"><h2 data-t="profiles_h"></h2><div id="profMeta"></div><div class="hint" data-t="profiles_hint"></div></div>
+  <div class="group"><h2 data-t="auto"></h2>
+   <div class="row"><div class="t"><b data-t="auto_on"></b></div><label class="sw"><input type="checkbox" data-set="auto_profile"><i></i></label></div>
+   <div class="row"><div class="t"><b data-t="when"></b></div><select data-set="auto_profile_mode"><option value="foreground" data-t="mode_fg"></option><option value="running" data-t="mode_run"></option></select></div>
+   <div class="row"><div class="t"><b data-t="default_profile"></b><span data-t="default_profile_sub"></span></div><select data-set="default_profile" id="defProf"></select></div>
+  </div>
+  <div class="twocol">
+   <div class="group"><h2 data-t="profile_rules"></h2><table><tbody id="profRules"></tbody></table>
+    <div class="add"><input type="text" id="newExe" placeholder="bf6.exe" aria-label="program"><select id="newProf"></select><button class="btn primary" id="addProf" data-t="add"></button></div>
+    <div class="hint" data-t="exe_hint"></div></div>
+   <div class="group" id="pollRulesCard"><h2 data-t="polling_rules"></h2><table><tbody id="pollRules"></tbody></table>
+    <div class="add"><input type="text" id="newExe2" placeholder="bf6.exe" aria-label="program"><select id="newHz"></select><button class="btn primary" id="addHz" data-t="add"></button></div>
+    <div class="hint" data-t="hz_hint"></div></div>
   </div>
  </section>
 
- <section class="sec" id="s-settings">
-  <h1 data-t="settings"></h1><div class="sub" data-t="settings_sub"></div>
-  <div class="grid" id="settingsGrid"></div>
+ <section class="page" id="p-settings">
+  <h1 data-t="settings"></h1><p class="lede" data-t="settings_sub"></p>
+  <div class="twocol" id="settingsGrid"></div>
  </section>
 
- <section class="sec" id="s-stats"><iframe id="reportFrame" title="report"></iframe></section>
+ <section class="page" id="p-stats"><iframe id="reportFrame" title="report"></iframe></section>
 
- <section class="sec" id="s-about">
-  <h1>KeyTray</h1><div class="sub" id="aboutVer"></div>
-  <div class="grid"><div class="card"><h3 data-t="about"></h3><p data-t="about_txt"></p><p class="muted small" data-t="unofficial"></p>
-   <p class="small">github.com/mrestore-dk/keytray · MIT License</p></div>
-   <div class="card"><h3 data-t="backup"></h3><div class="btns"><button class="btn" data-act="export" data-t="export"></button><button class="btn" data-act="import" data-t="import"></button><button class="btn" data-act="report_folder" data-t="folder"></button></div></div>
-  </div>
+ <section class="page" id="p-about">
+  <h1>KeyTray</h1><p class="lede" id="aboutVer"></p>
+  <div class="group"><p data-t="about_txt" style="max-width:62ch"></p><p class="muted small" data-t="unofficial"></p>
+   <p class="small"><span class="muted">GitHub</span> github.com/mrestore-dk/keytray<br><span class="muted" data-t="license"></span> MIT</p></div>
+  <div class="group"><h2 data-t="backup"></h2><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+   <button class="btn" data-act="export" data-t="export"></button><button class="btn" data-act="import" data-t="import"></button><button class="btn quiet" data-act="report_folder" data-t="folder"></button></div></div>
  </section>
 </main>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status"></div>
 <script>
 const TOKEN=new URLSearchParams(location.search).get("t")||"";
 const T={
- da:{overview:"Oversigt",rules:"Spilregler",settings:"Indstillinger",stats:"Statistik",about:"Om",battery:"Batteri",profile:"Profil",mouse:"Mus",
+ da:{test:"Test",test_sub:"Mål den rapportrate, Windows faktisk modtager fra musen.",t_now:"Lige nu",t_avg:"Gennemsnit",t_max:"Højeste",t_reset:"Nulstil",
+  t_pad:"Bevæg musen hurtigt i cirkler her",t_raw:"Måler rå musehændelser",t_coalesced:"Måler samlede musehændelser",
+  test_note:"Tallet viser, hvor mange bevægelser pr. sekund der når frem til Windows. Musen sender kun, når den bevæger sig, så bevæg den hurtigt og jævnt. Ved 4.000 og 8.000 Hz kan pc'ens belastning og browseren give lidt lavere tal end indstillingen.",
+  packs:"Batterier",use_this:"Brug dette batteri",pack_name_ph:"Navn, fx Lilla",pack:"Batteri",in_use:"i brug",per_charge:"pr. opladning",collecting:"samler data",use_pack:"Brug batteri",
+  pack_worn:"{p} holder mærkbart kortere end det andet batteri og kan være slidt.",h:"t",sessions:"Spilsessioner",now_playing:"I gang",
+  no_sessions:"Ingen sessioner endnu",update_ready:"KeyTray {v} er klar på GitHub.",get_update:"Hent opdatering",
+  profiles_h:"Profilnavne og farver",profiles_hint:"Navnene bruges i menuen, på skærmvisningen og i statistikken. Klik på en farve igen for at fjerne den.",
+  g_extras:"Ekstra",widget:"Mini-widget",widget_sub:"Lille batteripille, der altid er synlig. Træk den hvorhen du vil, dobbeltklik åbner KeyTray",
+  widget_hide_fullscreen:"Skjul widget i fuldskærm",session_summary:"Opsummering efter spil",session_summary_sub:"Tid, batteri, distance og klik, når spillet lukkes",
+  update_check:"Tjek for opdateringer",update_check_sub:"Spørger GitHub om nyeste version én gang i døgnet",
+  battery_packs:"Batteri A og B",battery_packs_sub:"Sammenlign holdbarheden på dine to batterier",hotkeys_sub2:"Ctrl+Alt+1–5 profil, Ctrl+Alt+0 næste, Ctrl+Alt+K åbner KeyTray",
+  theme:"Tema",theme_auto:"Automatisk",theme_light:"Lyst",theme_dark:"Mørkt",version:"Version",profiles:"Profiler",connection:"Forbindelse",license:"Licens",no_rules:"Ingen regler endnu",overview:"Oversigt",rules:"Spilregler",settings:"Indstillinger",stats:"Statistik",about:"Om",battery:"Batteri",profile:"Profil",mouse:"Mus",
   polling:"Polling-rate",usage:"Forbrug i dag",other_devices:"Andre Keychron-enheder",next_profile:"Næste profil",swapped:"Jeg har lige skiftet batteri",
   charging:"Lader",left:"tilbage",connected:"Forbundet",not_connected:"Ikke forbundet",sleeping:"Musen sover",awake:"Vågen",via_dock:"Via TurboLink 8K",wired:"Kabel",
   dpi:"DPI",hz:"Polling",fw:"Firmware",dock_fw:"Dock-firmware",last_preset:"Seneste preset",spare:"Reservebatteri",distance:"Distance",clicks:"Klik",total:"I alt",
@@ -127,8 +272,19 @@ const T={
   usage_tracking:"Kilometer- og klik-tæller",usage_sub:"Gemmes kun lokalt",bt_devices:"Vis andre Keychron-enheder (Bluetooth)",
   polling_control:"Lad KeyTray styre polling-raten",desktop_polling:"Uden for spil",no_change:"Ingen ændring",battery_saver:"Batterisparer",
   battery_saver_below:"Batterisparer under (%)",battery_saver_hz:"Batterisparer polling",light_control:"Lad KeyTray styre lysstyrken",night_light:"Nattilstand",
-  night_from:"Nattilstand fra",estimating:"Beregner resttid…",estimating_sub:"Kræver ca. en halv times brug",estimated:"anslået tid tilbage",night_to:"Nattilstand til",light_off:"Sluk lys",light_on:"Tænd lys",charge_ind:"Ladeindikator på docken",s:"sek.",min:"min."},
- en:{overview:"Overview",rules:"Game rules",settings:"Settings",stats:"Statistics",about:"About",battery:"Battery",profile:"Profile",mouse:"Mouse",
+  night_from:"Nattilstand fra",estimating:"Beregner resttid",estimating_sub:"Kræver ca. en halv times brug",estimated:"anslået tid tilbage",night_to:"Nattilstand til",light_off:"Sluk lys",light_on:"Tænd lys",charge_ind:"Ladeindikator på docken",s:"sek.",min:"min."},
+ en:{test:"Test",test_sub:"Measure the report rate Windows actually receives from the mouse.",t_now:"Right now",t_avg:"Average",t_max:"Highest",t_reset:"Reset",
+  t_pad:"Move the mouse quickly in circles here",t_raw:"Measuring raw mouse events",t_coalesced:"Measuring coalesced mouse events",
+  test_note:"The number shows how many movements per second reach Windows. The mouse only reports while moving, so move it quickly and evenly. At 4,000 and 8,000 Hz, PC load and the browser can show slightly lower numbers than the setting.",
+  packs:"Batteries",use_this:"Use this battery",pack_name_ph:"Name, e.g. Purple",pack:"Battery",in_use:"in use",per_charge:"per charge",collecting:"collecting data",use_pack:"Use battery",
+  pack_worn:"{p} lasts noticeably shorter than the other battery and may be worn.",h:"h",sessions:"Game sessions",now_playing:"Playing",
+  no_sessions:"No sessions yet",update_ready:"KeyTray {v} is available on GitHub.",get_update:"Get update",
+  profiles_h:"Profile names and colors",profiles_hint:"Names are used in the menu, the on-screen display and statistics. Click a color again to remove it.",
+  g_extras:"Extras",widget:"Mini widget",widget_sub:"Small always-visible battery pill. Drag it anywhere, double-click opens KeyTray",
+  widget_hide_fullscreen:"Hide widget in full screen",session_summary:"Summary after games",session_summary_sub:"Time, battery, distance and clicks when the game closes",
+  update_check:"Check for updates",update_check_sub:"Asks GitHub for the latest version once a day",
+  battery_packs:"Battery A and B",battery_packs_sub:"Compare how long your two batteries last",hotkeys_sub2:"Ctrl+Alt+1–5 profile, Ctrl+Alt+0 next, Ctrl+Alt+K opens KeyTray",
+  theme:"Theme",theme_auto:"Automatic",theme_light:"Light",theme_dark:"Dark",version:"Version",profiles:"Profiles",connection:"Connection",license:"License",no_rules:"No rules yet",overview:"Overview",rules:"Game rules",settings:"Settings",stats:"Statistics",about:"About",battery:"Battery",profile:"Profile",mouse:"Mouse",
   polling:"Polling rate",usage:"Usage today",other_devices:"Other Keychron devices",next_profile:"Next profile",swapped:"I just swapped the battery",
   charging:"Charging",left:"left",connected:"Connected",not_connected:"Not connected",sleeping:"Mouse is sleeping",awake:"Awake",via_dock:"Via TurboLink 8K",wired:"Wired",
   dpi:"DPI",hz:"Polling",fw:"Firmware",dock_fw:"Dock firmware",last_preset:"Last preset",spare:"Spare battery",distance:"Distance",clicks:"Clicks",total:"Total",
@@ -147,83 +303,154 @@ const T={
   usage_tracking:"Distance and click counter",usage_sub:"Stored locally only",bt_devices:"Show other Keychron devices (Bluetooth)",
   polling_control:"Let KeyTray control the polling rate",desktop_polling:"Outside games",no_change:"No change",battery_saver:"Battery saver",
   battery_saver_below:"Battery saver below (%)",battery_saver_hz:"Battery saver polling",light_control:"Let KeyTray control the brightness",night_light:"Night mode",
-  night_from:"Night mode from",estimating:"Estimating time left…",estimating_sub:"Needs about half an hour of use",estimated:"estimated time left",night_to:"Night mode until",light_off:"Light off",light_on:"Light on",charge_ind:"Charging indicator on the dock",s:"s",min:"min"}};
-let S=null,L="en",sec="overview";
-const $=id=>document.getElementById(id),tr=k=>(T[L]||T.en)[k]||k;
-const ICONS={overview:'<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>',rules:'<path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><rect x="2" y="6" width="20" height="12" rx="6"/>',
- settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
- stats:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',about:'<circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/>'};
-function nav(){$("nav").innerHTML=Object.keys(ICONS).map(k=>`<button data-sec="${k}" class="${k==sec?"on":""}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg>${tr(k)}</button>`).join("");
- $("nav").querySelectorAll("button").forEach(b=>b.onclick=()=>{sec=b.dataset.sec;document.querySelectorAll(".sec").forEach(s=>s.classList.toggle("on",s.id=="s-"+sec));nav();
-  if(sec=="stats")$("reportFrame").src="/report?t="+encodeURIComponent(TOKEN)+"&r="+Date.now()})}
-function toast(msg,err){const t=$("toast");t.textContent=msg;t.className="toast"+(err?" err":"");t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",2600)}
+  night_from:"Night mode from",estimating:"Estimating time left",estimating_sub:"Needs about half an hour of use",estimated:"estimated time left",night_to:"Night mode until",light_off:"Light off",light_on:"Light on",charge_ind:"Charging indicator on the dock",s:"s",min:"min"}};
+let S=null,L="en",sec="overview",lastLvl=null,lastLang=null;
+const $=id=>document.getElementById(id),tr=k=>(T[L]||T.en)[k]||(T.en[k]||k);
+const ICONS={overview:'<path d="M12 3c4.4 0 7 3 7 7.5v4c0 4-3 6.5-7 6.5s-7-2.5-7-6.5v-4C5 6 7.6 3 12 3Z"/><path d="M12 3.5v5"/>',
+ rules:'<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7 11v3M5.5 12.5h3M15.5 12h.01M18 13.5h.01"/>',
+ settings:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
+ test:'<path d="M3 12h3l2-6 4 12 3-9 2 3h4"/>',
+ stats:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',about:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>'};
+function nav(){$("nav").innerHTML=Object.keys(ICONS).map(k=>`<button data-sec="${k}" class="${k==sec?"on":""}" ${k==sec?'aria-current="page"':""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg>${tr(k)}</button>`).join("");
+ $("nav").querySelectorAll("button").forEach(b=>b.onclick=()=>{sec=b.dataset.sec;document.querySelectorAll(".page").forEach(s=>s.classList.toggle("on",s.id=="p-"+sec));nav();
+  if(sec=="stats")$("reportFrame").src=reportUrl()})}
+function toast(msg,err){const t=$("toast");t.textContent=msg;t.className="toast"+(err?" err":"");t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",2800)}
 async function post(path,body,errMsg){try{const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json","X-KeyTray-Token":TOKEN},body:JSON.stringify(body)});
  const j=await r.json();if(!j.ok)toast(errMsg||j.error||"Error",1);setTimeout(load,350);return j.ok}catch(e){toast(String(e),1)}}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-function kv(rows){return rows.filter(r=>r[1]!==null&&r[1]!==undefined&&r[1]!=="").map(([k,v])=>`<div>${esc(k)}</div><div>${esc(v)}</div>`).join("")}
+const nf=n=>Number(n).toLocaleString(L=="da"?"da-DK":"en-US");
+function dl(rows){return rows.filter(r=>r[1]!==null&&r[1]!==undefined&&r[1]!=="").map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}
 function staticText(){document.querySelectorAll("[data-t]").forEach(e=>e.textContent=tr(e.dataset.t));document.documentElement.lang=L}
-function render(){const s=S,i=s.info||{},st=s.settings;L=s.lang;staticText();nav();
- $("foot").textContent=`v${s.version} · ${s.author}`;$("aboutVer").textContent=`v${s.version} · by ${s.author}`;
- const b=[];b.push(s.connected?`<span class="badge ok">${tr("connected")}</span>`:`<span class="badge off">${tr("not_connected")}</span>`);
- if(s.connected)b.push(`<span class="badge">${i.dock?tr("via_dock"):tr("wired")}</span>`);if(s.sleeping)b.push(`<span class="badge warn">${tr("sleeping")}</span>`);
- if(s.active_game)b.push(`<span class="badge">${tr("game")}: ${esc(s.active_game)}</span>`);$("badges").innerHTML=b.join("");
- const lvl=i.battery,col=lvl==null?"#666":lvl>=50?"#4cc86e":lvl>=20?"#f0be3c":"#eb4646";
- $("ringArc").setAttribute("stroke",col);$("ringArc").setAttribute("stroke-dasharray",`${(lvl||0)/100*264} 264`);
- $("ringTxt").textContent=lvl==null?"–":lvl+"%";
- $("battTxt").textContent=!s.connected?tr("not_connected"):i.charging?"⚡ "+tr("charging"):(s.remaining||tr("estimating"));
- $("battSub").textContent=s.connected&&!i.charging?(s.remaining?tr("estimated"):tr("estimating_sub")):"";
- const n=i.profile_count||5;$("profBtns").innerHTML=Array.from({length:n},(_,k)=>`<button class="btn prof ${i.profile==k+1?"on":""} ${s.connected?"":"dis"}" data-p="${k+1}">${k+1}</button>`).join("");
- $("profBtns").querySelectorAll("button").forEach(x=>x.onclick=()=>post("/api/profile",{n:+x.dataset.p}));
- $("nextBtn").classList.toggle("dis",!s.connected);
- $("mouseKv").innerHTML=kv([[tr("dpi"),i.dpi],[tr("hz"),i.polling_hz?i.polling_hz+" Hz":null],[tr("fw"),i.firmware]]);
+function seg(el,items,cur,onPick,disabled){el.classList.toggle("dis",!!disabled);
+ const key=items.map(x=>x.join(":")).join()+"|"+cur;if(el._k===key)return;el._k=key;
+ el.innerHTML=items.map(([v,l])=>`<button data-v="${v}" class="${v==cur?"on":""}" aria-pressed="${v==cur}">${l}</button>`).join("");
+ el.querySelectorAll("button").forEach(b=>b.onclick=()=>onPick(b.dataset.v))}
+const THEMES=["auto","light","dark"],TICON={auto:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor"/>',
+ light:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ dark:'<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/>'};
+function applyTheme(t){document.documentElement.dataset.theme=t;
+ $("themeBtn").innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">${TICON[t]}</svg>${tr("theme")}: ${tr("theme_"+t)}`;
+ $("themeBtn").setAttribute("aria-label",`${tr("theme")}: ${tr("theme_"+t)}`)}
+$("themeBtn").onclick=()=>{const cur=document.documentElement.dataset.theme,next=THEMES[(THEMES.indexOf(cur)+1)%3];applyTheme(next);
+ if(sec=="stats")$("reportFrame").src=reportUrl();post("/api/setting",{key:"theme",value:next})};
+function curTheme(){const t=document.documentElement.dataset.theme;return t=="auto"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):t}
+function reportUrl(){return "/report?t="+encodeURIComponent(TOKEN)+"&theme="+curTheme()+"&r="+Date.now()}
+function render(){const s=S,i=s.info||{},st=s.settings;L=s.lang;staticText();nav();applyTheme(st.theme||"auto");
+ $("pad").textContent=tr("t_pad");$("tMethod").textContent=rawOk?tr("t_raw"):tr("t_coalesced");
+ $("foot").textContent=`${tr("version")} ${s.version}`;$("aboutVer").textContent=`${tr("version")} ${s.version}, by ${s.author}`;
+ // status
+ const st1=[];st1.push(`<span><i class="dot ${s.connected?(s.sleeping?"warn":"ok"):"off"}"></i>${s.connected?(s.sleeping?tr("sleeping"):tr("connected")):tr("not_connected")}</span>`);
+ if(s.connected)st1.push(`<span>${i.dock?tr("via_dock"):tr("wired")}</span>`);
+ if(s.active_game)st1.push(`<span>${tr("game")}: ${esc(s.active_game)}</span>`);$("badges").innerHTML=st1.join("");
+ // musen
+ const lvl=i.battery;const h=lvl==null?0:Math.max(4,lvl/100*232);
+ if(lvl!==lastLvl){$("mFill").setAttribute("y",240-h);$("mFill").setAttribute("height",h);lastLvl=lvl}
+ $("mFill").setAttribute("fill-opacity",s.connected?.85:.25);
+ $("mBolt").setAttribute("opacity",i.charging?1:0);$("mZz").setAttribute("opacity",s.sleeping?.7:0);
+ $("battTxt").innerHTML=lvl==null?"–":`${lvl}<small>%</small>`;
+ $("battSub").textContent=!s.connected?tr("not_connected"):i.charging?tr("charging"):(s.remaining||tr("estimating"));
+ $("dpiTxt").textContent=i.dpi?nf(i.dpi):"–";$("hzTxt").innerHTML=i.polling_hz?`${nf(i.polling_hz)}<small>Hz</small>`:"–";
+ ["roBatt","roDpi","roHz"].forEach(id=>$(id).classList.toggle("dim",!s.connected||s.sleeping));
+ // profiler og polling
+ const n=i.profile_count||5;
+ const PL=s.profile_labels||{},PCO=st.profile_colors||{},deflab=k=>tr("profile")+" "+k;
+ seg($("profBtns"),Array.from({length:n},(_,k)=>[k+1,`${k+1}${PL[k+1]&&PL[k+1]!==deflab(k+1)?`<small>${esc(PL[k+1])}</small>`:""}`]),i.profile,v=>post("/api/profile",{n:+v}),!s.connected);
+ $("updBanner").classList.toggle("hidden",!s.update);if(s.update)$("updTxt").textContent=tr("update_ready").replace("{v}",s.update.version);
+ const pk=s.packs||{};$("packCard").classList.toggle("hidden",!st.battery_packs);
+ $("packs").innerHTML=["A","B"].map(p=>{const d=(pk.packs||{})[p]||{};return `<div class="pack ${pk.current==p?"on":""}" style="${d.color?`--pc:${d.color}`:""}"><b>${esc(d.label||tr("pack")+" "+p)}</b>${pk.current==p?` <span class="small muted">${tr("in_use")}</span>`:""}
+  <div class="v">${d.runtime?d.runtime+" "+tr("h"):"–"}</div><div class="small muted">${d.runtime?tr("per_charge"):tr("collecting")}</div>
+  ${pk.current!=p?`<button class="link" style="margin:6px 0 0" data-act="pack_${p.toLowerCase()}">${tr("use_this")}</button>`:""}</div>`}).join("");
+ $("packWarn").classList.toggle("hidden",!pk.worn);if(pk.worn)$("packWarn").textContent=tr("pack_worn").replace("{p}",pk.worn);bindActs($("packs"));
+ $("sessCard").classList.toggle("hidden",!st.session_summary);
+ const ss=s.sessions||[];$("sessList").innerHTML=(s.session_active?`<div><dt>${tr("now_playing")}</dt><dd>${esc(s.session_active.replace(/\.exe$/i,""))}</dd></div>`:"")+
+  (ss.length?ss.slice(0,4).map(x=>`<div><dt>${esc(x.game.replace(/\.exe$/i,""))} <span class="small">${esc(x.start.slice(5))}</span></dt><dd>${x.minutes>=60?Math.floor(x.minutes/60)+" "+tr("h")+" "+String(x.minutes%60).padStart(2,"0")+" "+tr("min"):x.minutes+" "+tr("min")}, ${x.drain}%</dd></div>`).join(""):`<div class="empty">${tr("no_sessions")}</div>`);
+ if(!$("profMeta").contains(document.activeElement)){const SW=["#C9B8F0","#7FE0C8","#FFA24C","#5CA8F2","#F06A6A","#F2C14E"];
+  $("profMeta").innerHTML=Array.from({length:n},(_,k)=>{const p=k+1,nm=(st.profile_names||{})[p]||"",col=PCO[p]||"";
+   return `<div class="prow"><div class="n">${p}</div><input type="text" maxlength="24" value="${esc(nm)}" placeholder="${deflab(p)}" data-pn="${p}" aria-label="${deflab(p)}">
+   <div class="swatches">${SW.map(c=>`<button style="background:${c}" class="${col.toLowerCase()==c.toLowerCase()?"on":""}" data-pc="${p}" data-c="${c}" aria-label="${c}"></button>`).join("")}</div></div>`}).join("");
+  const curCol=p=>((S.settings.profile_colors||{})[p]||""),curName=p=>(document.querySelector(`[data-pn="${p}"]`)||{}).value||"";
+  $("profMeta").querySelectorAll("[data-pn]").forEach(el=>el.onchange=()=>post("/api/profile_meta",{n:+el.dataset.pn,name:el.value,color:curCol(el.dataset.pn)}).then(ok=>ok&&toast(tr("saved"))));
+  $("profMeta").querySelectorAll("[data-pc]").forEach(el=>el.onclick=()=>{const p=el.dataset.pc,c=curCol(p).toLowerCase()==el.dataset.c.toLowerCase()?"":el.dataset.c;
+   post("/api/profile_meta",{n:+p,name:curName(p),color:c})})}
+ $("nextBtn").classList.toggle("hidden",!s.connected);
  $("pollCard").classList.toggle("hidden",!st.polling_control);
- $("pollBtns").innerHTML=(s.avail_hz||[]).map(h=>`<button class="btn ${i.polling_hz==h?"on":""}" data-h="${h}">${h} Hz</button>`).join("");
- $("pollBtns").querySelectorAll("button").forEach(x=>x.onclick=()=>post("/api/polling",{hz:+x.dataset.h}));
+ seg($("pollBtns"),(s.avail_hz||[]).map(h=>[h,nf(h)]),i.polling_hz,v=>post("/api/polling",{hz:+v}),!s.connected);
+ // blokke
  $("dockCard").classList.toggle("hidden",!i.dock);
- $("dockKv").innerHTML=kv([[tr("mouse"),s.sleeping?tr("sleeping"):tr("awake")],[tr("dock_fw"),i.dock_firmware],[tr("last_preset"),s.last_change],[tr("spare"),s.spare]]);
+ $("dockKv").innerHTML=dl([[tr("mouse"),s.sleeping?tr("sleeping"):tr("awake")],[tr("dock_fw"),i.dock_firmware],[tr("last_preset"),s.last_change]]);
+ $("spareTxt").textContent=s.spare?`${tr("spare")}: ${s.spare}`:"";$("spareBar").style.width=(s.spare_pct??0)+"%";
  $("usageCard").classList.toggle("hidden",!st.usage_tracking);
- $("usageKv").innerHTML=kv([[tr("distance"),s.usage_today.dist],[tr("clicks"),s.usage_today.clicks.toLocaleString(L=="da"?"da-DK":"en-US")],[tr("total"),s.usage_total]]);
- $("btCard").classList.toggle("hidden",!st.bt_devices);$("btList").innerHTML=s.bt.length?kv(s.bt.map(([n,v])=>[n,v+"%"])):`<div class="muted">${tr("none_bt")}</div>`;
+ $("usageKv").innerHTML=dl([[tr("distance"),s.usage_today.dist],[tr("clicks"),nf(s.usage_today.clicks)],[tr("total"),s.usage_total]]);
+ $("mouseKv").innerHTML=dl([[tr("fw"),i.firmware],[tr("profiles"),i.profile_count],[tr("connection"),i.dock?"TurboLink 8K":(s.connected?tr("wired"):null)]]);
+ $("btCard").classList.toggle("hidden",!st.bt_devices);
+ $("btList").innerHTML=s.bt.length?dl(s.bt.map(([n,v])=>[n,v+"%"])):`<div class="empty">${tr("none_bt")}</div>`;
  // regler
  const popts=Array.from({length:n},(_,k)=>`<option value="${k+1}">${tr("profile")} ${k+1}</option>`).join("");
- if(document.activeElement?.id!=="defProf"){$("defProf").innerHTML=popts;}
- if(!$("newProf").options.length||$("newProf").options.length!=n)$("newProf").innerHTML=popts;
- const hz=s.avail_hz||[];if($("newHz").options.length!=hz.length)$("newHz").innerHTML=hz.map(h=>`<option value="${h}">${h} Hz</option>`).join("");
- const rowsP=Object.entries(st.game_profiles).sort();$("profRules").innerHTML=rowsP.map(([e,p])=>`<tr><td>${esc(e)}</td><td>${tr("profile")} ${p}</td><td style="text-align:right"><button class="btn danger" data-rm="${esc(e)}">${tr("remove")}</button></td></tr>`).join("");
- $("profRules").querySelectorAll("[data-rm]").forEach(x=>x.onclick=()=>post("/api/rule",{kind:"profile",exe:x.dataset.rm,remove:true}));
- const rowsH=Object.entries(st.polling_rules).sort();$("pollRules").innerHTML=rowsH.map(([e,h])=>`<tr><td>${esc(e)}</td><td>${h} Hz</td><td style="text-align:right"><button class="btn danger" data-rm="${esc(e)}">${tr("remove")}</button></td></tr>`).join("");
- $("pollRules").querySelectorAll("[data-rm]").forEach(x=>x.onclick=()=>post("/api/rule",{kind:"polling",exe:x.dataset.rm,remove:true}));
+ if(document.activeElement?.id!=="defProf")$("defProf").innerHTML=popts;
+ if($("newProf").options.length!=n)$("newProf").innerHTML=popts;
+ const hz=s.avail_hz||[];if($("newHz").options.length!=hz.length)$("newHz").innerHTML=hz.map(h=>`<option value="${h}">${nf(h)} Hz</option>`).join("");
+ const rows=(obj,fmt,kind)=>{const e=Object.entries(obj).sort();return e.length?e.map(([x,v])=>`<tr><td class="exe">${esc(x)}</td><td>${fmt(v)}</td><td class="act"><button class="btn quiet danger" data-rm="${esc(x)}" data-kind="${kind}">${tr("remove")}</button></td></tr>`).join(""):`<tr><td class="empty" colspan="3">${tr("no_rules")}</td></tr>`};
+ $("profRules").innerHTML=rows(st.game_profiles,v=>`${tr("profile")} ${v}`,"profile");
+ $("pollRules").innerHTML=rows(st.polling_rules,v=>`${nf(v)} Hz`,"polling");
+ document.querySelectorAll("[data-rm]").forEach(x=>x.onclick=()=>post("/api/rule",{kind:x.dataset.kind,exe:x.dataset.rm,remove:true}));
  $("pollRulesCard").style.opacity=st.polling_control?1:.55;
  document.querySelectorAll("[data-set]").forEach(el=>{if(document.activeElement===el)return;const v=st[el.dataset.set];if(el.type=="checkbox")el.checked=!!v;else el.value=v});
  settingsUI()}
-function settingsUI(){const st=S.settings,hz=S.avail_hz||[];if(document.activeElement&&$("settingsGrid").contains(document.activeElement))return;
- const sw=(k,sub)=>`<div class="row"><div class="l"><b>${tr(k)}</b>${sub?`<span>${tr(sub)}</span>`:""}</div><label class="sw"><input type="checkbox" data-k="${k}" ${st[k]?"checked":""}><i></i></label></div>`;
- const num=(k,min,max,step=1)=>`<div class="row"><div class="l"><b>${tr(k)}</b></div><input type="number" data-k="${k}" data-num="1" value="${st[k]}" min="${min}" max="${max}" step="${step}"></div>`;
- const sel=(k,opts)=>`<div class="row"><div class="l"><b>${tr(k)}</b></div><select data-k="${k}">${opts.map(([v,l])=>`<option value="${v}" ${String(st[k])==String(v)?"selected":""}>${l}</option>`).join("")}</select></div>`;
- const time=k=>`<div class="row"><div class="l"><b>${tr(k)}</b></div><input type="time" data-k="${k}" value="${st[k]}"></div>`;
- const card=(t,body)=>`<div class="card"><h3>${tr(t)}</h3>${body}</div>`;
+function settingsUI(){const st=S.settings,hz=S.avail_hz||[];const langChanged=lastLang!==L;lastLang=L;
+ if(!langChanged&&document.activeElement&&$("settingsGrid").contains(document.activeElement))return;
+ const sw=(k,sub)=>`<div class="row"><div class="t"><b>${tr(k)}</b>${sub?`<span>${tr(sub)}</span>`:""}</div><label class="sw"><input type="checkbox" data-k="${k}" ${st[k]?"checked":""} aria-label="${tr(k)}"><i></i></label></div>`;
+ const num=(k,min,max,step=1)=>`<div class="row"><div class="t"><b>${tr(k)}</b></div><input type="number" data-k="${k}" data-num="1" value="${st[k]}" min="${min}" max="${max}" step="${step}" aria-label="${tr(k)}"></div>`;
+ const sel=(k,opts)=>`<div class="row"><div class="t"><b>${tr(k)}</b></div><select data-k="${k}" aria-label="${tr(k)}">${opts.map(([v,l])=>`<option value="${v}" ${String(st[k])==String(v)?"selected":""}>${l}</option>`).join("")}</select></div>`;
+ const time=k=>`<div class="row"><div class="t"><b>${tr(k)}</b></div><input type="time" data-k="${k}" value="${st[k]}" aria-label="${tr(k)}"></div>`;
+ const grp=(t,body)=>`<div class="group"><h2>${tr(t)}</h2>${body}</div>`;
  const hzOpts=hz.length?hz:[1000,2000,4000,8000];
  $("settingsGrid").innerHTML=[
-  card("g_general",sel("language",[["auto",tr("lang_auto")],["da","Dansk"],["en","English"]])+sel("icon_style",[["bars",tr("icon_bars")],["number",tr("icon_number")]])+
-   sel("update_seconds",[[30,"30 "+tr("s")],[60,"1 "+tr("min")],[300,"5 "+tr("min")]])+sw("hotkeys","hotkeys_sub")+
-   `<div class="row"><div class="l"><b>${tr("autostart")}</b></div><label class="sw"><input type="checkbox" data-action="autostart" ${S.autostart?"checked":""}><i></i></label></div>`),
-  card("g_notify",sw("notify_profile_change")+sw("notify_full_charge")+sw("osd")+sw("quiet_in_games","quiet_sub")+sw("osd_low_battery")),
-  card("g_battery",num("low_battery_warning",5,50)+sw("spare_battery_reminder")+num("spare_charge_hours",0.5,8,0.5)+sw("usage_tracking","usage_sub")+sw("bt_devices")),
-  card("g_polling",sw("polling_control")+sel("desktop_polling",[[0,tr("no_change")],...hzOpts.map(h=>[h,h+" Hz"])])+sw("battery_saver")+num("battery_saver_below",5,50)+
-   sel("battery_saver_hz",hzOpts.map(h=>[h,h+" Hz"]))),
-  card("g_light",sw("light_control")+sw("night_light")+time("night_from")+time("night_to")+
-   `<div class="btns" style="margin-top:12px"><button class="btn ${st.light_control?"":"dis"}" data-act="light_off">${tr("light_off")}</button><button class="btn ${st.light_control?"":"dis"}" data-act="light_on">${tr("light_on")}</button>${S.info?.dock?`<button class="btn ${st.light_control?"":"dis"}" data-act="charge_indicator">${tr("charge_ind")}</button>`:""}</div>`),
+  `<div>`+grp("g_general",sel("language",[["auto",tr("lang_auto")],["da","Dansk"],["en","English"]])+sel("icon_style",[["bars",tr("icon_bars")],["number",tr("icon_number")]])+
+   sel("theme",[["auto",tr("theme_auto")],["light",tr("theme_light")],["dark",tr("theme_dark")]])+
+   sel("update_seconds",[[30,"30 "+tr("s")],[60,"1 "+tr("min")],[300,"5 "+tr("min")]])+sw("hotkeys","hotkeys_sub2")+
+   `<div class="row"><div class="t"><b>${tr("autostart")}</b></div><label class="sw"><input type="checkbox" data-action="autostart" ${S.autostart?"checked":""} aria-label="${tr("autostart")}"><i></i></label></div>`)+
+  grp("g_battery",num("low_battery_warning",5,50)+sw("spare_battery_reminder")+num("spare_charge_hours",0.5,8,0.5)+sw("battery_packs","battery_packs_sub")+packEditor()+sw("usage_tracking","usage_sub")+sw("bt_devices"))+
+  grp("g_extras",sw("widget","widget_sub")+sw("widget_hide_fullscreen")+sw("session_summary","session_summary_sub")+sw("update_check","update_check_sub"))+`</div>`,
+  `<div>`+grp("g_notify",sw("notify_profile_change")+sw("notify_full_charge")+sw("osd")+sw("quiet_in_games","quiet_sub")+sw("osd_low_battery"))+
+  grp("g_polling",sw("polling_control")+sel("desktop_polling",[[0,tr("no_change")],...hzOpts.map(h=>[h,nf(h)+" Hz"])])+sw("battery_saver")+num("battery_saver_below",5,50)+
+   sel("battery_saver_hz",hzOpts.map(h=>[h,nf(h)+" Hz"])))+
+  grp("g_light",sw("light_control")+sw("night_light")+time("night_from")+time("night_to")+
+   `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn ${st.light_control?"":"dis"}" data-act="light_off">${tr("light_off")}</button><button class="btn ${st.light_control?"":"dis"}" data-act="light_on">${tr("light_on")}</button>${S.info?.dock?`<button class="btn ${st.light_control?"":"dis"}" data-act="charge_indicator">${tr("charge_ind")}</button>`:""}</div>`)+`</div>`,
  ].join("");
  $("settingsGrid").querySelectorAll("[data-k]").forEach(el=>el.onchange=()=>{let v=el.type=="checkbox"?el.checked:el.value;
   if(el.dataset.num||/^-?\d+(\.\d+)?$/.test(v))v=Number(v);post("/api/setting",{key:el.dataset.k,value:v}).then(ok=>ok&&toast(tr("saved")))});
  $("settingsGrid").querySelectorAll("[data-action]").forEach(el=>el.onchange=()=>post("/api/action",{name:el.dataset.action}));
+ bindPackEditor($("settingsGrid"));
  bindActs($("settingsGrid"))}
+const PSW=["#E2457E","#9B5CF0","#5CA8F2","#7FE0C8","#FFA24C","#9D96B3"];
+function packEditor(){const pk=(S.packs||{}).packs||{};return ["A","B"].map(p=>{const d=pk[p]||{},col=(d.color||"").toLowerCase();
+ return `<div class="packrow"><span class="tag">${tr("pack")} ${p}</span><input type="text" maxlength="20" value="${esc(d.name||"")}" placeholder="${tr("pack_name_ph")}" data-packn="${p}" aria-label="${tr("pack")} ${p}">
+ <div class="swatches">${PSW.map(c=>`<button style="background:${c}" class="${col==c.toLowerCase()?"on":""}" data-packc="${p}" data-c="${c}" aria-label="${c}"></button>`).join("")}</div></div>`}).join("")}
+function bindPackEditor(root){const curC=p=>(((S.packs||{}).packs||{})[p]||{}).color||"",curN=p=>(root.querySelector(`[data-packn="${p}"]`)||{}).value||"";
+ root.querySelectorAll("[data-packn]").forEach(el=>el.onchange=()=>post("/api/pack_meta",{p:el.dataset.packn,name:el.value,color:curC(el.dataset.packn)}).then(ok=>ok&&toast(tr("saved"))));
+ root.querySelectorAll("[data-packc]").forEach(el=>el.onclick=()=>{const p=el.dataset.packc,c=curC(p).toLowerCase()==el.dataset.c.toLowerCase()?"":el.dataset.c;
+  post("/api/pack_meta",{p,name:curN(p),color:c})})}
 function bindActs(root){root.querySelectorAll("[data-act]").forEach(el=>el.onclick=()=>post("/api/action",{name:el.dataset.act}))}
 document.querySelectorAll("[data-set]").forEach(el=>el.onchange=()=>{let v=el.type=="checkbox"?el.checked:el.value;if(/^\d+$/.test(v))v=+v;post("/api/setting",{key:el.dataset.set,value:v})});
 const exeOk=e=>/^[\w .()+-]+\.exe$/i.test(e);
 $("addProf").onclick=()=>{const e=$("newExe").value.trim();if(!exeOk(e))return toast(tr("exe_hint"),1);post("/api/rule",{kind:"profile",exe:e,value:+$("newProf").value},tr("exe_hint")).then(ok=>ok&&($("newExe").value=""))};
 $("addHz").onclick=()=>{const e=$("newExe2").value.trim();if(!exeOk(e))return toast(tr("exe_hint"),1);post("/api/rule",{kind:"polling",exe:e,value:+$("newHz").value},tr("exe_hint")).then(ok=>ok&&($("newExe2").value=""))};
 $("nextBtn").onclick=()=>post("/api/action",{name:"next_profile"});bindActs(document);
+// ---------- polling-test ----------
+const pad=$("pad"),spark=$("spark");let tTimes=[],tHist=[],tMax=0,tSum=0,tN=0,tLast=0;
+const rawOk="onpointerrawupdate" in window;
+function onRaw(e){const now=e.timeStamp;let ev=[e];if(!rawOk&&e.getCoalescedEvents){const c=e.getCoalescedEvents();if(c.length)ev=c}
+ for(const x of ev)tTimes.push(x.timeStamp||now);tLast=performance.now();pad.classList.add("live")}
+pad.addEventListener(rawOk?"pointerrawupdate":"pointermove",onRaw);
+pad.addEventListener("pointerleave",()=>pad.classList.remove("live"));
+$("tReset").onclick=()=>{tTimes=[];tHist=[];tMax=0;tSum=0;tN=0;["tNow","tAvg","tMax"].forEach(id=>$(id).textContent="–")};
+setInterval(()=>{if(sec!=="test")return;const now=performance.now(),win=250;tTimes=tTimes.filter(t=>t>now-1000);
+ const recent=tTimes.filter(t=>t>now-win);let hz=0;if(recent.length>2&&now-tLast<150){hz=Math.round((recent.length-1)/((recent[recent.length-1]-recent[0])/1000))}
+ $("tNow").innerHTML=hz?`${nf(hz)}<small>Hz</small>`:"–";
+ if(hz>50){tMax=Math.max(tMax,hz);tSum+=hz;tN++;$("tMax").innerHTML=`${nf(tMax)}<small>Hz</small>`;$("tAvg").innerHTML=`${nf(Math.round(tSum/tN))}<small>Hz</small>`}
+ tHist.push(hz);tHist=tHist.slice(-100);const ctx=spark.getContext("2d"),w=spark.width=spark.clientWidth*devicePixelRatio,h=spark.height=70*devicePixelRatio;
+ const top=Math.max(1000,...tHist)*1.1;ctx.clearRect(0,0,w,h);ctx.strokeStyle="#FFA24C";ctx.lineWidth=2*devicePixelRatio;ctx.shadowColor="#FFA24C";ctx.shadowBlur=8;ctx.beginPath();
+ tHist.forEach((v,k)=>{const x=k/(100-1)*w,y=h-v/top*h;k?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()},100);
 async function load(){try{const r=await fetch("/api/state",{headers:{"X-KeyTray-Token":TOKEN}});if(r.ok){S=await r.json();render()}}catch(e){}}
 load();setInterval(load,2000);
 </script></body></html>

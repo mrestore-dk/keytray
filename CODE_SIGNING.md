@@ -23,7 +23,7 @@ All team members use multi-factor authentication on GitHub and SignPath.
 
 ## Privacy
 
-KeyTray does not send any data anywhere. See [PRIVACY.md](PRIVACY.md).
+KeyTray does not send any data about the user anywhere; the only network request is an optional update check against GitHub. See [PRIVACY.md](PRIVACY.md).
 
 ## Verify a download
 

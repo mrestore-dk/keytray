@@ -31,9 +31,10 @@ EDITABLE = {
     "osd_low_battery": bool, "spare_battery_reminder": bool, "spare_charge_hours": float,
     "usage_tracking": bool, "bt_devices": bool, "polling_control": bool, "desktop_polling": int,
     "battery_saver": bool, "battery_saver_below": int, "battery_saver_hz": int,
-    "light_control": bool, "night_light": bool, "night_from": str, "night_to": str,
+    "light_control": bool, "night_light": bool, "night_from": str, "night_to": str, "theme": str,
+    "session_summary": bool, "battery_packs": bool, "widget": bool, "widget_hide_fullscreen": bool, "update_check": bool,
 }
-CHOICES = {"language": {"auto", "da", "en"}, "icon_style": {"bars", "number"},
+CHOICES = {"language": {"auto", "da", "en"}, "icon_style": {"bars", "number"}, "theme": {"auto", "light", "dark"},
            "auto_profile_mode": {"foreground", "running"}}
 
 
@@ -96,7 +97,10 @@ class UIServer:
                     return self._json(server.app.ui_state())
                 if u.path == "/report":
                     p = server.app.build_report_file()
-                    return self._send(200, p.read_bytes(), "text/html; charset=utf-8")
+                    html = p.read_text(encoding="utf-8")
+                    if (q.get("theme") or [""])[0] == "light":
+                        html = html.replace("<html ", '<html data-theme="light" ', 1)
+                    return self._send(200, html.encode("utf-8"), "text/html; charset=utf-8")
                 self._send(404, b"Not found", "text/plain")
 
             def do_POST(self):
@@ -159,6 +163,28 @@ class UIServer:
             else:
                 a.settings[key][exe] = int(d["value"])
             a.settings_changed()
+        elif path == "/api/profile_meta":
+            n = int(d["n"])
+            if not 1 <= n <= 8:
+                raise ValueError("Invalid profile")
+            name = str(d.get("name", "")).strip()[:24]
+            color = str(d.get("color", "")).strip()
+            if color and not (len(color) == 7 and color.startswith("#") and all(c in "0123456789abcdefABCDEF" for c in color[1:])):
+                raise ValueError("Invalid color")
+            (a.settings["profile_names"].__setitem__(str(n), name) if name else a.settings["profile_names"].pop(str(n), None))
+            (a.settings["profile_colors"].__setitem__(str(n), color) if color else a.settings["profile_colors"].pop(str(n), None))
+            a.settings_changed()
+        elif path == "/api/pack_meta":
+            p = str(d["p"]).upper()
+            if p not in ("A", "B"):
+                raise ValueError("Invalid battery")
+            name = str(d.get("name", "")).strip()[:20]
+            color = str(d.get("color", "")).strip()
+            if color and not (len(color) == 7 and color.startswith("#") and all(c in "0123456789abcdefABCDEF" for c in color[1:])):
+                raise ValueError("Invalid color")
+            (a.settings["pack_names"].__setitem__(p, name) if name else a.settings["pack_names"].pop(p, None))
+            (a.settings["pack_colors"].__setitem__(p, color) if color else a.settings["pack_colors"].pop(p, None))
+            a.settings_changed()
         elif path == "/api/action":
             name = d["name"]
             actions = {
@@ -166,6 +192,7 @@ class UIServer:
                 "light_on": a.light_on, "charge_indicator": a.toggle_charge_indicator,
                 "export": a.export_settings, "import": a.import_settings, "report_folder": lambda: a.open_folder(),
                 "autostart": a.toggle_autostart, "next_profile": lambda: a.next_profile(a.t("manual")),
+                "pack_a": lambda: a.set_pack("A"), "pack_b": lambda: a.set_pack("B"), "update_open": a.open_update,
             }
             if name not in actions:
                 raise ValueError("Unknown action")

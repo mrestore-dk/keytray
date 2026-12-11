@@ -23,6 +23,8 @@ TEXT = {
         "daily": "Brugt batteri pr. dag", "unknown": "ukendt", "csv": "Rådata: battery_log.csv",
         "dist_today": "Distance i dag", "clicks_today": "Klik i dag", "dist_total": "Distance i alt",
         "dist_daily": "Distance og klik pr. dag", "clicks": "klik",
+        "sessions": "Seneste spilsessioner", "game": "Spil", "started": "Start", "duration": "Varighed",
+        "battery_used": "Batteri", "distance": "Distance", "min": "min",
     },
     "en": {
         "title": "Battery report", "generated": "Updated {t}",
@@ -35,6 +37,8 @@ TEXT = {
         "daily": "Battery used per day", "unknown": "unknown", "csv": "Raw data: battery_log.csv",
         "dist_today": "Distance today", "clicks_today": "Clicks today", "dist_total": "Total distance",
         "dist_daily": "Distance and clicks per day", "clicks": "clicks",
+        "sessions": "Recent game sessions", "game": "Game", "started": "Started", "duration": "Duration",
+        "battery_used": "Battery", "distance": "Distance", "min": "min",
     },
 }
 
@@ -88,7 +92,9 @@ def _dist(inches: float) -> str:
 
 
 def build_report(csv_path: Path, out_path: Path, lang: str = "en", app: str = "KeyTray",
-                 author: str = "mrestore", device: str = "Keychron G6 HE", usage: dict | None = None) -> Path:
+                 author: str = "mrestore", device: str = "Keychron G6 HE", usage: dict | None = None,
+                 sessions: list | None = None, profile_names: dict | None = None,
+                 profile_colors: dict | None = None) -> Path:
     tx = TEXT.get(lang, TEXT["en"])
     rows = read_csv(csv_path)
     st = analyse(rows)
@@ -129,6 +135,8 @@ def build_report(csv_path: Path, out_path: Path, lang: str = "en", app: str = "K
                              f'<div class="v">{html.escape(v)}</div></div>' for k, v in cards),
         "__DATA__": json.dumps(data), "__PROF__": json.dumps(st["profile_time"]),
         "__DAILY__": json.dumps(st["daily"]), "__TX__": json.dumps(tx), "__USAGE__": json.dumps(udaily),
+        "__SESS__": json.dumps(sessions or []), "__PNAMES__": json.dumps(profile_names or {}),
+        "__PCOLORS__": json.dumps(profile_colors or {}),
     }
     for k, v in repl.items():
         page = page.replace(k, v)
@@ -161,6 +169,10 @@ svg{width:100%;display:block;overflow:visible}
 .tip{position:fixed;pointer-events:none;background:#272341;border:1px solid #3d3770;border-radius:8px;padding:8px 10px;font-size:12px;display:none;white-space:nowrap;box-shadow:0 8px 20px #0008}
 .legend{display:flex;gap:16px;color:var(--mut);font-size:12px;margin-top:6px;flex-wrap:wrap}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+html[data-theme=light]{--bg:#F2F0F8;--panel:#FFFFFF;--line:#DDD6EC;--txt:#1F1A2E;--mut:#686180;--chg:#169A7F2e}
+html[data-theme=light] body{background:#F2F0F8}
+html[data-theme=light] .tip{background:#FFFFFF;border-color:#DDD6EC;color:#1F1A2E;box-shadow:0 8px 20px #2a1f5a22}
+html[data-theme=light] .rng button.on{color:#fff}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:800px){.two{grid-template-columns:1fr}}
 .empty{color:var(--mut);padding:40px;text-align:center}
 footer{color:var(--mut);font-size:12px;text-align:center;margin-top:8px}
@@ -178,10 +190,12 @@ footer{color:var(--mut);font-size:12px;text-align:center;margin-top:8px}
 </div>
 <div class="panel" id="usagePanel" style="display:none"><div class="ph"><h2 id="uTitle"></h2></div>
 <svg id="udaily" viewBox="0 0 1000 220" style="height:220px"></svg></div>
+<div class="panel" id="sessPanel" style="display:none"><div class="ph"><h2 id="sTitle"></h2></div><table id="sessTable" style="width:100%;border-collapse:collapse;font-size:13px"></table></div>
 <footer id="foot"></footer></div><div class="tip" id="tip"></div>
 <script>
-const D=__DATA__, PT=__PROF__, DY=__DAILY__, TX=__TX__, UD=__USAGE__;
-const PC=["#5ca8f2","#4cc8c0","#f0be3c","#eb7a46","#e65ca8","#6ca8f2","#a8e05c","#c0c0c0"];
+const D=__DATA__, PT=__PROF__, DY=__DAILY__, TX=__TX__, UD=__USAGE__, SS=__SESS__, PN=__PNAMES__, PCOL=__PCOLORS__;
+const PC0=["#5ca8f2","#4cc8c0","#f0be3c","#eb7a46","#e65ca8","#6ca8f2","#a8e05c","#c0c0c0"];
+const PC=PC0.map((c,i)=>PCOL[String(i+1)]||c), pname=p=>PN[String(p)]||(TX.profile+" "+p);
 const $=id=>document.getElementById(id), NS="http://www.w3.org/2000/svg";
 const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
 const col=b=>b>=50?"#4cc86e":b>=20?"#f0be3c":"#eb4646";
@@ -211,35 +225,41 @@ function draw(){if(!D.length)return;[...$("rng").children].forEach(b=>b.classLis
  const ps=$("pstrip");ps.innerHTML="";for(let i=0;i<pts.length-1;i++){if(pts[i+1][0]-pts[i][0]>gap||!pts[i][3])continue;
   el("rect",{x:x(pts[i][0]),y:0,width:Math.max(.5,x(pts[i+1][0])-x(pts[i][0])+.5),height:14,fill:PC[(pts[i][3]-1)%8]},ps)}
  // hover
- const cross=el("line",{y1:T,y2:H-B,stroke:"#ffffff55",display:"none"},svg),dot=el("circle",{r:4,fill:"#fff",display:"none"},svg);
+ const cross=el("line",{y1:T,y2:H-B,style:"stroke:var(--mut)",display:"none"},svg),dot=el("circle",{r:4,style:"fill:var(--txt)",display:"none"},svg);
  svg.onmousemove=e=>{const rc=svg.getBoundingClientRect(),vx=(e.clientX-rc.left)/rc.width*W,t=tStart+(vx-L)/(W-L-6)*(tEnd-tStart);
   let best=pts[0];for(const r of pts)if(Math.abs(r[0]-t)<Math.abs(best[0]-t))best=r;
   cross.setAttribute("x1",x(best[0]));cross.setAttribute("x2",x(best[0]));cross.setAttribute("display","");
   dot.setAttribute("cx",x(best[0]));dot.setAttribute("cy",y(best[1]));dot.setAttribute("display","");
   const tp=$("tip");tp.style.display="block";tp.style.left=e.clientX+14+"px";tp.style.top=e.clientY-10+"px";
-  tp.innerHTML=`<b>${best[1]}%</b>${best[2]?" ⚡ "+TX.charging:""}<br>${fmt(best[0],1)}${best[3]?" · "+TX.profile+" "+best[3]:""}`};
+  tp.innerHTML=`<b>${best[1]}%</b>${best[2]?" ⚡ "+TX.charging:""}<br>${fmt(best[0],1)}${best[3]?", "+pname(best[3]):""}`};
  svg.onmouseleave=()=>{$("tip").style.display="none";cross.setAttribute("display","none");dot.setAttribute("display","none")};
  const used=[...new Set(pts.map(r=>r[3]).filter(Boolean))].sort();
  $("legend").innerHTML=`<span><i style="background:#c4b2ff"></i>${TX.level}</span><span><i style="background:#4cc86e66"></i>${TX.charging}</span>`+
-  used.map(p=>`<span><i style="background:${PC[(p-1)%8]}"></i>${TX.profile} ${p}</span>`).join("")}
+  used.map(p=>`<span><i style="background:${PC[(p-1)%8]}"></i>${pname(p)}</span>`).join("")}
 function daily(){const svg=$("daily"),k=Object.keys(DY);if(!k.length){svg.outerHTML='<div class="empty">–</div>';return}
  const W=500,H=220,B=24,T=16,mx=Math.max(...Object.values(DY),10),bw=(W-20)/k.length;
  k.forEach((d,i)=>{const v=DY[d],h=(H-B-T)*v/mx,xx=10+i*bw+bw*.15;
   el("rect",{x:xx,y:H-B-h,width:bw*.7,height:h,rx:4,fill:"#8b6cf2"},svg);
-  const t=el("text",{x:xx+bw*.35,y:H-B-h-5,"text-anchor":"middle",fill:"#ecebf5","font-size":11},svg);t.textContent=Math.round(v)+"%";
-  const l=el("text",{x:xx+bw*.35,y:H-6,"text-anchor":"middle",fill:"#9c97c0","font-size":10},svg);l.textContent=d.slice(8)+"/"+d.slice(5,7)})}
+  const t=el("text",{x:xx+bw*.35,y:H-B-h-5,"text-anchor":"middle",style:"fill:var(--txt)","font-size":11},svg);t.textContent=Math.round(v)+"%";
+  const l=el("text",{x:xx+bw*.35,y:H-6,"text-anchor":"middle",style:"fill:var(--mut)","font-size":10},svg);l.textContent=d.slice(8)+"/"+d.slice(5,7)})}
 function ptime(){const k=Object.keys(PT),box=$("ptime");if(!k.length){box.innerHTML='<div class="empty">–</div>';return}
  const mx=Math.max(...Object.values(PT));box.innerHTML=k.map(p=>{const v=PT[p],c=p=="?"?"#666":PC[(+p-1)%8];
- return `<div style="display:flex;align-items:center;gap:10px;margin:10px 0"><div style="width:70px;color:#9c97c0;font-size:13px">${TX.profile} ${p}</div>
- <div style="flex:1;background:#ffffff0d;border-radius:6px;height:22px"><div style="width:${Math.max(2,v/mx*100)}%;height:100%;background:${c};border-radius:6px"></div></div>
+ return `<div style="display:flex;align-items:center;gap:10px;margin:10px 0"><div style="width:110px;color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p=="?"?"?":pname(p)}</div>
+ <div style="flex:1;background:var(--line);border-radius:6px;height:22px"><div style="width:${Math.max(2,v/mx*100)}%;height:100%;background:${c};border-radius:6px"></div></div>
  <div style="width:70px;text-align:right;font-size:13px">${v.toFixed(1)} ${TX.hours}</div></div>`}).join("")}
 function usage(){const k=Object.keys(UD);if(!k.length)return;$("usagePanel").style.display="";$("uTitle").textContent=TX.dist_daily;
  const svg=$("udaily"),W=1000,H=220,B=24,T=18,mx=Math.max(...k.map(d=>UD[d].m),10),bw=(W-20)/k.length;
  k.forEach((d,i)=>{const v=UD[d],h=(H-B-T)*v.m/mx,xx=10+i*bw+bw*.2;
   el("rect",{x:xx,y:H-B-h,width:bw*.6,height:h,rx:4,fill:"#4cc8c0"},svg);
-  const t=el("text",{x:xx+bw*.3,y:H-B-h-5,"text-anchor":"middle",fill:"#ecebf5","font-size":11},svg);
+  const t=el("text",{x:xx+bw*.3,y:H-B-h-5,"text-anchor":"middle",style:"fill:var(--txt)","font-size":11},svg);
   t.textContent=(v.m>=1000?(v.m/1000).toFixed(1)+" km":v.m+" m")+" · "+v.c.toLocaleString()+" "+TX.clicks;
-  const l=el("text",{x:xx+bw*.3,y:H-6,"text-anchor":"middle",fill:"#9c97c0","font-size":10},svg);l.textContent=d.slice(8)+"/"+d.slice(5,7)})}
-draw();daily();ptime();usage();
+  const l=el("text",{x:xx+bw*.3,y:H-6,"text-anchor":"middle",style:"fill:var(--mut)","font-size":10},svg);l.textContent=d.slice(8)+"/"+d.slice(5,7)})}
+function sess(){if(!SS.length)return;$("sessPanel").style.display="";$("sTitle").textContent=TX.sessions;
+ const th=s=>`<th style="text-align:left;color:var(--mut);font-weight:500;padding:8px 6px;border-bottom:1px solid var(--line)">${s}</th>`,
+  td=s=>`<td style="padding:8px 6px;border-bottom:1px solid var(--line)">${s}</td>`;
+ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+ $("sessTable").innerHTML="<tr>"+[TX.game,TX.started,TX.duration,TX.battery_used,TX.distance,TX.clicks].map(th).join("")+"</tr>"+
+  SS.map(s=>"<tr>"+[esc(s.game.replace(/\.exe$/i,"")),esc(s.start),s.minutes+" "+TX.min,s.drain+"%",(s.meters>=1000?(s.meters/1000).toFixed(2)+" km":s.meters+" m"),s.clicks.toLocaleString()].map(td).join("")+"</tr>").join("")}
+draw();daily();ptime();usage();sess();
 </script></body></html>
 """

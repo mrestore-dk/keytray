@@ -31,9 +31,10 @@ from usage import UsageStore, RawInputCounter, format_distance
 import btbattery
 import backup
 from ui_server import UIServer
+import updates
 
 APP_NAME = "KeyTray"
-APP_VERSION = "1.4.0"
+APP_VERSION = "1.6.1"
 AUTHOR = "mrestore"
 HOMEPAGE = "https://github.com/mrestore-dk/keytray"
 DEVICE_NAME = "Keychron G6 HE"
@@ -57,12 +58,24 @@ SETTINGS_FILE = DATA / "settings.json"
 LOG_FILE = DATA / "keytray.log"
 BATTERY_CSV = DATA / "battery_log.csv"
 STATE_FILE = DATA / "state.json"
+SESSIONS_FILE = DATA / "sessions.json"
 USAGE_FILE = DATA / "usage.json"
 # protocol.json i datamappen overstyrer den indbyggede (til fremtidige firmwareændringer)
 PROTOCOL_FILE = DATA / "protocol.json" if (DATA / "protocol.json").exists() else BUNDLE / "protocol.json"
 
 DEFAULT_SETTINGS = {
     "language": "auto",
+    "theme": "auto",
+    # 1.6
+    "profile_names": {},                    # fx {"1": "Skrivebord", "2": "BF6"}
+    "profile_colors": {},                   # fx {"2": "#FFA24C"}
+    "session_summary": True,                # opsummering når et spil lukkes
+    "battery_packs": True,                  # hold styr på batteri A og B
+    "pack_names": {},                       # fx {"A": "Pink", "B": "Lilla"}
+    "pack_colors": {},                      # fx {"A": "#E2457E", "B": "#9B5CF0"}
+    "widget": False,                        # mini-widget med batteri
+    "widget_hide_fullscreen": True,
+    "update_check": True,                   # spørg GitHub om nyeste version (én gang i døgnet)
     "update_seconds": 60,
     "icon_style": "bars",
     "low_battery_warning": 20,
@@ -221,6 +234,9 @@ class TrayApp:
         self.usage = UsageStore(USAGE_FILE)
         self.counter = RawInputCounter(self.usage, lambda: self.info.get("dpi"))
         self.data_dir = DATA
+        self.session: dict | None = None
+        self.update_info: dict | None = None
+        self._last_tick = time.time()
         self.ui = UIServer(self, BUNDLE / "ui.html")
         self.osd = OSD(self.settings["osd"])
         self.events = EventListener(self.proto, self.on_event)
@@ -312,7 +328,7 @@ class TrayApp:
             old = self.profile
             self.info["profile"] = ev["profile"]
             if old and old != ev["profile"]:
-                self.osd.show(t("profile", n=ev["profile"]), t("osd_profile_sub"))
+                self.osd.show(self.profile_label(ev["profile"]), t("osd_profile_sub"), self.profile_color(ev["profile"]))
                 log.info("Profile changed on device: %s", ev["profile"])
         elif ev["type"] == "base":
             was_sleeping = self.sleeping
@@ -372,16 +388,152 @@ class TrayApp:
         lvl = self.level
         if lvl is None:
             return
-        if self.prev_level is not None and not self.charging and lvl >= self.prev_level + 10:
-            self.mark_swap()
+        prev = self.prev_level
+        if prev is not None and not self.charging:
+            if lvl >= prev + 10:
+                self.mark_swap(auto=True)
+            elif lvl < prev:
+                drop = prev - lvl
+                if self.session:
+                    self.session["drain"] += drop
+                if self.settings["battery_packs"]:
+                    self._pack()["drop"] += drop
+                    save_state(self.state)
         self.prev_level = lvl
 
-    def mark_swap(self, *_):
-        self.state["last_swap"] = time.time()
+    def mark_swap(self, *_, auto: bool = False):
+        now = time.time()
+        recent = now - self.state.get("last_swap", 0) < 600  # undgå dobbelt skift (manuelt + automatisk)
+        self.state["last_swap"] = now
         self.state["spare_notified"] = False
+        if self.settings["battery_packs"] and not recent:
+            new = "B" if self.state.get("pack", "A") == "A" else "A"
+            self.state["pack"] = new
+            self._pack()["swaps"] += 1
+            self.osd.show(self.t("pack_now_named", name=self.pack_label(new)), self.t("pack_sub"), self.pack_color(new))
         save_state(self.state)
-        log.info("Battery swap registered")
+        log.info("Battery swap registered (%s), pack %s", "auto" if auto else "manual", self.state.get("pack"))
         self.icon.update_menu()
+
+    # ---------- batteri A/B ----------
+    def _pack(self, p: str | None = None) -> dict:
+        packs = self.state.setdefault("packs", {})
+        p = p or self.state.setdefault("pack", "A")
+        return packs.setdefault(p, {"drop": 0.0, "hours": 0.0, "swaps": 0})
+
+    def pack_label(self, p: str) -> str:
+        name = self.settings["pack_names"].get(p, "").strip()
+        return name or self.t("pack_" + p.lower())
+
+    def pack_color(self, p: str) -> str:
+        return self.settings["pack_colors"].get(p) or "#7FE0C8"
+
+    def set_pack(self, p: str):
+        self.state["pack"] = p
+        self._pack()
+        save_state(self.state)
+        self.icon.update_menu()
+
+    def _pack_tick(self, dt: float):
+        if self.settings["battery_packs"] and self.connected and not self.sleeping and not self.charging \
+                and self.level is not None and 0 < dt <= 600:
+            self._pack()["hours"] += dt / 3600
+
+    def pack_stats(self) -> dict:
+        out = {}
+        for p in ("A", "B"):
+            d = self._pack(p)
+            rate = d["drop"] / d["hours"] if d["hours"] >= 1 and d["drop"] >= 5 else None
+            out[p] = {"label": self.pack_label(p), "color": self.settings["pack_colors"].get(p),
+                      "name": self.settings["pack_names"].get(p, ""),
+                      "runtime": round(100 / rate, 1) if rate else None, "hours": round(d["hours"], 1),
+                      "swaps": d["swaps"], "rate": round(rate, 2) if rate else None}
+        a, b = out["A"]["runtime"], out["B"]["runtime"]
+        worn = None
+        if a and b and min(a, b) < max(a, b) * 0.85:
+            worn = self.pack_label("A" if a < b else "B")
+        return {"current": self.state.get("pack", "A"), "packs": out, "worn": worn}
+
+    # ---------- spilsessioner ----------
+    def _session_tick(self, running: set):
+        known = {k.lower() for k in self.settings["game_profiles"]} | {k.lower() for k in self.settings["polling_rules"]}
+        games = sorted(known & running)
+        if self.session is None and games:
+            tot = self.usage.totals()
+            self.session = {"game": games[0], "start": time.time(), "battery_start": self.level, "drain": 0,
+                            "inches0": tot["inches"], "clicks0": tot["clicks"]}
+            log.info("Session started: %s", games[0])
+        elif self.session and self.session["game"] not in running:
+            self._end_session()
+
+    def _end_session(self):
+        s, self.session = self.session, None
+        dur = time.time() - s["start"]
+        tot = self.usage.totals()
+        rec = {"game": s["game"], "start": time.strftime("%Y-%m-%d %H:%M", time.localtime(s["start"])),
+               "minutes": round(dur / 60), "drain": int(s["drain"]),
+               "meters": round((tot["inches"] - s["inches0"]) * 0.0254), "clicks": tot["clicks"] - s["clicks0"]}
+        if dur < 120:
+            return
+        try:
+            data = json.loads(SESSIONS_FILE.read_text(encoding="utf-8")) if SESSIONS_FILE.exists() else []
+        except Exception:
+            data = []
+        data = (data + [rec])[-300:]
+        SESSIONS_FILE.write_text(json.dumps(data, indent=1), encoding="utf-8")
+        log.info("Session ended: %s", rec)
+        if self.settings["session_summary"]:
+            self.notify(self.t("session_done", game=rec["game"].removesuffix(".exe"),
+                               dur=format_hours(dur / 3600, self.t.lang), drain=rec["drain"],
+                               dist=format_distance(rec["meters"] / 0.0254), clicks=f"{rec['clicks']:,}".replace(",", ".")))
+
+    def sessions(self, n: int = 10) -> list:
+        try:
+            return json.loads(SESSIONS_FILE.read_text(encoding="utf-8"))[-n:][::-1]
+        except Exception:
+            return []
+
+    # ---------- profilnavne ----------
+    def profile_label(self, n) -> str:
+        name = self.settings["profile_names"].get(str(n), "").strip()
+        return name or self.t("profile", n=n)
+
+    def profile_color(self, n) -> str:
+        return self.settings["profile_colors"].get(str(n)) or "#C9B8F0"
+
+    # ---------- opdateringer ----------
+    def update_loop(self):
+        if self.stop.wait(20):
+            return
+        while not self.stop.is_set():
+            if self.settings["update_check"]:
+                rel = updates.latest_release()
+                if rel and updates.newer(rel["version"], APP_VERSION):
+                    self.update_info = rel
+                    if self.state.get("notified_version") != rel["version"]:
+                        self.state["notified_version"] = rel["version"]
+                        save_state(self.state)
+                        self.notify(self.t("update_available", v=rel["version"]), important=True)
+                    self.rebuild_menu()
+                self.state["last_update_check"] = time.time()
+                save_state(self.state)
+            self.stop.wait(24 * 3600)
+
+    def open_update(self, *_):
+        if self.update_info:
+            webbrowser.open(self.update_info["url"] or HOMEPAGE + "/releases")
+
+    # ---------- mini-widget ----------
+    def widget_state(self) -> dict:
+        hide = not self.settings["widget"] or (self.settings["widget_hide_fullscreen"] and winutil.foreground_fullscreen())
+        return {"show": not hide, "level": self.level, "charging": self.charging, "connected": self.connected,
+                "sleeping": self.sleeping, "profile": self.profile_label(self.profile) if self.profile else "",
+                "color": self.profile_color(self.profile) if self.profile else "#C9B8F0",
+                "pos": self.state.get("widget_pos")}
+
+    def save_widget_pos(self, x: int, y: int):
+        self.state["widget_pos"] = [x, y]
+        save_state(self.state)
 
     def spare_status(self) -> str:
         last = self.state.get("last_swap")
@@ -391,6 +543,12 @@ class TrayApp:
         if left <= 0:
             return self.t("spare_full")
         return self.t("spare_charging", time=format_hours(left / 3600, self.t.lang))
+
+    def spare_pct(self) -> int | None:
+        last = self.state.get("last_swap")
+        if not last:
+            return None
+        return int(min(100, (time.time() - last) / (self.settings["spare_charge_hours"] * 3600) * 100))
 
     def _spare_reminder(self):
         last = self.state.get("last_swap")
@@ -535,11 +693,15 @@ class TrayApp:
                                             "connection", "firmware", "dock", "dock_firmware")},
             "remaining": None if self.charging else self._remaining(),
             "last_change": self.last_change, "spare": self.spare_status() if i.get("dock") else None,
+            "spare_pct": self.spare_pct(),
             "avail_hz": self.avail_hz, "bt": self.bt, "active_game": self.active_game,
             "usage_today": {"dist": format_distance(today["inches"]),
                             "clicks": today["left"] + today["right"] + today["other"]},
             "usage_total": format_distance(self.usage.totals()["inches"]),
             "autostart": winutil.autostart_enabled(APP_NAME),
+            "profile_labels": {str(n): self.profile_label(n) for n in range(1, (i.get("profile_count") or 5) + 1)},
+            "sessions": self.sessions(8), "session_active": self.session["game"] if self.session else None,
+            "packs": self.pack_stats(), "update": self.update_info,
             "settings": self.settings,
         }
 
@@ -569,7 +731,9 @@ class TrayApp:
     def build_report_file(self) -> Path:
         self.usage.flush()
         return build_report(BATTERY_CSV, DATA / "battery_report.html", self.t.lang,
-                            APP_NAME, AUTHOR, DEVICE_NAME, usage=self.usage.days)
+                            APP_NAME, AUTHOR, DEVICE_NAME, usage=self.usage.days, sessions=self.sessions(20),
+                            profile_names={str(n): self.profile_label(n) for n in range(1, 9)},
+                            profile_colors=self.settings["profile_colors"])
 
     def open_folder(self):
         open_path(DATA)
@@ -605,7 +769,7 @@ class TrayApp:
             self.proto.set_profile(n)
             self.info["profile"] = n
             if self.settings["notify_profile_change"]:
-                self.notify(self.t("profile_set", n=n) + (f" ({reason})" if reason else ""))
+                self.notify(self.profile_label(n) + (f" ({reason})" if reason else ""))
             log.info("Profile %s (%s)", n, reason)
         except ProtocolError as e:
             self.notify(self.t("profile_failed", e=e))
@@ -620,6 +784,9 @@ class TrayApp:
         self.apply_async(cur % self.profile_count + 1, reason)
 
     def on_hotkey(self, key: str):
+        if key == "K":
+            self.open_window()
+            return
         if key == "0":
             self.next_profile(self.t("hotkey"))
         elif key.isdigit() and 1 <= int(key) <= self.profile_count:
@@ -685,7 +852,11 @@ class TrayApp:
     def auto_loop(self):
         while not self.stop.wait(3):
             try:
-                self.active_game, _ = self._scan_games()
+                self.active_game, running = self._scan_games()
+                now = time.time()
+                self._pack_tick(now - self._last_tick)
+                self._last_tick = now
+                self._session_tick(running)
                 self.game_active = self.active_game is not None
                 self._spare_reminder()
                 self._auto_light()
@@ -704,7 +875,7 @@ class TrayApp:
 
     def apply_hotkeys(self):
         if self.settings["hotkeys"]:
-            self.hotkeys.start()
+            self.hotkeys.start("0123456789K")
         else:
             self.hotkeys.stop()
 
@@ -837,7 +1008,7 @@ class TrayApp:
                         None, enabled=False)
 
         can_set = lambda _: self.connected and self.proto.supports("set_profile")
-        profiles = [Item(lambda _, n=n: t("profile", n=n),
+        profiles = [Item(lambda _, n=n: f"{n}  {self.profile_label(n)}",
                          lambda *_, n=n: self.apply_async(n, t("manual")),
                          checked=lambda _, n=n: self.profile == n, radio=True, enabled=can_set,
                          visible=lambda _, n=n: n <= self.profile_count)
@@ -877,10 +1048,12 @@ class TrayApp:
         ]
 
         return Menu(
-            Item(t("open_app"), self.open_window, default=True),
+            Item(t("open_app") + "\tCtrl+Alt+K", self.open_window, default=True),
+            Item(lambda _: t("update_item", v=(self.update_info or {}).get("version", "")), self.open_update,
+                 visible=lambda _: bool(self.update_info)),
             S,
             Item(batt_text, None, enabled=False),
-            Item(lambda _: t("active_profile", p=self.profile or "?"), None, enabled=False),
+            Item(lambda _: t("active_profile", p=self.profile_label(self.profile) if self.profile else "?"), None, enabled=False),
             S,
             Item(lambda _: t("dock_title"), Menu(
                 Item(lambda _: t("dock_mouse_sleeping") if self.sleeping else t("dock_mouse_awake"), None, enabled=False),
@@ -890,6 +1063,10 @@ class TrayApp:
                 S,
                 Item(lambda _: t("spare_label", v=self.spare_status()), None, enabled=False),
                 Item(t("spare_mark"), self.mark_swap),
+                Item(lambda _: t("pack_in_use", p=self.pack_label(self.state.get("pack", "A"))), Menu(
+                    Item(lambda _: self.pack_label("A"), lambda *_: self.set_pack("A"), radio=True, checked=lambda _: self.state.get("pack", "A") == "A"),
+                    Item(lambda _: self.pack_label("B"), lambda *_: self.set_pack("B"), radio=True, checked=lambda _: self.state.get("pack") == "B"),
+                ), visible=lambda _: self.settings["battery_packs"]),
                 S,
                 Item(t("dock_update"), lambda *_: webbrowser.open("https://launcher.keychron.com")),
             ), visible=lambda _: bool(self.info.get("dock"))),
@@ -939,6 +1116,7 @@ class TrayApp:
                 Item(t("hotkeys"), toggle("hotkeys", self.apply_hotkeys), checked=lambda _: self.settings["hotkeys"]),
                 Item(t("notify_profile"), toggle("notify_profile_change"),
                      checked=lambda _: self.settings["notify_profile_change"]),
+                Item(t("widget_toggle"), toggle("widget"), checked=lambda _: self.settings["widget"]),
                 Item(t("osd_toggle"), toggle("osd", lambda: setattr(self.osd, "enabled", self.settings["osd"])),
                      checked=lambda _: self.settings["osd"]),
                 Item(t("notify_full"), toggle("notify_full_charge"),
@@ -1013,6 +1191,8 @@ class TrayApp:
         self.events.start()
         threading.Thread(target=self.bt_loop, daemon=True).start()
         self.ui.start()
+        threading.Thread(target=self.update_loop, daemon=True).start()
+        self.osd.start_widget(self.widget_state, self.save_widget_pos, self.open_window)
         if self.settings["usage_tracking"]:
             self.counter.start()
         log.info("%s %s started. Protocol: %s", APP_NAME, APP_VERSION, PROTOCOL_FILE)

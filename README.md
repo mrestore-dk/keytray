@@ -36,6 +36,7 @@ Made by <a href="https://github.com/mrestore-dk"><b>mrestore</b></a> · MIT Lice
 
 **App window**
 - Left-click the tray icon (or *Open KeyTray*) to open a full window with overview, game rules, settings and statistics. It runs locally in Edge app mode on 127.0.0.1 with a random access key, so nothing extra needs to be installed
+- **Light, dark or automatic theme** that follows Windows. The battery report follows the theme too
 
 **Battery and status**
 - **Battery in the tray**: 5-step battery icon or percentage, charging indicator, tooltip and estimated time left
@@ -57,6 +58,13 @@ Made by <a href="https://github.com/mrestore-dk"><b>mrestore</b></a> · MIT Lice
 - **Spare battery reminder**: the dock does not report the spare battery's charge, so KeyTray tracks when you last swapped and tells you when the spare should be full
 
 **Other**
+- **Polling rate test**: measure the report rate Windows actually receives
+- **Game session summary**: time, battery, distance and clicks when a game closes
+- **Battery A and B**: give each swappable battery a name and color (e.g. pink and purple), compare how long they last and spot a worn battery
+- **Mini widget**: small always-on-top battery pill, hidden in full-screen games
+- **Profile names and colors** used in the menu, OSD and statistics
+- **Ctrl+Alt+K** opens the window
+- **Update check** (optional) against GitHub Releases
 - **Light control** (experimental, opt-in): turn the light off/on and a night mode schedule. Only the brightness is changed
 - **Other Keychron devices**: battery for Keychron devices connected over Bluetooth, as reported by Windows (not available in 2.4G or wired mode)
 - **Export/import** of settings and game rules
@@ -80,7 +88,7 @@ Windows releases are signed through the [SignPath Foundation](https://signpath.o
 
 Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
 
-See [CODE_SIGNING.md](CODE_SIGNING.md) for the code signing policy and [PRIVACY.md](PRIVACY.md) for the privacy policy. KeyTray does not send any data anywhere.
+See [CODE_SIGNING.md](CODE_SIGNING.md) for the code signing policy and [PRIVACY.md](PRIVACY.md) for the privacy policy. KeyTray does not send any data about you anywhere. The only network request is an optional daily update check against GitHub.
 
 ## How it works
 
