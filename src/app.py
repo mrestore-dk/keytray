@@ -24,9 +24,10 @@ import winutil
 from battery import BatteryTracker, format_hours
 from i18n import STRINGS, T
 from protocol import Protocol, ProtocolError, to_hex
+from report import build_report
 
 APP_NAME = "KeyTray"
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.1.0"
 AUTHOR = "mrestore"
 HOMEPAGE = "https://github.com/mrestore-dk/keytray"
 DEVICE_NAME = "Keychron G6 HE"
@@ -332,6 +333,16 @@ class TrayApp:
                 lines.append(f"{k}: {i[k]}")
         return "\n".join(lines)
 
+    def open_report(self, *_):
+        def run():
+            try:
+                out = build_report(BATTERY_CSV, DATA / "battery_report.html", self.t.lang,
+                                   APP_NAME, AUTHOR, DEVICE_NAME)
+                webbrowser.open(out.as_uri())
+            except Exception:
+                log.exception("Battery report failed")
+        threading.Thread(target=run, daemon=True).start()
+
     def copy_info(self, *_):
         if winutil.copy_to_clipboard(self.info_text()):
             self.notify(self.t("copied"))
@@ -469,6 +480,7 @@ class TrayApp:
                 S,
                 Item(t("copy_info"), self.copy_info),
             )),
+            Item(t("battery_report"), self.open_report),
             Item(t("refresh"), lambda *_: self.wake.set()),
             S,
             Item(t("settings"), Menu(

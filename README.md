@@ -18,6 +18,10 @@ Made by <a href="https://github.com/mrestore-dk"><b>mrestore</b></a> · MIT Lice
 |---|---|
 | <img src="docs/screenshots/info.png" width="400"> | <img src="docs/screenshots/rules.png" width="400"> |
 
+**Battery report**
+
+<img src="docs/screenshots/report.png" width="820" alt="Battery report">
+
 **Tray icon styles**
 
 <img src="docs/screenshots/icons.png" width="560" alt="Icon styles">
@@ -32,7 +36,8 @@ Made by <a href="https://github.com/mrestore-dk"><b>mrestore</b></a> · MIT Lice
 - **Switch profiles 1–5** from the menu or with **Ctrl+Alt+1–5** (Ctrl+Alt+0 = next profile)
 - **Automatic profile per game**: switches when a game starts and back when it closes. Add a game with *Assign active app to profile N*
 - **Mouse info**: DPI, polling rate, connection (wired/2.4G) and firmware, with *Copy info*
-- **Battery log** as CSV
+- **Battery report with charts**: battery level over time with charging periods and profiles, drain per hour, how long a full charge lasts, battery swaps, usage per day and time per profile. Opens in your browser and works offline
+- **Battery log** as CSV for your own analysis
 - Danish and English, start with Windows, light on resources
 
 ## Install
@@ -76,6 +81,6 @@ If a firmware update changes the protocol, put an updated `protocol.json` in `%A
 
 ## Dansk
 
-KeyTray viser batteri, profil og musinfo for Keychron G6 HE i proceslinjen og kan skifte profil fra menuen, med Ctrl+Alt+1–5 eller automatisk, når et spil starter. Hent `KeyTray.exe` under Releases, eller byg selv med `build.bat`. Indstillinger ligger i `%APPDATA%\KeyTray`. Programmet læser kun status og skifter profil. Det ændrer aldrig andre indstillinger på musen.
+KeyTray viser batteri, profil og musinfo, laver en batterirapport med grafer for Keychron G6 HE i proceslinjen og kan skifte profil fra menuen, med Ctrl+Alt+1–5 eller automatisk, når et spil starter. Hent `KeyTray.exe` under Releases, eller byg selv med `build.bat`. Indstillinger ligger i `%APPDATA%\KeyTray`. Programmet læser kun status og skifter profil. Det ændrer aldrig andre indstillinger på musen.
 
 Lavet af mrestore. Uofficielt og ikke tilknyttet Keychron.
