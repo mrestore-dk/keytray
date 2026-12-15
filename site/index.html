@@ -13,8 +13,8 @@
 <link rel="icon" href="img/icon.png">
 <style>
 :root{--graphite:#1C1926;--deep:#15121D;--surface:#252131;--surface2:#2D2840;--rule:#3A3450;--hair:#ffffff10;
- --frost:#C9B8F0;--frost-d:#8E7BCB;--mint:#7FE0C8;--nixie:#FFA24C;--ink:#EEEAF6;--mist:#A59EBB;--on-frost:#211a38;
- --num:"Bahnschrift","DIN Alternate","Arial Narrow",system-ui,sans-serif;--body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif}
+ --frost:#C9B8F0;--amber:#F2B84B;--frost-d:#8E7BCB;--mint:#7FE0C8;--nixie:#FFA24C;--ink:#EEEAF6;--mist:#A59EBB;--on-frost:#211a38;
+ --num:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,sans-serif;--body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--graphite);color:var(--ink);font:16px/1.6 var(--body);-webkit-font-smoothing:antialiased}
@@ -42,29 +42,40 @@ h1{text-wrap:balance;font-family:var(--num);font-weight:600;font-size:clamp(38px
 .lede{font-size:19px;color:var(--mist);max-width:46ch;margin:0 0 30px}
 .ctas{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .trust{margin-top:22px;color:var(--mist);font-size:14px;max-width:52ch}
-/* scenen: musen, de glødende tal og proceslinjen */
-.stage{position:relative;padding:28px 28px 0;border-radius:26px;background:linear-gradient(160deg,#2B2540,#1E1A2B 70%);border:1px solid var(--rule);overflow:hidden}
-.stage .top{display:grid;grid-template-columns:150px 1fr;gap:26px;align-items:center}
-.stage svg.mouse{width:150px;height:226px}
-.nix{font-family:var(--num);color:var(--nixie);text-shadow:0 0 18px #FFA24C99,0 0 42px #FFA24C44;font-variant-numeric:tabular-nums;line-height:1}
-.nix.big{font-size:96px;font-weight:500}.nix.big small{font-size:38px;margin-left:4px}
-.stage .sub{color:var(--mist);font-size:14px;margin:6px 0 18px}
-.stage .pair{display:flex;gap:28px}.stage .pair .nix{font-size:34px}.stage .pair span{display:block;color:var(--mist);font-size:12.5px;margin-top:4px}
-.taskbar{margin:92px -28px 0;height:56px;background:#0F0D15;border-top:1px solid #ffffff14;display:flex;align-items:center;justify-content:flex-end;gap:16px;padding:0 20px;position:relative}
+/* scenen: et udsnit af KeyTray-vinduet og proceslinjen */
+.stage{position:relative;padding:26px 26px 0;border-radius:24px;background:linear-gradient(160deg,#2B2540,#1E1A2B 70%);border:1px solid var(--rule);overflow:hidden}
+.mini-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.mini-head svg{width:38px;height:56px;flex:none}
+.mini-head b{display:block;font-family:var(--num);font-size:22px;font-weight:600;line-height:1.2}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:12px;background:var(--surface2);font-size:12px;color:var(--ink)}
+.chip i{width:7px;height:7px;border-radius:50%;background:var(--mint)}
+.mini-card{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);align-items:center;background:var(--surface);border:1px solid var(--rule);border-radius:14px}
+.mini-card>div{padding:16px 16px;min-width:0}.mini-card>div+div{border-left:1px solid var(--rule)}
+.bat{display:flex;align-items:center;gap:14px}
+.ring{width:68px;height:68px;transform:rotate(-90deg);flex:none}
+.ring circle{fill:none;stroke-width:9}.ring .trk{stroke:var(--surface2)}
+.ring .arc{stroke:var(--mint);stroke-linecap:round;stroke-dasharray:0 100;filter:drop-shadow(0 0 6px #7FE0C866);animation:fill 1.4s .3s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes fill{to{stroke-dasharray:38 100}}
+.lbl{display:block;color:var(--mist);font-size:12.5px;margin-bottom:2px}
+.val{font-family:var(--num);font-weight:600;font-size:26px;white-space:nowrap;line-height:1.1;font-variant-numeric:tabular-nums}
+.val.big{font-size:40px}.val small{font-size:13px;color:var(--mist);font-weight:500;margin-left:3px}
+.mini-card .sub{display:block;color:var(--mist);font-size:12.5px;margin-top:4px;white-space:nowrap}
+.taskbar{margin:84px -26px 0;height:56px;background:#0F0D15;border-top:1px solid #ffffff14;display:flex;align-items:center;justify-content:flex-end;gap:16px;padding:0 20px;position:relative}
 .taskbar .ic{width:18px;height:18px;border-radius:4px;background:#ffffff1c}
 .taskbar .kt{width:22px;height:22px;display:grid;place-items:center;border-radius:6px;background:#C9B8F022;outline:1px solid #C9B8F055}
 .taskbar .kt b{font-family:var(--num);font-size:11px;color:var(--ink)}
 .taskbar .clock{font-size:12px;color:#ddd;text-align:right;line-height:1.3}
 .tip{position:absolute;right:58px;bottom:64px;background:#2B2738;border:1px solid #ffffff22;border-radius:10px;padding:10px 14px;font-size:13px;line-height:1.5;
  box-shadow:0 14px 34px -10px #000c;white-space:nowrap;animation:tip .5s .6s both cubic-bezier(.2,.8,.2,1)}
-.tip b{font-family:var(--num);font-weight:600}
+.tip b{font-weight:600}
 @keyframes tip{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.tip{animation:none}html{scroll-behavior:auto}}
+@media (prefers-reduced-motion:reduce){.tip{animation:none}.ring .arc{animation:none;stroke-dasharray:38 100}html{scroll-behavior:auto}}
 /* sektioner */
 section{padding:84px 0;border-top:1px solid var(--hair)}
 h2{font-family:var(--num);font-weight:600;font-size:clamp(30px,3.6vw,42px);line-height:1.1;margin:0 0 14px;letter-spacing:-.3px}
 .intro{color:var(--mist);font-size:18px;max-width:58ch;margin:0 0 42px}
-.shot{border-radius:18px;border:1px solid var(--rule);display:block;width:100%;height:auto;background:var(--surface);box-shadow:0 30px 60px -30px #000c}
+.shot{border-radius:16px;border:1px solid var(--rule);display:block;width:100%;height:auto;background:var(--surface);box-shadow:0 30px 60px -30px #000c}
 .window{margin-top:-8px}
 .feat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:56px;align-items:center;padding:46px 0;border-top:1px solid var(--hair)}
 .feat:first-of-type{border-top:0}
@@ -77,16 +88,16 @@ h2{font-family:var(--num);font-weight:600;font-size:clamp(30px,3.6vw,42px);line-
 .feat .portrait{max-width:380px;justify-self:center}
 .more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 40px;margin-top:20px}
 @media (max-width:860px){.more{grid-template-columns:1fr}}
-.more div{padding:18px 0;border-top:1px solid var(--rule)}.more b{display:block;margin-bottom:4px}.more span{color:var(--mist);font-size:15px}
+.more{gap:16px}.more div{padding:18px 20px;background:var(--surface);border:1px solid var(--rule);border-radius:14px}.more b{display:block;margin-bottom:4px}.more span{color:var(--mist);font-size:15px}
 /* sikkerhed */
 .safe{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}
 @media (max-width:760px){.safe{grid-template-columns:1fr}}
-.safe div{padding:20px 0;border-top:1px solid var(--rule)}.safe b{display:block;font-size:17px;margin-bottom:6px}.safe span{color:var(--mist)}
+.safe{gap:16px}.safe div{padding:20px 22px;background:var(--surface);border:1px solid var(--rule);border-radius:14px}.safe b{display:block;font-size:17px;margin-bottom:6px}.safe span{color:var(--mist)}
 /* installation */
 .steps{list-style:none;margin:0;padding:0;counter-reset:s;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
 @media (max-width:860px){.steps{grid-template-columns:1fr}}
 .steps li{counter-increment:s;padding-top:18px;border-top:2px solid var(--frost)}
-.steps li:before{content:counter(s);font-family:var(--num);font-size:40px;color:var(--frost);display:block;line-height:1;margin-bottom:10px}
+.steps li:before{content:counter(s);font-family:var(--num);font-weight:600;font-size:40px;color:var(--frost);display:block;line-height:1;margin-bottom:10px}
 .steps b{display:block;font-size:17px;margin-bottom:6px}.steps span{color:var(--mist)}
 code{font-family:Consolas,"Cascadia Mono",monospace;font-size:14px;background:var(--surface2);padding:2px 7px;border-radius:6px}
 /* faq */
@@ -97,9 +108,9 @@ details[open] summary:after{content:"–"}details p{color:var(--mist);margin:10p
 footer{padding:44px 0 60px;border-top:1px solid var(--hair);color:var(--mist);font-size:14px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;justify-content:space-between}footer nav{display:flex;flex-wrap:wrap;gap:18px}
 footer a{color:var(--mist)}
-@media (max-width:560px){.stage{padding:22px 18px 0}.stage .top{grid-template-columns:92px 1fr;gap:16px}.stage svg.mouse{width:92px;height:139px}
- .nix.big{font-size:62px}.nix.big small{font-size:26px}.stage .pair{gap:18px}.stage .pair .nix{font-size:24px}
- .taskbar{margin:96px -18px 0;padding:0 14px}.tip{right:12px;left:12px;white-space:normal}}
+@media (max-width:560px){.stage{padding:20px 16px 0}.mini-card{grid-template-columns:1fr 1fr}.mini-card>div:first-child{grid-column:1/-1;border-bottom:1px solid var(--rule)}
+ .mini-card>div:nth-child(2){border-left:0}.val.big{font-size:36px}.ring{width:70px;height:70px}
+ .taskbar{margin:84px -16px 0;padding:0 14px}.tip{right:12px;left:12px;white-space:normal}}
 </style>
 </head>
 <body>
@@ -123,38 +134,28 @@ footer a{color:var(--mist)}
   <p class="trust">Free and open source under the MIT license. Windows 10 and 11. Not affiliated with Keychron.</p>
  </div>
  <div class="stage" aria-label="KeyTray showing 38% battery in the Windows taskbar">
-  <div class="top">
-   <svg class="mouse" viewBox="0 0 160 240" aria-hidden="true">
-    <defs>
-     <clipPath id="shell"><path d="M80 6C122 6 148 40 150 92l2 78c0 44-30 66-72 66S8 214 8 170l2-78C12 40 38 6 80 6Z"/></clipPath>
-     <linearGradient id="liquid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D9CCFA"/><stop offset="1" stop-color="#8E7BCB"/></linearGradient>
-     <pattern id="ribs" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M0 11h22M11 0v22" stroke="#ffffff" stroke-opacity=".06" stroke-width="1"/></pattern>
-    </defs>
-    <g clip-path="url(#shell)">
-     <rect width="160" height="240" fill="#C9B8F0" fill-opacity=".10"/>
-     <rect x="0" y="150" width="160" height="90" fill="url(#liquid)" fill-opacity=".85"/>
-     <rect width="160" height="240" fill="url(#ribs)"/>
-    </g>
-    <path d="M80 6C122 6 148 40 150 92l2 78c0 44-30 66-72 66S8 214 8 170l2-78C12 40 38 6 80 6Z" fill="none" stroke="#C9B8F0" stroke-opacity=".7" stroke-width="2"/>
-    <path d="M80 7v86" stroke="#C9B8F0" stroke-opacity=".55" stroke-width="1.6"/>
-    <rect x="72" y="30" width="16" height="40" rx="8" fill="#7FE0C8"/>
-    <rect x="5" y="98" width="6" height="22" rx="3" fill="#7FE0C8"/><rect x="5" y="126" width="6" height="22" rx="3" fill="#7FE0C8"/>
-   </svg>
-   <div>
-    <div class="nix big">38<small>%</small></div>
-    <div class="sub">about 18 h left</div>
-    <div class="pair"><div><div class="nix">1,000</div><span>DPI</span></div><div><div class="nix">4,000</div><span>Polling rate, Hz</span></div></div>
-   </div>
+  <div class="mini-head">
+   <svg viewBox="0 0 160 240" aria-hidden="true"><defs><linearGradient id="sh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C9B8F0" stop-opacity=".42"/><stop offset="1" stop-color="#C9B8F0" stop-opacity=".12"/></linearGradient></defs>
+    <path d="M80 6C122 6 148 40 150 92l2 78c0 44-30 66-72 66S8 214 8 170l2-78C12 40 38 6 80 6Z" fill="url(#sh)" stroke="#C9B8F0" stroke-opacity=".75" stroke-width="4"/>
+    <path d="M80 8v84M12 98c22 8 46 12 68 12s46-4 68-12" fill="none" stroke="#C9B8F0" stroke-opacity=".45" stroke-width="3"/>
+    <rect x="71" y="30" width="18" height="42" rx="9" fill="#7FE0C8"/><rect x="4" y="116" width="8" height="26" rx="4" fill="#7FE0C8"/><rect x="4" y="148" width="8" height="26" rx="4" fill="#7FE0C8"/></svg>
+   <div><b>Keychron G6 HE</b><div class="chips"><span class="chip">38 %</span><span class="chip">2.4G · TurboLink 8K</span><span class="chip"><i></i>Active</span></div></div>
+  </div>
+  <div class="mini-card">
+   <div class="bat"><svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="42"/><circle class="arc" cx="50" cy="50" r="42" pathLength="100"/></svg>
+    <div><span class="lbl">Battery</span><div class="val big">38<small>%</small></div><span class="sub">About 18 h left</span></div></div>
+   <div><span class="lbl">DPI</span><div class="val">1,000</div><span class="sub">Step 2 of 5</span></div>
+   <div><span class="lbl">Polling rate</span><div class="val">4,000<small>Hz</small></div><span class="sub">Profile BF6</span></div>
   </div>
   <div class="taskbar" aria-hidden="true">
    <div class="tip"><b>Keychron G6 HE</b> 38%, about 18 h left<br>Profile: BF6, TurboLink 8K</div>
    <span class="ic"></span><span class="ic"></span><span class="kt"><b>38</b></span><span class="ic"></span>
-   <div class="clock">19:32<br>11-12-2026</div>
+   <div class="clock">19:32<br>15-12-2026</div>
   </div>
  </div>
 </div></div>
 
-<div class="wrap window"><img class="shot" src="img/overview.webp" width="1600" height="1818" alt="The KeyTray window: battery, DPI, polling rate, profiles, TurboLink dock and today's usage"></div>
+<div class="wrap window"><img class="shot" src="img/overview.webp" width="1600" height="1656" alt="The KeyTray window: battery ring, DPI, polling rate, profiles, batteries, game sessions with a chart of playing time, and today's usage"></div>
 
 <section id="features"><div class="wrap">
  <h2>Everything the Launcher doesn't do in the background</h2>
@@ -165,7 +166,7 @@ footer a{color:var(--mist)}
    <p>Tell KeyTray which profile to use for each game. It switches when the game is in front, and back again when you Alt+Tab out.</p>
    <ul><li>Name and color your profiles, for example "Desktop" and "BF6"</li><li>Optional polling rate per game, e.g. 4,000 Hz in BF6 and less on the desktop to save battery</li>
     <li>Hotkeys, Stream Deck and AutoHotkey support</li></ul></div>
-  <img class="shot" src="img/rules.webp" width="1600" height="1238" loading="lazy" alt="Game rules: profile names and colors, automatic profile and polling rate per game">
+  <img class="shot" src="img/rules.webp" width="1600" height="1260" loading="lazy" alt="Game rules: profile names and colors, automatic profile and polling rate per game">
  </div>
 
  <div class="feat flip">
@@ -173,7 +174,7 @@ footer a{color:var(--mist)}
    <p>The G6 HE comes with two swappable batteries. KeyTray notices when you swap and tracks each one.</p>
    <ul><li>Hours per charge and the number of charges for each battery</li><li>A graph that shows if a battery is wearing out</li>
     <li>A warning before you play if the battery won't last your usual session</li><li>A reminder when the spare in the TurboLink dock should be full</li></ul></div>
-  <img class="shot" src="img/batteries.webp" width="940" height="456" loading="lazy" alt="Battery cards for a pink and a purple battery with hours per charge">
+  <img class="shot" src="img/batteries.webp" width="996" height="528" loading="lazy" alt="Battery cards for a pink and a purple battery with hours per charge">
  </div>
 
  <div class="feat">
@@ -186,13 +187,29 @@ footer a{color:var(--mist)}
  <div class="feat flip">
   <div class="txt"><h3>Test it, tune it, make it yours</h3>
    <p>Check the polling rate Windows actually receives, test your clicks per second and reaction time, and convert your in-game sensitivity when you try a new DPI.</p>
-   <ul><li>30 themes and your own background image</li><li>English and Danish, with the full manual built in</li></ul></div>
-  <img class="shot" src="img/test.webp" width="1600" height="2063" loading="lazy" alt="Test page with polling rate test, click test, reaction time and sensitivity calculator">
+   <ul><li>31 themes and your own background image</li><li>English and Danish, with the full manual built in</li></ul></div>
+  <img class="shot" src="img/test.webp" width="1600" height="1838" loading="lazy" alt="Test page with polling rate test, click test, reaction time and sensitivity calculator">
+ </div>
+
+ <div class="feat">
+  <div class="txt"><h3>See how you play</h3>
+   <p>Every game session is logged with time, distance, clicks and battery use, so you know what a night of BF6 really costs.</p>
+   <ul><li>Charts of playing time for the last 14 days and distance for the last 7</li><li>Each game shows its own icon, read from the game on your PC</li>
+    <li>Stats per game, like hours played and battery use per hour</li></ul></div>
+  <img class="shot" src="img/sessions.webp" width="996" height="982" loading="lazy" alt="Game sessions card with a bar chart of playing time and a list of BF6 sessions">
+ </div>
+
+ <div class="feat flip">
+  <div class="txt"><h3>Looks at home on Windows 11</h3>
+   <p>A calm, card-based window that follows your Windows theme, with the battery front and center.</p>
+   <ul><li>Windows 11 glass behind the window in dark themes</li><li>Carbon theme, inspired by the dark look of Keychron Launcher</li>
+    <li>Mouse and TurboLink 8K dock as two devices, each with its own page</li></ul></div>
+  <img class="shot" src="img/theme.webp" width="1600" height="1025" loading="lazy" alt="KeyTray in the Carbon theme with Windows 11 glass behind the window">
  </div>
 
  <div class="more">
   <div><b>In-game battery warning</b><span>Shown on top of the game at 10% and 5%, and anytime with Ctrl+Alt+B.</span></div>
-  <div><b>TurboLink 8K dock</b><span>Mouse status, firmware, dock light and charging indicator.</span></div>
+  <div><b>TurboLink 8K dock</b><span>Its own page with status, firmware, spare battery and light.</span></div>
   <div><b>Mini widget</b><span>A small battery pill that stays on screen, and hides in full-screen games.</span></div>
  </div>
 </div></section>
