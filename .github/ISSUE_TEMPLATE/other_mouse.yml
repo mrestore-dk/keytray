@@ -1,0 +1,38 @@
+name: Support for another Keychron mouse
+description: Test KeyTray with a Keychron mouse other than the G6 HE
+labels: [device-support]
+body:
+  - type: markdown
+    attributes:
+      value: KeyTray is only tested on the Keychron G6 HE so far. Your report helps add support for more mice.
+  - type: input
+    id: model
+    attributes:
+      label: Mouse model
+      placeholder: Keychron M5 8K
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Connection
+      options: [2.4 GHz receiver, TurboLink dock, Wired, Bluetooth]
+    validations:
+      required: true
+  - type: textarea
+    id: info
+    attributes:
+      label: Mouse info
+      description: Right-click the KeyTray icon → **Mouse info → Copy info**. Also add **Diagnostics → List Keychron devices**.
+      render: text
+    validations:
+      required: true
+  - type: checkboxes
+    id: works
+    attributes:
+      label: What works?
+      options:
+        - label: Battery is shown
+        - label: Profile is shown correctly
+        - label: Switching profile works
+        - label: DPI and polling rate are shown correctly

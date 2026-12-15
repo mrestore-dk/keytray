@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Manual
+    url: https://github.com/mrestore-dk/keytray/blob/main/docs/MANUAL.md
+    about: How to use KeyTray, with troubleshooting
+  - name: Report a security problem
+    url: https://github.com/mrestore-dk/keytray/security/advisories/new
+    about: Please report security problems privately

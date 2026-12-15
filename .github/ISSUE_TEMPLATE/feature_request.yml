@@ -1,0 +1,11 @@
+name: Feature request
+description: An idea for KeyTray
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like KeyTray to do?
+      description: Describe the problem it solves for you.
+    validations:
+      required: true

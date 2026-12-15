@@ -96,3 +96,13 @@ def test_hub_themes_are_allowed(tray):
 def test_renamed_themes_are_migrated(tray):
     M.SETTINGS_FILE.write_text(json.dumps({"theme": "heimdal-xtp"}), encoding="utf-8")
     assert M.load_settings()["theme"] == "electric-blue"
+
+
+def test_auto_profile_switch_shows_osd_once(tray):
+    tray.settings["profile_names"] = {"2": "BF6"}
+    tray.apply_profile(2, "bf6.exe")
+    assert tray.osd_log[-1][:2] == ("BF6", "bf6.exe")
+    n = len(tray.osd_log)
+    tray.on_event({"type": "profile", "profile": 2})  # musen bekræfter skiftet
+    tray.on_event({"type": "base", "awake": True, "charging": False, "battery": 64, "dpi": 400, "polling_hz": 4000})
+    assert len(tray.osd_log) == n  # ingen dobbelt visning og ingen DPI-visning oveni

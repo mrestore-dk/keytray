@@ -26,19 +26,21 @@ KeyTray er lavet af mrestore og er **ikke tilknyttet Keychron**. Det sender kun 
 
 ## Installation og første start
 
-1. Hent `KeyTray.exe` fra den nyeste release på [GitHub](https://github.com/mrestore-dk/keytray/releases/latest).
-2. Læg filen i en mappe, du beholder, fx `Dokumenter\KeyTray`. Kør den ikke fra Overførsler, hvis du rydder op i den mappe, for **Start med Windows** peger på filen.
-3. Dobbeltklik på `KeyTray.exe`. Programmet skal ikke installeres.
+1. Hent **KeyTray-Setup.exe** fra den nyeste release på [GitHub](https://github.com/mrestore-dk/keytray/releases/latest).
+2. Kør filen. KeyTray installeres kun for din bruger og kræver ikke administratorrettigheder. Du kan vælge, at KeyTray skal starte med Windows, og få en genvej på skrivebordet.
+3. KeyTray starter, og en **velkomstguide** hjælper dig med at finde musen, vælge sprog og tema og tilføje dit første spil. Du kan vise den igen under **Om → Vis velkomstguiden igen**.
 
-**Windows SmartScreen** kan advare første gang, fordi exe-filen ikke er kodesigneret. Klik **Flere oplysninger → Kør alligevel**. Vil du tjekke, at du har den ægte fil, kan du sammenligne filens SHA256-checksum med den i release-teksten. I PowerShell:
+**Windows SmartScreen** kan advare første gang, fordi KeyTray ikke er kodesigneret. Klik **Flere oplysninger → Kør alligevel**. Vil du tjekke, at du har den ægte fil, kan du sammenligne filens SHA256-checksum med den i `SHA256SUMS.txt` på release-siden. I PowerShell:
 
 ```powershell
-Get-FileHash .\KeyTray.exe
+Get-FileHash .\KeyTray-Setup.exe
 ```
 
 KeyTray starter i proceslinjen ved uret. Kan du ikke se ikonet, så klik på den lille pil på proceslinjen og træk KeyTray-ikonet ud på proceslinjen.
 
-**Start med Windows:** Slå det til i vinduet under **Indstillinger → Generelt** eller i menuen under **Indstillinger**.
+**Bærbar udgave:** Vil du ikke installere noget, kan du i stedet hente **KeyTray.exe** og lægge den i en mappe, du beholder, fx `Dokumenter\KeyTray`. **Start med Windows** peger på filen, så kør den ikke fra en mappe, du rydder op i.
+
+**Opdateringer:** Når der er en ny version, viser KeyTray et banner i vinduet og et punkt i menuen. I den installerede udgave henter **Opdatér nu** det nye installationsprogram, tjekker det mod checksummen fra releasen og installerer det i baggrunden. KeyTray genstarter af sig selv. Den bærbare udgave åbner i stedet release-siden.
 
 ## Ikonet og menuen i proceslinjen
 
@@ -70,14 +72,13 @@ Tryk **Ctrl+Alt+K** eller venstreklik på ikonet. Vinduet åbner i sit eget prog
 
 - Batteriet med tid tilbage, DPI og polling-rate
 - **Profil** og **Polling-rate**: klik for at skifte
-- **TurboLink 8K**: musens status, dock-firmware og reservebatteriet
-- **Forbrug i dag**: distance, klik og næste milepæl
+- **Forbrug i dag**: en graf over distancen de sidste 7 dage, dagens distance og klik og næste milepæl
 - **Batterier**: dine to udskiftelige batterier, se [Batteri](#batteri)
-- **Spilsessioner** og **Pr. spil**: tid, distance og batteriforbrug pr. spil
+- **Spilsessioner** og **Pr. spil**: en graf over spilletiden de sidste 14 dage og tid, distance og batteriforbrug pr. spil. KeyTray viser spillets eget ikon, som læses fra spillets programfil, første gang det kører
 
 ![Oversigt, nederste del](manual/da/overview-2.png)
 
-De andre sider er **Spilregler**, **Indstillinger**, **Test**, **Statistik** og **Om**. Ændringer gemmes med det samme.
+Menuen til venstre starter med dine **enheder**: musen og, når du bruger den, TurboLink 8K-docken. Under musens navn ser du små statusfelter for batteri, forbindelse og om musen er aktiv eller sover. De andre sider er **Spilregler**, **Indstillinger**, **Test**, **Statistik** og **Om**. Ændringer gemmes med det samme.
 
 ## Profiler og spilregler
 
@@ -122,7 +123,7 @@ KeyTray vælger kun mellem de polling-trin, der **allerede er gemt på musen**. 
 
 ## TurboLink 8K-docken og lys
 
-Afsnittet **TurboLink 8K** viser, om musen er vågen eller sover, og firmwaren på musen og docken. Firmware opdaterer du i Keychron Launcher.
+Klik på **TurboLink 8K** under enheder i menuen. Siden viser, om musen er vågen eller sover, og firmwaren på musen og docken. Firmware opdaterer du i Keychron Launcher.
 
 **Lys (eksperimentel)** er slået fra som standard. Slå det til under **Indstillinger → Lys**. KeyTray styrer så lysstyrken på dockens lys, eller musens lys uden dock:
 
@@ -166,7 +167,9 @@ Under **Indstillinger → Ekstra**:
 
 ## Temaer og egen baggrund
 
-Vælg tema under **Indstillinger → Generelt → Tema**: KeyTrays egne **Automatisk** (følger Windows), **Lyst** og **Mørkt** eller et af 27 temaer fra ThreatLab Hub. Temaknappen nederst i venstre side skifter mellem Automatisk, Lyst og Mørkt.
+Vælg tema under **Indstillinger → Generelt → Tema**: KeyTrays egne **Automatisk** (følger Windows), **Lyst**, **Mørkt** og **Carbon** (inspireret af Keychron Launcher) eller et af 27 temaer fra ThreatLab Hub. Temaknappen nederst i venstre side skifter mellem Automatisk, Lyst og Mørkt.
+
+**Windows 11-glas:** På Windows 11 bruger de mørke temaer den halvgennemsigtige Mica-baggrund bag vinduet, ligesom Windows' egne programmer. Slå det fra under **Indstillinger → Ekstra → Windows 11-glas**. Det gælder næste gang vinduet åbnes og ikke sammen med en egen baggrund.
 
 **Egen baggrund:** Klik **Vælg billede …** (PNG, JPG, WebP, GIF eller BMP, højst 15 MB). Juster **Mørklægning** og **Sløring**, til teksten er let at læse. KeyTray gemmer en nedskaleret kopi uden metadata som fx GPS-position og sender den aldrig nogen steder hen. **Fjern** går tilbage til temaets baggrund.
 
@@ -232,6 +235,10 @@ Bliver en fil ødelagt, fx efter strømsvigt, lægger KeyTray den til side som `
 - Tjek programnavnet i Jobliste → **Detaljer**. Det skal passe præcist, fx `bf6.exe`.
 - Med **er i forgrunden** skal spillet være det aktive vindue.
 
+**Skærmvisningen (OSD) eller batteriadvarslen vises ikke i spil**
+- Sæt spillet til **kantløs** eller **vinduesfuldskærm** (borderless). I eksklusiv fuldskærm lader Windows ikke andre programmer tegne oven på spillet.
+- Tjek, at **Vis skift på skærmen (OSD)** er slået til under **Indstillinger → Beskeder**.
+
 **Vinduet åbner ikke eller åbner i Edge**
 - Slå **Eget programvindue** fra og til igen under **Indstillinger → Ekstra**. Mangler WebView2, bruger KeyTray Edge.
 
@@ -245,7 +252,11 @@ Bliver en fil ødelagt, fx efter strømsvigt, lægger KeyTray den til side som `
 
 ## Afinstallation
 
+**Installeret udgave:** Åbn **Indstillinger → Apps → Installerede apps** i Windows, find **KeyTray** og klik **Fjern**.
+
+**Bærbar udgave:**
 1. Slå **Start med Windows** fra.
 2. Afslut KeyTray fra menuen.
 3. Slet `KeyTray.exe`.
-4. Vil du også slette dine data, så slet mappen `%APPDATA%\KeyTray`.
+
+Dine indstillinger og din statistik bliver i begge tilfælde liggende i `%APPDATA%\KeyTray`, så de er der, hvis du installerer KeyTray igen. Slet mappen, hvis du vil have dem væk.

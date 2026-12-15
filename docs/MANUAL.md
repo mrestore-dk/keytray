@@ -26,19 +26,21 @@ KeyTray is made by mrestore and is **not affiliated with Keychron**. It only sen
 
 ## Install and first start
 
-1. Download `KeyTray.exe` from the latest release on [GitHub](https://github.com/mrestore-dk/keytray/releases/latest).
-2. Put it in a folder you keep, for example `Documents\KeyTray`. Don't run it from Downloads if you clean that folder, because **Start with Windows** points to the file.
-3. Double-click `KeyTray.exe`. No installation is needed.
+1. Download **KeyTray-Setup.exe** from the latest release on [GitHub](https://github.com/mrestore-dk/keytray/releases/latest).
+2. Run it. KeyTray installs for your user only and needs no admin rights. You can choose to start KeyTray with Windows and to add a desktop shortcut.
+3. KeyTray starts, and a **welcome guide** helps you find the mouse, choose language and theme, and add your first game. You can show it again under **About → Show the welcome guide again**.
 
-**Windows SmartScreen** may warn the first time, because the exe is not code signed. Click **More info → Run anyway**. To check that you have the real file, compare its SHA256 checksum with the one in the release notes. In PowerShell:
+**Windows SmartScreen** may warn the first time, because KeyTray is not code signed. Click **More info → Run anyway**. To check that you have the real file, compare its SHA256 checksum with the one in `SHA256SUMS.txt` on the release page. In PowerShell:
 
 ```powershell
-Get-FileHash .\KeyTray.exe
+Get-FileHash .\KeyTray-Setup.exe
 ```
 
 KeyTray starts in the system tray, next to the clock. If you can't see the icon, click the small arrow in the taskbar and drag the KeyTray icon out onto the taskbar.
 
-**Start with Windows:** turn it on in the window under **Settings → General**, or in the tray menu under **Settings**.
+**Portable version:** If you don't want to install anything, download **KeyTray.exe** instead and put it in a folder you keep, for example `Documents\KeyTray`. **Start with Windows** points to the file, so don't run it from a folder you clean up.
+
+**Updates:** When a new version is out, KeyTray shows a banner in the window and an item in the tray menu. In the installed version, **Update now** downloads the new installer, checks it against the checksum from the release and installs it in the background. KeyTray restarts by itself. The portable version opens the release page instead.
 
 ## The tray icon and menu
 
@@ -70,14 +72,13 @@ The **Overview** shows:
 
 - The battery with time left, DPI and polling rate
 - **Profile** and **Polling rate**: click to switch
-- **TurboLink 8K**: mouse status, dock firmware and the spare battery
-- **Usage today**: distance, clicks and the next milestone
+- **Usage today**: a chart of distance for the last 7 days, today's distance and clicks, and the next milestone
 - **Batteries**: your two swappable batteries, see [Battery](#battery)
-- **Game sessions** and **Per game**: time, distance and battery use per game
+- **Game sessions** and **Per game**: a chart of playing time for the last 14 days, and time, distance and battery use per game. KeyTray shows the game's own icon, read from the game's program file the first time it runs
 
 ![Overview, lower part](manual/en/overview-2.png)
 
-The other pages are **Game rules**, **Settings**, **Test**, **Statistics** and **About**. Changes are saved immediately.
+The menu on the left starts with your **devices**: the mouse and, when you use it, the TurboLink 8K dock. Under the mouse name you see small status chips for battery, connection and whether the mouse is active or sleeping. The other pages are **Game rules**, **Settings**, **Test**, **Statistics** and **About**. Changes are saved immediately.
 
 ## Profiles and game rules
 
@@ -122,7 +123,7 @@ KeyTray only chooses between the polling steps **already saved on the mouse**. I
 
 ## TurboLink 8K dock and light
 
-The **TurboLink 8K** section shows whether the mouse is awake or sleeping, and the firmware of the mouse and the dock. Update firmware in Keychron Launcher.
+Click **TurboLink 8K** under devices in the menu. The page shows whether the mouse is awake or sleeping, and the firmware of the mouse and the dock. Update firmware in Keychron Launcher.
 
 **Light (experimental)** is off by default. Turn it on under **Settings → Light**. KeyTray then controls the brightness of the dock light (or the mouse light without the dock):
 
@@ -166,7 +167,9 @@ Under **Settings → Extras**:
 
 ## Themes and custom background
 
-Choose a theme under **Settings → General → Theme**: KeyTray's own **Automatic** (follows Windows), **Light** and **Dark**, or one of 27 themes from ThreatLab Hub. The theme button at the bottom of the sidebar switches between Automatic, Light and Dark.
+Choose a theme under **Settings → General → Theme**: KeyTray's own **Automatic** (follows Windows), **Light**, **Dark** and **Carbon** (inspired by Keychron Launcher), or one of 27 themes from ThreatLab Hub. The theme button at the bottom of the sidebar switches between Automatic, Light and Dark.
+
+**Windows 11 glass:** On Windows 11 the dark themes use the see-through Mica background behind the window, like Windows' own apps. Turn it off under **Settings → Extras → Windows 11 glass**. It applies the next time the window opens, and not with a custom background.
 
 **Custom background:** Click **Choose image …** (PNG, JPG, WebP, GIF or BMP, max 15 MB). Adjust **Darken** and **Blur** until the text is easy to read. KeyTray saves a scaled-down copy without metadata such as GPS position, and never uploads it. **Remove** goes back to the theme's background.
 
@@ -232,6 +235,10 @@ If a file is damaged, for example after a power cut, KeyTray keeps it aside as `
 - Check the program name in Task Manager → **Details**. It must match exactly, for example `bf6.exe`.
 - With **is in the foreground**, the game must be the active window.
 
+**The on-screen display (OSD) or battery warning doesn't show in a game**
+- Set the game to **borderless** or **windowed fullscreen**. In exclusive fullscreen, Windows doesn't let any other program draw on top of the game.
+- Check that **Show changes on screen (OSD)** is on under **Settings → Notifications**.
+
 **The window doesn't open, or opens in Edge**
 - Turn **Own app window** off and on again under **Settings → Extras**. If WebView2 is missing, KeyTray uses Edge.
 
@@ -245,7 +252,11 @@ If a file is damaged, for example after a power cut, KeyTray keeps it aside as `
 
 ## Uninstall
 
+**Installed version:** Open **Settings → Apps → Installed apps** in Windows, find **KeyTray** and click **Uninstall**.
+
+**Portable version:**
 1. Turn off **Start with Windows**.
 2. Quit KeyTray from the tray menu.
 3. Delete `KeyTray.exe`.
-4. If you also want to delete your data, delete the folder `%APPDATA%\KeyTray`.
+
+Your settings and statistics stay in `%APPDATA%\KeyTray` either way, so they are there if you install KeyTray again. Delete that folder if you want them gone.

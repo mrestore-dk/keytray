@@ -42,7 +42,7 @@ EDITABLE = {
     "pregame_warning": bool, "bg_dim": int, "bg_blur": int,
 }
 # KeyTrays egne temaer og temaerne fra ThreatLab Hub (se ui.html)
-THEME_IDS = {"auto", "light", "dark",
+THEME_IDS = {"auto", "light", "dark", "carbon",
              "dark-blue", "midnight-purple", "cyberpunk-neon", "emerald-matrix", "sunset-orange", "light-clean", "nordic-frost", "crimson-red", "monokai-pro", "dracula", "red-plumber", "green-pipe", "lava-castle", "golden-star", "threatlab-4k", "cobalt-glass", "pure-black", "autumn-gold", "catppuccin", "coffee-warm", "deep-forest", "gruvbox-retro", "deep-ocean", "rose-pine", "solarized", "synthwave-84", "electric-blue"}
 
 CHOICES = {"language": {"auto", "da", "en"}, "icon_style": {"bars", "number"}, "theme": THEME_IDS,
@@ -133,6 +133,11 @@ class UIServer:
                     if p.suffix != ".png" or base not in p.parents or not p.is_file():
                         return self._send(404, b"Not found", "text/plain")
                     return self._send(200, p.read_bytes(), "image/png")
+                if u.path.startswith("/gameicon/"):
+                    p = server.app.icons.path(u.path.removeprefix("/gameicon/").removesuffix(".png"))
+                    if not p:
+                        return self._send(404, b"Not found", "text/plain")
+                    return self._send(200, p.read_bytes(), "image/png")
                 if u.path == "/background":
                     p = background.path(server.app_data)
                     if not p:
@@ -200,7 +205,8 @@ class UIServer:
             return  # vinduet er allerede åbent
         if self.app.settings.get("native_window", True) and window.available():
             try:
-                self.proc = subprocess.Popen(window.command(self.url()),
+                url = self.url() + ("&mica=1" if self.app.settings.get("mica", True) and winutil.windows11() else "")
+                self.proc = subprocess.Popen(window.command(url),
                                              creationflags=0x08000000 if os.name == "nt" else 0)
                 threading.Thread(target=self._watch, args=(self.proc,), daemon=True).start()
                 return
@@ -291,14 +297,14 @@ class UIServer:
                 "swap": a.mark_swap, "refresh": lambda: a.wake.set(), "light_off": a.light_off,
                 "light_on": a.light_on, "charge_indicator": a.toggle_charge_indicator,
                 "export": a.export_settings, "import": a.import_settings, "report_folder": lambda: a.open_folder(),
-                "autostart": a.toggle_autostart, "next_profile": lambda: a.next_profile(a.t("manual")),
+                "autostart": a.toggle_autostart, "welcome_done": lambda: a.set_welcome(True), "welcome_again": lambda: a.set_welcome(False), "next_profile": lambda: a.next_profile(a.t("manual")),
                 "weekly_now": a.weekly_now,
                 "battery_osd": a.show_battery_osd,
                 "bg_remove": a.remove_background,
                 "open_window": a.open_window,
                 "wrapped_save": lambda: threading.Thread(target=a._safe, args=(a.save_wrapped, "month"),
                                                          daemon=True).start(),
-                "pack_a": lambda: a.set_pack("A"), "pack_b": lambda: a.set_pack("B"), "update_open": a.open_update,
+                "pack_a": lambda: a.set_pack("A"), "pack_b": lambda: a.set_pack("B"), "update_open": a.open_update, "update_now": a.update_now,
             }
             if name not in actions:
                 raise ValueError("Unknown action")

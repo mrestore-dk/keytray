@@ -36,9 +36,10 @@ import storage
 import updates
 import window
 import wrapped
+from icons import GameIcons
 
 APP_NAME = "KeyTray"
-APP_VERSION = "1.8.2"
+APP_VERSION = "1.10.1"
 AUTHOR = "mrestore"
 HOMEPAGE = "https://github.com/mrestore-dk/keytray"
 DEVICE_NAME = "Keychron G6 HE"
@@ -80,6 +81,7 @@ DEFAULT_SETTINGS = {
     "milestones": True,                     # besked ved fx 42,2 km eller 1 mio. klik
     "weekly_summary": True,                 # opsummering søndag aften
     "game_sens": 0.0,                       # til sensitivitetsberegneren
+    "mica": True,                           # Windows 11-glas bag vinduet (mørke temaer)
     "native_window": True,                  # eget vindue med WebView2 (ellers Edge)
     # 1.8
     "pregame_warning": True,                # advarsel før du plejer at spille, hvis batteriet ikke holder
@@ -234,6 +236,7 @@ def make_icon(level, charging, style, connected, sleeping=False) -> Image.Image:
 # ---------------------------------------------------------------- appen
 class TrayApp:
     def __init__(self):
+        first_run = not SETTINGS_FILE.exists()  # skal tjekkes, før standardindstillingerne gemmes
         self.settings = load_settings()
         self.t = T(self.settings["language"])
         self.proto = Protocol(PROTOCOL_FILE)
@@ -248,7 +251,10 @@ class TrayApp:
         self.hotkeys = winutil.Hotkeys(self.on_hotkey)
         self.sleeping = False
         self.last_change: str | None = None
+        self.icons = GameIcons(DATA / "icons")
         self.state = load_state()
+        if "welcome_done" not in self.state:
+            self.state["welcome_done"] = not first_run  # velkomstguiden vises kun for nye brugere
         self.game_active = False
         self.active_game: str | None = None
         self.osd_warned: set = set()
@@ -262,6 +268,7 @@ class TrayApp:
         self.data_dir = DATA
         self.session: dict | None = None
         self.update_info: dict | None = None
+        self.updating = False
         self._last_tick = time.time()
         self.ui = UIServer(self, BUNDLE / "ui.html", DATA, DOCS)
         self.osd = OSD(self.settings["osd"])
@@ -288,8 +295,19 @@ class TrayApp:
     def _image(self):
         return make_icon(self.level, self.charging, self.settings["icon_style"], self.connected, self.sleeping)
 
+    def hours_left(self) -> float | None:
+        """Timer tilbage. Bruger batteriets kendte timer pr. opladning, så snart de findes,
+        og ellers faldet siden sidste opladning (kræver en halv time og 2 %)."""
+        if self.level is None or self.charging:
+            return None
+        if self.settings.get("battery_packs"):
+            runtime = self.pack_stats()["packs"].get(self.state.get("pack", "A"), {}).get("runtime")
+            if runtime:
+                return self.level / 100 * runtime
+        return self.tracker.hours_left()
+
     def _remaining(self) -> str | None:
-        h = self.tracker.hours_left()
+        h = self.hours_left()
         return self.t("remaining", time=format_hours(h, self.t.lang)) if h else None
 
     def _tooltip(self) -> str:
@@ -868,6 +886,38 @@ class TrayApp:
         if self.update_info:
             webbrowser.open(self.update_info["url"] or HOMEPAGE + "/releases")
 
+    def set_welcome(self, done: bool) -> None:
+        self.state["welcome_done"] = done
+        save_state(self.state)
+
+    def can_update_now(self) -> bool:
+        return updates.is_installed() and updates.can_install(self.update_info)
+
+    def update_now(self, *_):
+        """Henter, tjekker og installerer den nye version. Den bærbare udgave åbner release-siden."""
+        if not self.can_update_now():
+            self.open_update()
+            return
+        if self.updating:
+            return
+        self.updating = True
+
+        def run():
+            try:
+                self.notify(self.t("update_downloading", v=self.update_info["version"]), important=True)
+                path = updates.download_setup(self.update_info, DATA / "updates")
+                log.info("Update verified: %s", path)
+                updates.run_setup(path)
+                time.sleep(1)
+                self.quit()
+            except Exception as e:
+                log.warning("Update failed: %s", e)
+                self.notify(self.t("update_failed", e=e), important=True)
+                self.open_update()
+            finally:
+                self.updating = False
+        threading.Thread(target=run, daemon=True).start()
+
     # ---------- mini-widget ----------
     def widget_state(self) -> dict:
         hide = not self.settings["widget"] or (self.settings["widget_hide_fullscreen"] and winutil.foreground_fullscreen())
@@ -912,11 +962,46 @@ class TrayApp:
             running = set()
         known = {k.lower() for k in self.settings["game_profiles"]} | \
                 {k.lower() for k in self.settings["polling_rules"]}
+        self._game_icons(known & running)
         if self.settings["auto_profile_mode"] == "foreground" and fg is not None:
             active = fg if fg in known else None
         else:
             active = next((g for g in sorted(known) if g in running), None)
         return active, running
+
+    def _game_icons(self, games: set) -> None:
+        missing = {g for g in games if not self.icons.path(g) and g not in self.icons._tried}
+        if not missing:
+            return
+        try:
+            for p in psutil.process_iter(["name", "exe"]):
+                n = (p.info["name"] or "").lower()
+                if n in missing:
+                    self.icons.ensure(n, p.info.get("exe"))
+                    missing.discard(n)
+        except Exception as e:
+            log.info("Game icons: %s", e)
+
+    def usage_week(self) -> list:
+        """Distance og klik pr. dag de sidste 7 dage, ældste først."""
+        out = []
+        for k in range(6, -1, -1):
+            day = time.strftime("%Y-%m-%d", time.localtime(time.time() - k * 86400))
+            d = self.usage.days.get(day, {})
+            out.append({"day": day, "m": round(d.get("inches", 0) * 0.0254),
+                        "clicks": d.get("left", 0) + d.get("right", 0) + d.get("other", 0)})
+        return out
+
+    def play_days(self, days: int = 14) -> list:
+        """Spilletid i minutter pr. dag, ældste først."""
+        per: dict = {}
+        for s in storage.read_json(SESSIONS_FILE, []):
+            per[s["start"][:10]] = per.get(s["start"][:10], 0) + s.get("minutes", 0)
+        out = []
+        for k in range(days - 1, -1, -1):
+            day = time.strftime("%Y-%m-%d", time.localtime(time.time() - k * 86400))
+            out.append({"day": day, "min": per.get(day, 0)})
+        return out
 
     def polling_target(self) -> tuple[int | None, str]:
         st = self.settings
@@ -937,7 +1022,7 @@ class TrayApp:
                 save_state(self.state)
             self.proto.set_polling_hz(hz)
             self.info["polling_hz"] = hz
-            self.osd.show(f"{hz} Hz", reason or self.t("polling"), "#4cc8c0")
+            self.osd.show(f"{self.fmt_int(hz)} Hz", reason or self.t("polling"), "#4cc8c0")
             log.info("Polling %s Hz (%s)", hz, reason)
         except ProtocolError as e:
             self.notify(self.t("polling_failed", e=e))
@@ -1035,7 +1120,8 @@ class TrayApp:
             "version": APP_VERSION, "author": AUTHOR, "device": DEVICE_NAME, "lang": self.t.lang,
             "connected": self.connected, "sleeping": self.sleeping,
             "info": {k: i.get(k) for k in ("battery", "charging", "profile", "profile_count", "dpi", "polling_hz",
-                                            "connection", "firmware", "dock", "dock_firmware")},
+                                            "connection", "firmware", "dock", "dock_firmware", "dock_pid", "pid")},
+            "dpi_levels": [v for v in getattr(self.proto, "dpi_values", []) if v],
             "remaining": None if self.charging else self._remaining(),
             "last_change": self.last_change, "spare": self.spare_status() if i.get("dock") else None,
             "spare_pct": self.spare_pct(),
@@ -1046,9 +1132,11 @@ class TrayApp:
             "autostart": winutil.autostart_enabled(APP_NAME),
             "profile_labels": {str(n): self.profile_label(n) for n in range(1, (i.get("profile_count") or 5) + 1)},
             "sessions": self.sessions(8), "session_active": self.session["game"] if self.session else None,
-            "packs": self.pack_stats(), "update": self.update_info,
+            "packs": self.pack_stats(), "update": self.update_info, "update_now": self.can_update_now(),
+            "installed": updates.is_installed(), "welcome": not self.state.get("welcome_done"),
             "milestone": self.milestone_next(), "scores": self.state.get("scores", {}),
-            "game_stats": self.game_stats()[:6],
+            "game_stats": self.game_stats()[:6], "usage_week": self.usage_week(), "play_days": self.play_days(),
+            "icons": self.icons.known(),
             "settings": self.settings,
         }
 
@@ -1119,6 +1207,10 @@ class TrayApp:
         try:
             self.proto.set_profile(n)
             self.info["profile"] = n
+            # skærmvisning også når KeyTray selv skifter (fx ved spilstart); beskeder skjules i spil
+            self.last_profile_osd = time.time()
+            self.osd.show(self.profile_label(n), reason or self.t("osd_profile_sub"),
+                          self.profile_color(n) or "#C9B8F0")
             if self.settings["notify_profile_change"]:
                 self.notify(self.profile_label(n) + (f" ({reason})" if reason else ""))
             log.info("Profile %s (%s)", n, reason)
@@ -1406,7 +1498,8 @@ class TrayApp:
 
         return Menu(
             Item(t("open_app") + "\tCtrl+Alt+K", self.open_window, default=True),
-            Item(lambda _: t("update_item", v=(self.update_info or {}).get("version", "")), self.open_update,
+            Item(lambda _: t("update_now_item" if self.can_update_now() else "update_item",
+                             v=(self.update_info or {}).get("version", "")), self.update_now,
                  visible=lambda _: bool(self.update_info)),
             S,
             Item(batt_text, None, enabled=False),
@@ -1554,6 +1647,8 @@ class TrayApp:
         if self.settings["usage_tracking"]:
             self.counter.start()
         log.info("%s %s started. Protocol: %s", APP_NAME, APP_VERSION, PROTOCOL_FILE)
+        if not self.state.get("welcome_done"):
+            threading.Timer(2.0, self.open_window).start()
         self.icon.run()
 
 

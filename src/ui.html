@@ -150,6 +150,22 @@ iframe{width:100%;height:calc(100vh - 136px);border:0;border-radius:16px;backgro
  --mint:#169A7F;--ink:#1F1A2E;--mist:#686180;--hover:#2a1f5a0d;--hair:#2a1f5a14;--on-frost:#FFFFFF;--on-mint:#FFFFFF;--knob:#FFFFFF;--track:#CFC8E0;color-scheme:light}
 @media (prefers-color-scheme:light){:root[data-theme=auto]{--graphite:#F2F0F8;--surface:#FFFFFF;--surface2:#ECE8F6;--rule:#DDD6EC;--frost:#7A62C9;--frost-d:#6A53B8;
  --mint:#169A7F;--ink:#1F1A2E;--mist:#686180;--hover:#2a1f5a0d;--hair:#2a1f5a14;--on-frost:#FFFFFF;--on-mint:#FFFFFF;--knob:#FFFFFF;--track:#CFC8E0;color-scheme:light}}
+/* Carbon: inspireret af Keychron Launchers mørke udseende. Menu og indhold som paneler på sort baggrund */
+:root[data-theme=carbon]{--graphite:#111111;--surface:#2C2C2C;--surface2:#363636;--rule:#333333;--hair:#ffffff0f;--hover:#ffffff0a;
+ --frost:#9C8BE0;--frost-d:#564595;--on-frost:#FFFFFF;--mint:#11C468;--on-mint:#04230F;--nixie:#E55E2E;--ink:#EDEDED;--mist:#A3A3A3;
+ --amber:#F2A33A;--red:#E5484D;--track:#444444;--knob:#FFFFFF;color-scheme:dark}
+:root[data-theme=carbon] aside{background:#1F1F1F;margin:16px 0 16px 16px;border-radius:12px;border-right:0}
+:root[data-theme=carbon] main{background:#1F1F1F;margin:16px;border-radius:12px}
+:root[data-theme=carbon] nav button.on{background:#564595;color:#FFFFFF}
+:root[data-theme=carbon] nav button.on:before{display:none}
+:root[data-theme=carbon] .seg button.on{background:#564595;color:#FFFFFF}
+:root[data-theme=carbon] .btn.primary{background:#E55E2E;border-color:#E55E2E;color:#FFFFFF}
+:root[data-theme=carbon] .btn.primary:hover{background:#F06C3B}
+:root[data-theme=carbon] .card{border-color:transparent}
+:root[data-theme=carbon] #p-overview .pack{background:#363636}
+:root[data-theme=carbon] .ov-stats .stat{border-color:#ffffff12}
+:root[data-theme=carbon] .hero{background:linear-gradient(160deg,#2C2C2C 0%,#232323 70%)}
+
 /* temaer fra ThreatLab Hub (mrestore), omsat til KeyTrays farver */
 :root[data-theme=dark-blue]{--graphite:#0B101B;--surface:#131B2E;--surface2:#182238;--rule:#333A4A;--frost:#007AFF;--frost-d:#0062CC;--mint:#007AFF;--nixie:#007AFF;--ink:#F8FAFC;--mist:#94A3B8;--red:#EF4444;--amber:#F59E0B;--hover:#ffffff0a;--hair:#ffffff0c;--on-frost:#FFFFFF;--on-mint:#FFFFFF;--knob:#F8FAFC;--track:#40495B;color-scheme:dark}
 :root[data-theme=midnight-purple]{--graphite:#0C0814;--surface:#151024;--surface2:#1E1633;--rule:#353042;--frost:#8B5CF6;--frost-d:#0062CC;--mint:#8B5CF6;--nixie:#8B5CF6;--ink:#F3E8FF;--mist:#A78BFA;--red:#EF4444;--amber:#F59E0B;--hover:#ffffff0a;--hair:#ffffff0c;--on-frost:#FFFFFF;--on-mint:#FFFFFF;--knob:#F3E8FF;--track:#443C58;color-scheme:dark}
@@ -191,91 +207,269 @@ body.hasbg .page.on{background:color-mix(in srgb,var(--graphite) 78%,transparent
  border:1px solid var(--hair);border-radius:22px;padding:6px 30px 30px;box-shadow:0 20px 50px -20px #0008}
 .bgrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.bgthumb{width:64px;height:40px;border-radius:8px;object-fit:cover;border:1px solid var(--rule)}
 input[type=range]{accent-color:var(--frost);width:150px}
+/* velkomstguide */
+.wel{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:24px;
+ background:color-mix(in srgb,var(--graphite) 72%,transparent);backdrop-filter:blur(10px)}
+.wel .dlg{width:min(640px,100%);max-height:calc(100vh - 48px);overflow:auto;background:var(--surface);border:1px solid var(--rule);border-radius:22px;
+ padding:30px 34px 24px;box-shadow:0 30px 80px -20px #000a}
+.wel .steps{display:flex;gap:6px;margin-bottom:22px}.wel .steps i{flex:1;height:4px;border-radius:4px;background:var(--rule)}
+.wel .steps i.on{background:var(--frost)}
+.wel h2{font-family:var(--num);font-size:28px;font-weight:600;margin:0 0 8px}.wel .lead{color:var(--mist);margin:0 0 20px;max-width:56ch}
+.wel .foot{display:flex;align-items:center;gap:10px;margin-top:26px;padding-top:18px;border-top:1px solid var(--hair)}
+.wel .foot .grow{flex:1}.wel .status{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:14px;border:1px solid var(--rule);background:var(--surface2)}
+.wel .dot{width:10px;height:10px;border-radius:50%;margin-top:6px;flex:none;background:var(--amber)}.wel .dot.ok{background:var(--mint);box-shadow:0 0 10px var(--mint)}
+.wel ul{margin:8px 0 0;padding-left:18px;color:var(--mist)}.wel li{margin:4px 0}
+.wel .row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--hair)}
+.wel .row b{display:block}.wel .row span{color:var(--mist);font-size:12.5px}
+.wel .addrow{display:flex;gap:8px;margin-top:12px}.wel .addrow input{flex:1;min-width:0}
+.wel kbd{font-family:var(--num);font-size:12px;padding:1px 6px;border:1px solid var(--rule);border-bottom-width:2px;border-radius:5px;background:var(--surface2)}
 .hero{--ink:#EEEAF6;--mist:#A59EBB;color:var(--ink)}
+/* ---- oversigt: rolig og struktureret ---- */
+#p-overview{--ui:"Segoe UI Variable Display","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;max-width:1080px}
+#p-overview h1,#p-overview h2,#p-overview h3,#p-overview .val{font-family:var(--ui)}
+.ov-head{display:flex;align-items:center;gap:16px;margin-bottom:22px}
+#p-overview .banner{margin:0 0 16px}
+.ov-head h1{font-size:26px;font-weight:600;letter-spacing:0}
+.ov-head .status{margin-top:4px}
+.ov-icon{width:40px;height:60px;flex:none}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:18px 22px}
+.ov-stats{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;padding:0;margin-bottom:16px}
+.stat{padding:18px 22px;min-width:0;border-left:1px solid var(--hair)}.stat:first-child{border-left:0}
+.stat .lbl{display:block;color:var(--mist);font-size:12.5px;margin-bottom:6px}
+.stat .val{font-size:30px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat .val small{font-size:15px;font-weight:500;color:var(--mist);margin-left:3px}
+.stat.bat .val{font-size:38px}
+.stat .sub{display:block;color:var(--mist);font-size:12.5px;margin-top:6px;min-height:18px}
+.stat.dim .val{color:var(--mist)}
+.bar{height:6px;border-radius:6px;background:var(--surface2);margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:6px;background:var(--mint);transition:width .4s}
+.bar i.low{background:var(--amber)}.bar i.crit{background:var(--red)}
+.ov-ctl{padding:6px 22px;margin-bottom:16px}
+.ov-ctl .ctl{display:grid;grid-template-columns:130px auto 1fr;align-items:center;gap:16px;padding:12px 0;border-top:1px solid var(--hair)}
+.ov-ctl .ctl:first-child{border-top:0}.ov-ctl .ctl label{color:var(--mist);font-size:13px}
+.ov-ctl .ctl .link{justify-self:end}
+.ov-grid{columns:2 380px;column-gap:16px}.ov-grid>.card{break-inside:avoid;margin:0 0 16px;display:block}.ov-grid>.card.hidden{display:none}
+@media (max-width:900px){.ov-stats{grid-template-columns:1fr 1fr}.stat:nth-child(3){border-left:0}}
+.ov-grid .card h2{font-size:15px;font-weight:600;margin:0 0 10px}
+.ov-grid .card h3{font-size:13px;font-weight:600;color:var(--mist);margin:18px 0 4px}
+.ov-grid dl.list{margin:0}
+.ov-grid .list>div{padding:9px 0}
+.ov-grid .list dd small{display:block;color:var(--mist);font-size:12px;text-align:right}
+.ov-grid .list dt small{display:block;color:var(--mist);font-size:12px}
+.spare{margin-top:12px;padding-top:12px;border-top:1px solid var(--hair)}
+.spare-row{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--mist);font-size:13px}
+.spare .meter{margin-top:10px}
+.btn.small{padding:6px 12px;font-size:12.5px}
+#p-overview .packs{gap:12px}
+#p-overview .pack{border-radius:10px;background:var(--surface2);border-color:transparent}
+#p-overview .pack .v{font-family:var(--ui);font-size:24px;font-weight:600}
+#p-overview .empty{color:var(--mist);font-size:13px;padding:6px 0}
 :root[data-theme]:not([data-theme=auto]):not([data-theme=light]):not([data-theme=dark]) .hero{background:linear-gradient(160deg,color-mix(in srgb,var(--surface2) 90%,var(--frost)) 0%,var(--surface) 70%)}
 :root[data-theme=light-clean]:not([data-theme=auto]):not([data-theme=light]):not([data-theme=dark]) .hero{background:linear-gradient(160deg,#1E293B 0%,#0F172A 70%)}
 .theme{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:9px 10px;border-radius:8px;color:var(--mist);font-size:13px}
 .theme:hover{color:var(--ink);background:var(--hover)}.theme svg{width:18px;height:18px}
 @media (max-width:860px){.hero{grid-template-columns:1fr}.cols,.twocol{grid-template-columns:1fr}.ro.main .v{font-size:72px}}
 @media (prefers-reduced-motion:reduce){.mouse .fill{transition:none}}
+
+/* ---- 1.9.3: samme rolige stil på alle sider ---- */
+:root{--ui:"Segoe UI Variable Display","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+.page h1,.page h2,.page h3,.wel h2,.stat .val{font-family:var(--ui)}
+.page>h1,.statbar h1{font-size:26px;font-weight:600;letter-spacing:0}
+.page h2{font-size:15px;font-weight:600}
+.page .lede{margin:6px 0 22px}
+.page:not(#p-overview) .group{background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:18px 22px 8px;margin:0 0 16px}
+.page .group h2{border:0;padding:0;margin:0 0 6px}
+.group .row:last-child,.group .prow:last-child,.group .packrow:last-child{border-bottom:0}
+.group>.hint:last-child,.group>p:last-child{margin-bottom:12px}.group>p:first-child{margin-top:0}
+.twocol{gap:0 16px;align-items:start}
+.page .card{margin-bottom:16px}
+.page .card>h2{margin:0 0 10px}
+.tests{gap:16px;margin-top:0}.tests .card{margin:0}.tests+.group{margin-top:16px}
+.t-stats{grid-template-columns:1.2fr 1fr 1fr 2fr}.t-stats .sp{display:flex;align-items:center}
+#spark{height:64px;margin:0}
+.testpad{margin-top:0;height:260px;border-radius:10px}
+.tpad{border-radius:10px}.tpad.go{font-family:var(--ui);font-weight:600}
+.scores b{font-family:var(--ui);font-weight:600;color:var(--ink)}
+iframe{border-radius:12px;border:1px solid var(--rule)}
+:root[data-theme=carbon] iframe{border-color:transparent}
+.statbar{margin:0 0 16px}
+.wel .dlg{border-radius:16px}.wel h2{font-size:24px}
+/* sidebjælke: enheder øverst, derefter appens sider */
+.sblbl{padding:0 10px;margin:4px 0 6px;color:var(--mist);font-size:12px}
+.devs{margin-bottom:18px}
+.dev{all:unset;box-sizing:border-box;display:grid;grid-template-columns:28px 1fr;gap:2px 10px;align-items:center;width:100%;padding:8px 10px;border-radius:8px;cursor:pointer;margin-bottom:2px;position:relative}
+.dev:hover{background:var(--hover)}.dev.on{background:var(--surface)}
+.dev.on:before{content:"";position:absolute;left:-12px;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--mint)}
+:root[data-theme=carbon] .dev.on{background:#564595}:root[data-theme=carbon] .dev.on:before{display:none}
+:root[data-theme=carbon] .dev.on small{color:#E6E0FF}
+.dev svg{grid-row:1/3;width:24px;height:24px;justify-self:center}
+.dev b{font-weight:500;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.dev small{display:flex;align-items:center;gap:6px;color:var(--mist);font-size:12px}
+.dev small i{width:7px;height:7px;border-radius:50%;background:var(--mist);flex:none}
+.dev small i.ok{background:var(--mint)}.dev small i.warn{background:var(--amber)}.dev small i.off{background:var(--red)}
+.dev.dim{opacity:.55}
+/* statuschips under navnet */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 10px;border-radius:13px;background:var(--surface2);color:var(--ink);font-size:12.5px;font-variant-numeric:tabular-nums}
+.chip svg{width:18px;height:18px;flex:none}.chip .d{width:7px;height:7px;border-radius:50%;background:var(--mist)}
+.chip .d.ok{background:var(--mint)}.chip .d.warn{background:var(--amber)}.chip .d.off{background:var(--red)}
+.chip.muted{color:var(--mist)}
+.km-sub{color:var(--mist);font-size:12.5px;margin:4px 0 0}
+/* dock-siden */
+.dock-icon{width:56px;height:40px;flex:none}
+.dk-body{fill:var(--surface2);stroke:var(--mist);stroke-width:1.6}.dk-cradle{fill:none;stroke:var(--mist);stroke-width:1.6}
+.dk-led{fill:var(--mist)}.dk-led.on{fill:var(--mint)}
+.page .tests{margin-bottom:16px}#p-dock{max-width:1080px}
+.btn{white-space:nowrap}.prow .n,.packrow .tag,td.exe{font-family:var(--ui)}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
+/* ---- 1.10: batteriring, ikoner, grafer, glidende valg og Windows 11-glas ---- */
+.page h2[data-ic]{display:flex;align-items:center;gap:9px}
+.page h2[data-ic]::before{content:"";width:17px;height:17px;flex:none;background:var(--frost);-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+.page h2[data-ic="packs"]::before{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.9%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%223%22%20y%3D%227%22%20width%3D%2215%22%20height%3D%2210%22%20rx%3D%222.5%22/%3E%3Cpath%20d%3D%22M21%2010.5v3%22/%3E%3Cpath%20d%3D%22M7%2010v4M11%2010v4%22/%3E%3C/svg%3E")}
+.page h2[data-ic="usage"]::before{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.9%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%22M3%2017l5-5%204%203%208-8%22/%3E%3Cpath%20d%3D%22M15%207h5v5%22/%3E%3C/svg%3E")}
+.page h2[data-ic="sessions"]::before{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.9%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%222.5%22%20y%3D%227%22%20width%3D%2219%22%20height%3D%2211%22%20rx%3D%225.5%22/%3E%3Cpath%20d%3D%22M7%2011v3M5.5%2012.5h3M15.5%2012h.01M18%2013.5h.01%22/%3E%3C/svg%3E")}
+.page h2[data-ic="mouse"]::before{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.9%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%22M12%203c4.4%200%207%203%207%207.5v4c0%204-3%206.5-7%206.5s-7-2.5-7-6.5v-4C5%206%207.6%203%2012%203Z%22/%3E%3Cpath%20d%3D%22M12%203.5v5%22/%3E%3C/svg%3E")}
+.page h2[data-ic="bt"]::before{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.9%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%22M7%207l10%2010-5%204V3l5%204L7%2017%22/%3E%3C/svg%3E")}
+.page h2[data-ic="pulse"]::before{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.9%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%22M3%2012h4l2-6%204%2012%202-6h6%22/%3E%3C/svg%3E")}
+.page h2[data-ic="spare"]::before{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.9%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%223%22%20y%3D%227%22%20width%3D%2215%22%20height%3D%2210%22%20rx%3D%222.5%22/%3E%3Cpath%20d%3D%22M21%2010.5v3M10.5%209.5v5M8%2012h5%22/%3E%3C/svg%3E")}
+.page h2[data-ic="light"]::before{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.9%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%224%22/%3E%3Cpath%20d%3D%22M12%202v2M12%2020v2M4.9%204.9l1.4%201.4M17.7%2017.7l1.4%201.4M2%2012h2M20%2012h2M4.9%2019.1l1.4-1.4M17.7%206.3l1.4-1.4%22/%3E%3C/svg%3E")}
+
+.stat.bat{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.ring{width:92px;height:92px;transform:rotate(-90deg);overflow:visible}
+.ring circle{fill:none;stroke-width:9}.ring .trk{stroke:var(--surface2)}
+.ring .arc{stroke-linecap:round;stroke-dasharray:0 100;transition:stroke-dasharray 1.2s cubic-bezier(.2,.8,.2,1),stroke .4s;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--bcol) 45%,transparent))}
+.ring .bolt{fill:var(--bcol,var(--mint));opacity:0;transform:rotate(90deg);transform-origin:50px 50px;transition:opacity .3s}
+.ring .zz{fill:var(--mist);font:600 15px var(--ui);text-anchor:middle;opacity:0;transform:rotate(90deg);transform-origin:50px 50px}
+.stat.bat.chg .bolt{opacity:1;animation:pulse 2s ease-in-out infinite}.stat.bat.zzz .zz{opacity:.8}
+@keyframes pulse{50%{opacity:.45}}
+.stat.bat .val{font-size:40px}
+.stat.dim .ring .arc{opacity:.4}
+/* små søjlegrafer */
+.chart{display:flex;align-items:flex-end;gap:6px;height:86px;margin:2px 0 10px;padding-bottom:18px;position:relative}
+.chart .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0;position:relative}
+.chart .c i{display:block;width:100%;max-width:28px;border-radius:5px 5px 2px 2px;background:color-mix(in srgb,var(--frost) 55%,transparent);min-height:3px;transition:height .6s cubic-bezier(.2,.8,.2,1)}
+.chart .c.now i{background:var(--frost)}
+.chart .c span{position:absolute;bottom:-18px;font-size:11px;color:var(--mist);white-space:nowrap}
+.chart .c.now span{color:var(--ink)}
+.chart .c:hover i{background:var(--frost)}
+.chart .c b{position:absolute;bottom:calc(var(--h) + 4px);font-size:11px;font-weight:600;color:var(--ink);opacity:0;transition:opacity .15s;white-space:nowrap}
+.chart .c:hover b,.chart .c.now b{opacity:1}
+.chart.empty::after{content:attr(data-empty);position:absolute;inset:0 0 18px;display:flex;align-items:center;justify-content:center;color:var(--mist);font-size:12.5px}
+/* spillenes ikoner */
+.gi{width:22px;height:22px;border-radius:6px;flex:none;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-right:10px;object-fit:contain}
+span.gi{background:color-mix(in srgb,var(--frost) 22%,var(--surface2));color:var(--ink);font:600 11px var(--ui)}
+.list dt.g{display:flex;align-items:center}.list dt.g>span{min-width:0}
+td{vertical-align:middle}td.exe .ex{display:inline-flex;align-items:center;min-width:0}
+/* glidende markering i valgknapper */
+.seg{position:relative}.seg button{position:relative;z-index:1;transition:color .2s}
+.seg .ind{position:absolute;top:4px;bottom:4px;left:0;width:0;border-radius:9px;background:var(--seg-on,var(--frost));transition:left .28s cubic-bezier(.2,.8,.2,1),width .28s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.seg .ind.instant{transition:none}
+:root[data-theme] .seg.slide button.on{background:transparent!important}
+:root[data-theme=carbon]{--seg-on:#564595}
+@media (prefers-reduced-motion:reduce){.seg .ind,.ring .arc,.chart .c i{transition:none}.stat.bat.chg .bolt{animation:none}}
+/* Windows 11-glas: siden bliver gennemsigtig, så Mica kan ses */
+html.mica body{background:transparent!important;background-image:none!important}
+html.mica aside{background:transparent!important;border-right-color:#ffffff12;backdrop-filter:none}
+html.mica main{background:transparent}
+html.mica .card,html.mica .page:not(#p-overview) .group{background:color-mix(in srgb,var(--surface) 62%,transparent);border-color:#ffffff14}
+html.mica .seg{background:color-mix(in srgb,var(--surface) 55%,transparent)}
+html.mica #p-overview .pack{background:color-mix(in srgb,var(--surface2) 70%,transparent)}
+html.mica nav button.on,html.mica .dev.on{background:#ffffff14}
+:root[data-theme=carbon].mica aside,:root[data-theme=carbon].mica main{background:color-mix(in srgb,#1F1F1F 55%,transparent)!important}
+:root[data-theme=carbon].mica nav button.on,:root[data-theme=carbon].mica .dev.on{background:#564595}
 </style></head><body>
 <aside>
  <div class="brand">
   <svg width="30" height="38" viewBox="0 0 30 38" aria-hidden="true"><path d="M15 1.5C23 1.5 28 7 28 15v8c0 8-5.5 13.5-13 13.5S2 31 2 23v-8C2 7 7 1.5 15 1.5Z" style="fill:var(--frost);fill-opacity:.22;stroke:var(--frost)" stroke-width="1.6"/><path d="M15 2v11" style="stroke:var(--frost)" stroke-width="1.6"/><rect x="13.4" y="5.5" width="3.2" height="6" rx="1.6" style="fill:var(--mint)"/></svg>
   <div><b>KeyTray</b><small>by mrestore</small></div></div>
+ <div class="sblbl" data-t="sb_devices"></div>
+ <div class="devs" id="devs" role="list"></div>
+ <div class="sblbl" data-t="sb_app"></div>
  <nav id="nav" aria-label="Sections"></nav>
  <button class="theme" id="themeBtn" type="button"></button>
  <div class="foot" id="foot"></div>
 </aside>
 <main>
  <section class="page on" id="p-overview">
-  <h1 id="devName">Keychron G6 HE</h1>
-  <div class="status" id="badges"></div>
-  <div class="banner hidden" id="updBanner"><span id="updTxt"></span><button class="btn primary" data-act="update_open" data-t="get_update"></button></div>
-  <div class="hero">
-   <svg class="mouse" viewBox="0 0 160 240" role="img" aria-label="battery">
-    <defs>
-     <clipPath id="shell"><path d="M80 6C122 6 148 40 150 92l2 78c0 44-30 66-72 66S8 214 8 170l2-78C12 40 38 6 80 6Z"/></clipPath>
-     <linearGradient id="liquid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D9CCFA"/><stop offset="1" stop-color="#8E7BCB"/></linearGradient>
-     <pattern id="ribs" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M0 11h22M11 0v22" stroke="#ffffff" stroke-opacity=".06" stroke-width="1"/></pattern>
-    </defs>
-    <g clip-path="url(#shell)">
-     <rect width="160" height="240" fill="#C9B8F0" fill-opacity=".10"/>
-     <rect class="fill" id="mFill" x="0" y="240" width="160" height="0" fill="url(#liquid)" fill-opacity=".85"/>
-     <rect width="160" height="240" fill="url(#ribs)"/>
-    </g>
-    <path d="M80 6C122 6 148 40 150 92l2 78c0 44-30 66-72 66S8 214 8 170l2-78C12 40 38 6 80 6Z" fill="none" stroke="#C9B8F0" stroke-opacity=".7" stroke-width="2"/>
-    <path d="M80 7v86" stroke="#C9B8F0" stroke-opacity=".55" stroke-width="1.6"/>
-    <rect x="72" y="30" width="16" height="40" rx="8" fill="#7FE0C8"/>
-    <rect x="5" y="98" width="6" height="22" rx="3" fill="#7FE0C8"/><rect x="5" y="126" width="6" height="22" rx="3" fill="#7FE0C8"/>
-    <path id="mBolt" d="M86 128l-16 26h11l-5 22 18-30H82l4-18Z" fill="#FFA24C" opacity="0"/>
-    <text id="mZz" x="80" y="160" text-anchor="middle" fill="#EEEAF6" font-family="Bahnschrift,sans-serif" font-size="26" opacity="0">z z</text>
+  <header class="ov-head">
+   <svg class="ov-icon" viewBox="0 0 160 240" aria-hidden="true">
+    <defs><linearGradient id="shellG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--frost);stop-opacity:.42"/><stop offset="1" style="stop-color:var(--frost);stop-opacity:.12"/></linearGradient></defs>
+    <path d="M80 6C122 6 148 40 150 92l2 78c0 44-30 66-72 66S8 214 8 170l2-78C12 40 38 6 80 6Z" fill="url(#shellG)" style="stroke:var(--frost)" stroke-opacity=".75" stroke-width="3"/>
+    <path d="M80 8v84M12 98c22 8 46 12 68 12s46-4 68-12" fill="none" style="stroke:var(--frost)" stroke-opacity=".45" stroke-width="2.4"/>
+    <rect x="71" y="30" width="18" height="42" rx="9" style="fill:var(--mint)"/>
+    <rect x="4" y="116" width="8" height="26" rx="4" style="fill:var(--mint)" opacity=".85"/><rect x="4" y="148" width="8" height="26" rx="4" style="fill:var(--mint)" opacity=".85"/>
    </svg>
-   <div class="readouts">
-    <div class="ro main" id="roBatt"><div class="v" id="battTxt">–</div><div class="l" id="battSub"></div></div>
-    <div class="ro" id="roDpi"><div class="v" id="dpiTxt">–</div><div class="l">DPI</div></div>
-    <div class="ro" id="roHz"><div class="v" id="hzTxt">–</div><div class="l" data-t="polling"></div></div>
-   </div>
+   <div><h1 id="devName">Keychron G6 HE</h1><div class="chips" id="badges"></div></div>
+  </header>
+  <div class="banner hidden" id="updBanner"><span id="updTxt"></span><button class="btn primary" data-act="update_now" id="updBtn"></button></div>
+
+  <div class="card ov-stats">
+   <div class="stat bat" id="roBatt">
+    <svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="42"/><circle class="arc" id="battArc" cx="50" cy="50" r="42" pathLength="100"/>
+     <path class="bolt" id="battBolt" d="M54 24 38 54h11l-4 22 17-31H51l3-21Z"/><text class="zz" id="battZz" x="50" y="58">z z</text></svg>
+    <div class="bt"><span class="lbl" data-t="battery"></span><div class="val" id="battTxt">–</div><span class="sub" id="battSub"></span></div></div>
+   <div class="stat" id="roDpi"><span class="lbl">DPI</span><div class="val" id="dpiTxt">–</div><span class="sub" id="dpiSub"></span></div>
+   <div class="stat" id="roHz"><span class="lbl" data-t="polling"></span><div class="val" id="hzTxt">–</div><span class="sub" id="hzSub"></span></div>
+   <div class="stat" id="roProf"><span class="lbl" data-t="profile"></span><div class="val" id="profNow">–</div><span class="sub" id="profSub"></span></div>
   </div>
 
-  <div class="ctl"><label data-t="profile"></label><div><div class="seg" id="profBtns" role="group"></div><button class="link" id="nextBtn" data-t="next_profile"></button></div></div>
-  <div class="ctl" id="pollCard"><label data-t="polling"></label><div><div class="seg" id="pollBtns" role="group"></div></div></div>
+  <div class="card ov-ctl">
+   <div class="ctl"><label data-t="profile"></label><div class="seg" id="profBtns" role="group"></div><button class="link" id="nextBtn" data-t="next_profile"></button></div>
+   <div class="ctl" id="pollCard"><label data-t="polling"></label><div class="seg" id="pollBtns" role="group"></div><span></span></div>
+  </div>
 
-  <div class="cols">
-   <div class="block" id="dockCard"><h2>TurboLink 8K</h2><dl class="list" id="dockKv"></dl>
-    <div id="spareWrap" style="margin-top:14px"><div class="small muted" id="spareTxt"></div><div class="meter"><i id="spareBar" style="width:0"></i></div>
-     <button class="btn" data-act="swap" data-t="swapped"></button></div></div>
-   <div class="block" id="usageCard"><h2 data-t="usage"></h2><dl class="list" id="usageKv"></dl></div>
-   <div class="block" id="mouseCard"><h2 data-t="mouse"></h2><dl class="list" id="mouseKv"></dl></div>
-   <div class="block" id="packCard"><h2 data-t="packs"></h2><div class="packs" id="packs"></div><div class="warn hidden" id="packWarn"></div></div>
-   <div class="block" id="sessCard"><h2 data-t="sessions"></h2><dl class="list" id="sessList"></dl>
-    <h2 data-t="per_game" style="margin-top:22px" id="gameHead"></h2><dl class="list glist" id="gameList"></dl></div>
-   <div class="block" id="btCard"><h2 data-t="other_devices"></h2><dl class="list" id="btList"></dl></div>
+  <div class="ov-grid">
+   <div class="card" id="packCard"><h2 data-ic="packs" data-t="packs"></h2><div class="packs" id="packs"></div><div class="warn hidden" id="packWarn"></div></div>
+   <div class="card" id="usageCard"><h2 data-ic="usage" data-t="usage"></h2><div class="chart" id="usageChart" aria-hidden="true"></div><dl class="list" id="usageKv"></dl></div>
+   <div class="card" id="sessCard"><h2 data-ic="sessions" data-t="sessions"></h2><div class="chart" id="playChart" aria-hidden="true"></div><dl class="list" id="sessList"></dl>
+    <h3 data-t="per_game" id="gameHead"></h3><dl class="list glist" id="gameList"></dl></div>
+   <div class="card" id="mouseCard"><h2 data-ic="mouse" data-t="mouse"></h2><dl class="list" id="mouseKv"></dl></div>
+   <div class="card" id="btCard"><h2 data-ic="bt" data-t="other_devices"></h2><dl class="list" id="btList"></dl></div>
+  </div>
+ </section>
+
+ <section class="page" id="p-dock">
+  <header class="ov-head">
+   <svg class="dock-icon" viewBox="0 0 80 52" aria-hidden="true">
+    <defs><linearGradient id="dockG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--frost);stop-opacity:.35"/><stop offset="1" style="stop-color:var(--frost);stop-opacity:.08"/></linearGradient></defs>
+    <path d="M8 30c0-4 3-7 7-7h50c4 0 7 3 7 7v10c0 5-4 9-9 9H17c-5 0-9-4-9-9V30Z" fill="url(#dockG)" style="stroke:var(--frost)" stroke-opacity=".7" stroke-width="2"/>
+    <path d="M22 23c2-11 9-18 18-18s16 7 18 18" fill="none" style="stroke:var(--frost)" stroke-opacity=".55" stroke-width="2"/>
+    <path d="M30 23c1.5-6 5-9.5 10-9.5s8.5 3.5 10 9.5" fill="none" style="stroke:var(--frost)" stroke-opacity=".3" stroke-width="1.6"/>
+    <rect x="31" y="36" width="18" height="4" rx="2" class="dk-led" id="dkLed"/></svg>
+   <div><h1>TurboLink 8K</h1><div class="chips" id="dockChips"></div></div>
+  </header>
+  <div class="ov-grid">
+   <div class="card"><h2 data-ic="pulse" data-t="dk_status"></h2><dl class="list" id="dockKv"></dl></div>
+   <div class="card" id="spareCard"><h2 data-ic="spare" data-t="spare_h"></h2><p class="km-sub" id="spareTxt"></p><div class="bar"><i id="spareBar"></i></div>
+    <div style="margin-top:14px"><button class="btn small" data-act="swap" data-t="swapped"></button></div></div>
+   <div class="card"><h2 data-ic="light" data-t="dk_light"></h2><p class="km-sub" id="dkLightSub"></p>
+    <div class="btnrow" id="dkLightBtns"><button class="btn" data-act="light_off" data-t="light_off"></button><button class="btn" data-act="light_on" data-t="light_on"></button><button class="btn" data-act="charge_indicator" data-t="charge_ind"></button></div></div>
   </div>
  </section>
 
  <section class="page" id="p-test">
   <h1 data-t="test"></h1><p class="lede" data-t="test_sub"></p>
-  <div class="hero" style="grid-template-columns:1fr;margin-bottom:0">
-   <div class="readouts" style="grid-template-columns:repeat(3,auto)">
-    <div class="ro main" style="grid-column:auto"><div class="v" id="tNow">–</div><div class="l" data-t="t_now"></div></div>
-    <div class="ro"><div class="v" id="tAvg">–</div><div class="l" data-t="t_avg"></div></div>
-    <div class="ro"><div class="v" id="tMax">–</div><div class="l" data-t="t_max"></div></div>
-   </div>
-   <canvas id="spark" aria-hidden="true"></canvas>
+  <div class="card ov-stats t-stats">
+   <div class="stat bat"><span class="lbl" data-t="t_now"></span><div class="val" id="tNow">–</div></div>
+   <div class="stat"><span class="lbl" data-t="t_avg"></span><div class="val" id="tAvg">–</div></div>
+   <div class="stat"><span class="lbl" data-t="t_max"></span><div class="val" id="tMax">–</div></div>
+   <div class="stat sp"><canvas id="spark" aria-hidden="true"></canvas></div>
   </div>
-  <div class="testpad" id="pad" tabindex="0"></div>
-  <div style="display:flex;gap:10px;align-items:center;margin-top:12px"><button class="btn" id="tReset" data-t="t_reset"></button><span class="hint" id="tMethod" style="margin:0"></span></div>
-  <p class="hint" data-t="test_note" style="max-width:70ch"></p>
+  <div class="card">
+   <div class="testpad" id="pad" tabindex="0"></div>
+   <div style="display:flex;gap:10px;align-items:center;margin-top:12px"><button class="btn" id="tReset" data-t="t_reset"></button><span class="hint" id="tMethod" style="margin:0"></span></div>
+   <p class="hint" data-t="test_note" style="max-width:70ch"></p>
+  </div>
   <div class="tests">
-   <div><h2 data-t="cps_h"></h2><p class="hint" data-t="cps_sub"></p>
+   <div class="card"><h2 data-t="cps_h"></h2><p class="hint" data-t="cps_sub"></p>
     <div class="tpad" id="cpsPad" tabindex="0" role="button"></div>
     <div class="scores"><div><span data-t="result"></span><b id="cpsRes">–</b></div><div><span data-t="best"></span><b id="cpsBest">–</b></div></div></div>
-   <div><h2 data-t="rx_h"></h2><p class="hint" data-t="rx_sub"></p>
+   <div class="card"><h2 data-t="rx_h"></h2><p class="hint" data-t="rx_sub"></p>
     <div class="tpad" id="rxPad" tabindex="0" role="button"></div>
     <div class="scores"><div><span data-t="rx_avg"></span><b id="rxAvg">–</b></div><div><span data-t="best"></span><b id="rxBest">–</b></div></div></div>
   </div>
-  <div class="group" style="margin-top:34px;max-width:760px"><h2 data-t="sens_h"></h2><p class="hint" data-t="sens_sub"></p>
+  <div class="group"><h2 data-t="sens_h"></h2><p class="hint" data-t="sens_sub"></p>
    <div class="sensrow">
     <label><span data-t="sens_game"></span><input type="number" id="sensIn" min="0" step="0.001" inputmode="decimal"></label>
     <label><span data-t="sens_dpi"></span><input type="number" id="dpiIn" min="50" max="30000" step="50"></label>
@@ -325,9 +519,11 @@ input[type=range]{accent-color:var(--frost);width:150px}
    <p class="small"><span class="muted">GitHub</span> github.com/mrestore-dk/keytray<br><span class="muted" data-t="license"></span> MIT</p></div>
   <div class="group"><h2 data-t="backup"></h2><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
    <button class="btn" data-act="export" data-t="export"></button><button class="btn" data-act="import" data-t="import"></button><button class="btn quiet" data-act="report_folder" data-t="folder"></button></div></div>
+  <div class="group"><h2 data-t="w_h0"></h2><p class="hint" data-t="w_again_sub"></p><button class="btn" data-act="welcome_again" data-t="w_again"></button></div>
  </section>
 </main>
 <div class="toast" id="toast" role="status"></div>
+<div class="wel hidden" id="welcome" role="dialog" aria-modal="true" aria-labelledby="wTitle"><div class="dlg" id="wDlg"></div></div>
 <input type="file" id="bgFile" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" hidden>
 <script>
 document.addEventListener("contextmenu",e=>{if(!e.target.closest("input,textarea,select"))e.preventDefault()});
@@ -335,7 +531,21 @@ document.addEventListener("keydown",e=>{const k=(e.key||"").toLowerCase();
  if(e.key==="F12"||(e.ctrlKey&&e.shiftKey&&["i","j","c"].includes(k))||(e.ctrlKey&&!e.shiftKey&&["u","p","s"].includes(k))){e.preventDefault();e.stopPropagation()}},true);
 const TOKEN=new URLSearchParams(location.search).get("t")||"";
 const T={
- da:{help:"Hjælp",bg_image:"Egen baggrund",bg_image_sub:"PNG, JPG eller WebP, højst 15 MB. Gemmes kun på din PC",bg_pick:"Vælg billede …",bg_change:"Skift billede …",
+ da:{sb_devices:"Enheder",mica:"Windows 11-glas",mica_sub:"Gennemsigtig baggrund i mørke temaer. Gælder næste gang vinduet åbnes",ch_empty:"Ingen bevægelse de sidste 7 dage",ch_empty_play:"Ingen spil de sidste 14 dage",sb_app:"KeyTray",dock:"TurboLink 8K",dk_status:"Status",dk_light:"Lys",dk_light_on:"Gælder musens og dockens lys.",dk_light_off:"Slå lysstyring til under Indstillinger for at bruge knapperne.",spare_h:"Reservebatteri",
+  spare_unknown:"Følges efter dit første batteriskift",w_again_sub:"Vis guiden fra første start igen.",
+  help:"Hjælp",ov_est:"Tid tilbage vises efter cirka en times brug",ov_step:"Trin {n} af {of}",ov_hz_kt:"Styres af KeyTray",ov_hz_mouse:"Gemt i profilen",
+  ov_for_game:"Valgt til {g}",ov_auto:"Skifter automatisk i spil",ov_manual:"Vælges manuelt",ov_drain:"{p} % batteri",ov_mouse_status:"Musens status",
+  ov_active:"Aktiv",ov_all_time:"I alt",pack_wait:"Brug batteriet en times tid for at se timer pr. opladning.",w_h0:"Velkommen til KeyTray",w_p0:"KeyTray holder øje med din Keychron G6 HE fra proceslinjen. Det tager et minut at sætte op.",
+  w_found:"Musen er fundet",w_notfound:"Ingen mus fundet endnu",w_tip1:"Sæt TurboLink-docken eller modtageren i en USB-port",w_tip2:"Bevæg musen for at vække den",
+  w_tip3:"Prøv en anden USB-port, helst direkte på PC'en",w_h1:"Sprog og udseende",w_p1:"Du kan altid ændre det under Indstillinger.",
+  w_more_themes:"Under Indstillinger finder du 27 temaer mere og kan vælge dit eget baggrundsbillede.",w_h2:"Start og genveje",
+  w_p2:"KeyTray kan starte sammen med Windows, så batteriet altid kan ses ved uret.",w_autostart_sub:"Anbefales",
+  w_h3:"Dit første spil",w_p3:"Vælg en profil, KeyTray automatisk skal skifte til, når spillet er åbent. Du kan springe over og gøre det senere under Spilregler.",
+  w_exe:"Programnavn",w_optin:"Polling-rate og lys ændrer KeyTray kun, hvis du selv slår det til under Indstillinger.",
+  w_h4:"Klar",w_p4:"Sådan finder du rundt:",w_d1:"KeyTray ligger ved uret. Venstreklik åbner vinduet, højreklik åbner menuen.",
+  w_d2:"Ctrl+Alt+K åbner KeyTray, og Ctrl+Alt+B viser batteriet oven på spillet.",w_d3:"Manualen finder du under Hjælp.",
+  w_skip:"Spring guiden over",w_back:"Tilbage",w_next:"Næste",w_go:"Kom i gang",w_manual:"Åbn manualen",w_step:"Trin {n} af {of}",
+  w_again:"Vis velkomstguiden igen",bg_image:"Egen baggrund",bg_image_sub:"PNG, JPG eller WebP, højst 15 MB. Gemmes kun på din PC",bg_pick:"Vælg billede …",bg_change:"Skift billede …",
   bg_remove:"Fjern",bg_dim:"Mørklægning",bg_blur:"Sløring",bg_too_big:"Billedet er større end 15 MB",bg_uploading:"Gemmer billedet …",per_game:"Pr. spil",sessions_n:"sessioner",per_h:"%/t",wr_sub:"Dine tal som et billede, lige til at dele. Gemmes i Dokumenter.",
   wr_month:"Denne måned",wr_year:"I år",wr_alltime:"Altid",wr_save:"Gem i Dokumenter",wr_back:"Tilbage til statistik",wr_saved:"Gemt i Dokumenter",
   pregame_warning:"Advarsel før du spiller",pregame_warning_sub:"Hvis batteriet ikke holder til den tid, du plejer at spille",
@@ -353,7 +563,7 @@ const T={
   test_note:"Tallet viser, hvor mange bevægelser pr. sekund der når frem til Windows. Musen sender kun, når den bevæger sig, så bevæg den hurtigt og jævnt. Ved 4.000 og 8.000 Hz kan pc'ens belastning og browseren give lidt lavere tal end indstillingen.",
   packs:"Batterier",use_this:"Brug dette batteri",pack_name_ph:"Navn, fx Lilla",pack:"Batteri",in_use:"i brug",per_charge:"pr. opladning",collecting:"samler data",use_pack:"Brug batteri",
   pack_worn:"{p} holder mærkbart kortere end det andet batteri og kan være slidt.",h:"t",sessions:"Spilsessioner",now_playing:"I gang",
-  no_sessions:"Ingen sessioner endnu",update_ready:"KeyTray {v} er klar på GitHub.",get_update:"Hent opdatering",
+  no_sessions:"Ingen sessioner endnu",update_ready:"KeyTray {v} er klar på GitHub.",get_update:"Hent opdatering",update_now:"Opdatér nu",
   profiles_h:"Profilnavne og farver",profiles_hint:"Navnene bruges i menuen, på skærmvisningen og i statistikken. Klik på en farve igen for at fjerne den.",
   g_extras:"Ekstra",widget:"Mini-widget",widget_sub:"Lille batteripille, der altid er synlig. Træk den hvorhen du vil, dobbeltklik åbner KeyTray",
   widget_hide_fullscreen:"Skjul widget i fuldskærm",session_summary:"Opsummering efter spil",session_summary_sub:"Tid, batteri, distance og klik, når spillet lukkes",
@@ -379,7 +589,21 @@ const T={
   polling_control:"Lad KeyTray styre polling-raten",desktop_polling:"Uden for spil",no_change:"Ingen ændring",battery_saver:"Batterisparer",
   battery_saver_below:"Batterisparer under (%)",battery_saver_hz:"Batterisparer polling",light_control:"Lad KeyTray styre lysstyrken",night_light:"Nattilstand",
   night_from:"Nattilstand fra",estimating:"Beregner resttid",estimating_sub:"Kræver ca. en halv times brug",estimated:"anslået tid tilbage",night_to:"Nattilstand til",light_off:"Sluk lys",light_on:"Tænd lys",charge_ind:"Ladeindikator på docken",s:"sek.",min:"min."},
- en:{help:"Help",bg_image:"Custom background",bg_image_sub:"PNG, JPG or WebP, max 15 MB. Stored on your PC only",bg_pick:"Choose image …",bg_change:"Change image …",
+ en:{sb_devices:"Devices",mica:"Windows 11 glass",mica_sub:"See-through background in dark themes. Applies the next time the window opens",ch_empty:"No movement in the last 7 days",ch_empty_play:"No games in the last 14 days",sb_app:"KeyTray",dock:"TurboLink 8K",dk_status:"Status",dk_light:"Light",dk_light_on:"Applies to the mouse and dock light.",dk_light_off:"Turn on light control in Settings to use these buttons.",spare_h:"Spare battery",
+  spare_unknown:"Tracked after your first battery swap",w_again_sub:"Show the first-run guide again.",
+  help:"Help",ov_est:"Time left shows after about an hour of use",ov_step:"Step {n} of {of}",ov_hz_kt:"Controlled by KeyTray",ov_hz_mouse:"Saved in the profile",
+  ov_for_game:"Selected for {g}",ov_auto:"Switches automatically in games",ov_manual:"Chosen manually",ov_drain:"{p}% battery",ov_mouse_status:"Mouse status",
+  ov_active:"Active",ov_all_time:"All time",pack_wait:"Use the battery for about an hour to see hours per charge.",w_h0:"Welcome to KeyTray",w_p0:"KeyTray keeps an eye on your Keychron G6 HE from the system tray. Setting it up takes a minute.",
+  w_found:"Mouse found",w_notfound:"No mouse found yet",w_tip1:"Plug the TurboLink dock or receiver into a USB port",w_tip2:"Move the mouse to wake it up",
+  w_tip3:"Try another USB port, preferably directly on the PC",w_h1:"Language and look",w_p1:"You can always change this under Settings.",
+  w_more_themes:"Under Settings you'll find 27 more themes and can choose your own background image.",w_h2:"Start and hotkeys",
+  w_p2:"KeyTray can start with Windows, so the battery is always visible next to the clock.",w_autostart_sub:"Recommended",
+  w_h3:"Your first game",w_p3:"Choose a profile KeyTray should switch to automatically when the game is open. You can skip this and do it later under Game rules.",
+  w_exe:"Program name",w_optin:"KeyTray only changes the polling rate and light if you turn that on yourself under Settings.",
+  w_h4:"All set",w_p4:"How to find your way around:",w_d1:"KeyTray lives next to the clock. Left-click opens the window, right-click opens the menu.",
+  w_d2:"Ctrl+Alt+K opens KeyTray, and Ctrl+Alt+B shows the battery on top of your game.",w_d3:"You'll find the manual under Help.",
+  w_skip:"Skip the guide",w_back:"Back",w_next:"Next",w_go:"Get started",w_manual:"Open the manual",w_step:"Step {n} of {of}",
+  w_again:"Show the welcome guide again",bg_image:"Custom background",bg_image_sub:"PNG, JPG or WebP, max 15 MB. Stored on your PC only",bg_pick:"Choose image …",bg_change:"Change image …",
   bg_remove:"Remove",bg_dim:"Darken",bg_blur:"Blur",bg_too_big:"The image is larger than 15 MB",bg_uploading:"Saving the image …",per_game:"Per game",sessions_n:"sessions",per_h:"%/h",wr_sub:"Your numbers as an image, ready to share. Saved in Documents.",
   wr_month:"This month",wr_year:"This year",wr_alltime:"All time",wr_save:"Save to Documents",wr_back:"Back to statistics",wr_saved:"Saved in Documents",
   pregame_warning:"Warning before you play",pregame_warning_sub:"If the battery won't last as long as you usually play",
@@ -397,7 +621,7 @@ const T={
   test_note:"The number shows how many movements per second reach Windows. The mouse only reports while moving, so move it quickly and evenly. At 4,000 and 8,000 Hz, PC load and the browser can show slightly lower numbers than the setting.",
   packs:"Batteries",use_this:"Use this battery",pack_name_ph:"Name, e.g. Purple",pack:"Battery",in_use:"in use",per_charge:"per charge",collecting:"collecting data",use_pack:"Use battery",
   pack_worn:"{p} lasts noticeably shorter than the other battery and may be worn.",h:"h",sessions:"Game sessions",now_playing:"Playing",
-  no_sessions:"No sessions yet",update_ready:"KeyTray {v} is available on GitHub.",get_update:"Get update",
+  no_sessions:"No sessions yet",update_ready:"KeyTray {v} is available on GitHub.",get_update:"Get update",update_now:"Update now",
   profiles_h:"Profile names and colors",profiles_hint:"Names are used in the menu, the on-screen display and statistics. Click a color again to remove it.",
   g_extras:"Extras",widget:"Mini widget",widget_sub:"Small always-visible battery pill. Drag it anywhere, double-click opens KeyTray",
   widget_hide_fullscreen:"Hide widget in full screen",session_summary:"Summary after games",session_summary_sub:"Time, battery, distance and clicks when the game closes",
@@ -425,15 +649,25 @@ const T={
   night_from:"Night mode from",estimating:"Estimating time left",estimating_sub:"Needs about half an hour of use",estimated:"estimated time left",night_to:"Night mode until",light_off:"Light off",light_on:"Light on",charge_ind:"Charging indicator on the dock",s:"s",min:"min"}};
 let S=null,L="en",sec="overview",lastLvl=null,lastLang=null;
 const $=id=>document.getElementById(id),tr=k=>(T[L]||T.en)[k]||(T.en[k]||k);
-const ICONS={overview:'<path d="M12 3c4.4 0 7 3 7 7.5v4c0 4-3 6.5-7 6.5s-7-2.5-7-6.5v-4C5 6 7.6 3 12 3Z"/><path d="M12 3.5v5"/>',
- rules:'<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7 11v3M5.5 12.5h3M15.5 12h.01M18 13.5h.01"/>',
+const DEVICON={overview:'<path d="M12 3c4.4 0 7 3 7 7.5v4c0 4-3 6.5-7 6.5s-7-2.5-7-6.5v-4C5 6 7.6 3 12 3Z"/><path d="M12 3.5v5"/>',
+ dock:'<rect x="3" y="12" width="18" height="8" rx="3"/><path d="M7 12c.6-3.6 2.4-6 5-6s4.4 2.4 5 6M10.5 16h3"/>'};
+const ICONS={rules:'<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7 11v3M5.5 12.5h3M15.5 12h.01M18 13.5h.01"/>',
  settings:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
  test:'<path d="M3 12h3l2-6 4 12 3-9 2 3h4"/>',
  stats:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
  help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.2-2.5 3.9M12 17h.01"/>',about:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>'};
-function nav(){$("nav").innerHTML=Object.keys(ICONS).map(k=>`<button data-sec="${k}" class="${k==sec?"on":""}" ${k==sec?'aria-current="page"':""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg>${tr(k)}</button>`).join("");
- $("nav").querySelectorAll("button").forEach(b=>b.onclick=()=>{sec=b.dataset.sec;document.querySelectorAll(".page").forEach(s=>s.classList.toggle("on",s.id=="p-"+sec));nav();
-  if(sec=="stats")$("reportFrame").src=reportUrl();if(sec=="help")$("helpFrame").src=helpUrl()})}
+function goSec(k){sec=k;document.querySelectorAll(".page").forEach(s=>s.classList.toggle("on",s.id=="p-"+sec));nav();
+ document.querySelectorAll(".seg.slide").forEach(placeInd);
+ if(sec=="stats")$("reportFrame").src=reportUrl();if(sec=="help")$("helpFrame").src=helpUrl()}
+function devs(){const s=S||{},i=s.info||{},svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${DEVICON[k]}</svg>`;
+ const mState=!s.connected?["off",tr("not_connected")]:s.sleeping?["warn",tr("sleeping")]:["ok",i.battery!=null?`${i.battery} %${i.charging?" · "+tr("charging"):""}`:tr("connected")];
+ const items=[["overview",(s.device||"Keychron G6 HE").replace(/^Keychron\s+/,""),mState,true]];
+ if(i.dock)items.push(["dock","TurboLink 8K",["ok",tr("connected")],true]);
+ const key=JSON.stringify([items,sec,L]);if($("devs")._k===key)return;$("devs")._k=key;
+ $("devs").innerHTML=items.map(([k,n,[cl,t]])=>`<button class="dev ${k==sec?"on":""}" data-sec="${k}" role="listitem" ${k==sec?'aria-current="page"':""}>${svg(k)}<b>${esc(n)}</b><small><i class="${cl}"></i>${esc(t)}</small></button>`).join("");
+ $("devs").querySelectorAll("button").forEach(b=>b.onclick=()=>goSec(b.dataset.sec))}
+function nav(){devs();$("nav").innerHTML=Object.keys(ICONS).map(k=>`<button data-sec="${k}" class="${k==sec?"on":""}" ${k==sec?'aria-current="page"':""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg>${tr(k)}</button>`).join("");
+ $("nav").querySelectorAll("button").forEach(b=>b.onclick=()=>goSec(b.dataset.sec))}
 function helpUrl(){return "/help?t="+encodeURIComponent(TOKEN)+"&lang="+(L=="da"?"da":"en")+"&theme="+curTheme()}
 function toast(msg,err){const t=$("toast");t.textContent=msg;t.className="toast"+(err?" err":"");t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",2800)}
 async function post(path,body,errMsg){try{const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json","X-KeyTray-Token":TOKEN},body:JSON.stringify(body)});
@@ -443,52 +677,77 @@ const nf=n=>Number(n).toLocaleString(L=="da"?"da-DK":"en-US");
 function dl(rows){return rows.filter(r=>r[1]!==null&&r[1]!==undefined&&r[1]!=="").map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}
 function staticText(){document.querySelectorAll("[data-t]").forEach(e=>e.textContent=tr(e.dataset.t));document.documentElement.lang=L}
 function seg(el,items,cur,onPick,disabled){el.classList.toggle("dis",!!disabled);
- const key=items.map(x=>x.join(":")).join()+"|"+cur;if(el._k===key)return;el._k=key;
- el.innerHTML=items.map(([v,l])=>`<button data-v="${v}" class="${v==cur?"on":""}" aria-pressed="${v==cur}">${l}</button>`).join("");
- el.querySelectorAll("button").forEach(b=>b.onclick=()=>onPick(b.dataset.v))}
+ const key=items.map(x=>x.join(":")).join()+"|"+cur;if(el._k===key)return placeInd(el);el._k=key;
+ el.innerHTML=`<i class="ind instant" style="left:${el._x||0}px;width:${el._w||0}px"></i>`+items.map(([v,l])=>`<button data-v="${v}" class="${v==cur?"on":""}" aria-pressed="${v==cur}">${l}</button>`).join("");
+ el.classList.add("slide");
+ el.querySelectorAll("button").forEach(b=>b.onclick=()=>{el.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));placeInd(el);onPick(b.dataset.v)});
+ requestAnimationFrame(()=>{const i=el.querySelector(".ind");if(i){i.offsetWidth;i.classList.remove("instant")}placeInd(el)})}
+// markeringen glider hen til den valgte knap
+function placeInd(el){const i=el.querySelector(".ind"),b=el.querySelector("button.on");if(!i)return;
+ if(!b||!b.offsetWidth){i.style.width=b?i.style.width:"0px";return}
+ if(!el._w)i.classList.add("instant");el._x=b.offsetLeft;el._w=b.offsetWidth;i.style.left=el._x+"px";i.style.width=el._w+"px";
+ if(i.classList.contains("instant"))requestAnimationFrame(()=>i.classList.remove("instant"))}
+// spillets eget ikon, ellers forbogstavet
+function gicon(exe){exe=(exe||"").toLowerCase();if((S.icons||[]).includes(exe))return `<img class="gi" alt="" src="/gameicon/${encodeURIComponent(exe)}.png?t=${encodeURIComponent(TOKEN)}">`;
+ return `<span class="gi">${esc((exe[0]||"?").toUpperCase())}</span>`}
+// små søjlegrafer
+function bars(el,rows,val,fmt,lab,empty){const mx=Math.max(...rows.map(val),0);el.classList.toggle("empty",!mx);el.dataset.empty=empty;
+ const key=JSON.stringify([rows,L]);if(el._k===key)return;el._k=key;
+ el.innerHTML=rows.map((r,k)=>{const h=mx?Math.max(3,val(r)/mx*100):0,last=k==rows.length-1;
+  return `<div class="c ${last?"now":""}" style="--h:${h}%"><b>${val(r)?esc(fmt(val(r))):""}</b><i style="height:${h}%"></i><span>${esc(lab(r,k))}</span></div>`}).join("")}
+const dayOf=d=>new Date(d+"T12:00:00");
 const HUB_THEMES=[["dark-blue", "Dark Blue", "dark"], ["midnight-purple", "Midnight Purple", "dark"], ["cyberpunk-neon", "Cyberpunk Neon", "dark"], ["emerald-matrix", "Emerald Matrix", "dark"], ["sunset-orange", "Sunset Orange", "dark"], ["light-clean", "Light Clean", "light"], ["nordic-frost", "Nordic Frost", "dark"], ["crimson-red", "Crimson Red", "dark"], ["monokai-pro", "Monokai Pro", "dark"], ["dracula", "Dracula", "dark"], ["red-plumber", "Red Plumber", "dark"], ["green-pipe", "Green Pipe", "dark"], ["lava-castle", "Lava Castle", "dark"], ["golden-star", "Golden Star", "dark"], ["threatlab-4k", "ThreatLab 4K", "dark"], ["cobalt-glass", "Cobalt Glass", "dark"], ["pure-black", "Pure Black", "dark"], ["autumn-gold", "Autumn Gold", "dark"], ["catppuccin", "Catppuccin", "dark"], ["coffee-warm", "Coffee Warm", "dark"], ["deep-forest", "Deep Forest", "dark"], ["gruvbox-retro", "Gruvbox Retro", "dark"], ["deep-ocean", "Deep Ocean", "dark"], ["rose-pine", "Rosé Pine", "dark"], ["solarized", "Solarized", "dark"], ["synthwave-84", "Synthwave '84", "dark"], ["electric-blue", "Electric Blue", "dark"]];
-const THEMES=["auto","light","dark"],HUB=Object.fromEntries(HUB_THEMES.map(t=>[t[0],t])),TICON={
+const KT_EXTRA=[["carbon","Carbon"]],THEMES=["auto","light","dark"],HUB=Object.fromEntries(HUB_THEMES.map(t=>[t[0],t])),TICON={
  hub:'<circle cx="8" cy="9" r="2"/><circle cx="15" cy="7.5" r="2"/><circle cx="17" cy="14" r="2"/><path d="M12 21a9 9 0 1 1 9-9c0 2-1.5 3-3 3h-2a2 2 0 0 0-1.5 3.3A1.6 1.6 0 0 1 12 21Z"/>',auto:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor"/>',
  light:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
  dark:'<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/>'};
-const themeName=t=>HUB[t]?HUB[t][1]:tr("theme_"+t);
-function applyTheme(t){if(!THEMES.includes(t)&&!HUB[t])t="auto";document.documentElement.dataset.theme=t;
- $("themeBtn").innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">${TICON[HUB[t]?"hub":t]}</svg>${tr("theme")}: ${esc(themeName(t))}`;
+const EXTRA=Object.fromEntries(KT_EXTRA),themeName=t=>HUB[t]?HUB[t][1]:EXTRA[t]||tr("theme_"+t);
+const MICA=new URLSearchParams(location.search).get("mica")=="1";
+function applyTheme(t){if(!THEMES.includes(t)&&!HUB[t]&&!EXTRA[t])t="auto";document.documentElement.dataset.theme=t;
+ document.documentElement.classList.toggle("mica",MICA&&curTheme()=="dark"&&!(S&&S.settings&&S.settings.bg_image));
+ $("themeBtn").innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">${TICON[HUB[t]||EXTRA[t]?"hub":t]}</svg>${tr("theme")}: ${esc(themeName(t))}`;
  $("themeBtn").setAttribute("aria-label",`${tr("theme")}: ${themeName(t)}`)}
 $("themeBtn").onclick=()=>{const cur=document.documentElement.dataset.theme,next=THEMES.includes(cur)?THEMES[(THEMES.indexOf(cur)+1)%3]:"auto";applyTheme(next);
  if(sec=="stats")$("reportFrame").src=reportUrl();if(sec=="help")$("helpFrame").src=helpUrl();post("/api/setting",{key:"theme",value:next})};
-function curTheme(){const t=document.documentElement.dataset.theme;if(HUB[t])return HUB[t][2];return t=="auto"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):t}
+function curTheme(){const t=document.documentElement.dataset.theme;if(HUB[t])return HUB[t][2];if(EXTRA[t])return "dark";return t=="auto"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):t}
 function reportUrl(){return "/report?t="+encodeURIComponent(TOKEN)+"&theme="+curTheme()+"&r="+Date.now()}
 function render(){const s=S,i=s.info||{},st=s.settings;L=s.lang;staticText();nav();applyTheme(st.theme||"auto");
  $("pad").textContent=tr("t_pad");$("tMethod").textContent=rawOk?tr("t_raw"):tr("t_coalesced");
  $("foot").textContent=`${tr("version")} ${s.version}`;$("aboutVer").textContent=`${tr("version")} ${s.version}, by ${s.author}`;
  // status
- const st1=[];st1.push(`<span><i class="dot ${s.connected?(s.sleeping?"warn":"ok"):"off"}"></i>${s.connected?(s.sleeping?tr("sleeping"):tr("connected")):tr("not_connected")}</span>`);
- if(s.connected)st1.push(`<span>${i.dock?tr("via_dock"):tr("wired")}</span>`);
- if(s.active_game)st1.push(`<span>${tr("game")}: ${esc(s.active_game)}</span>`);$("badges").innerHTML=st1.join("");
+ $("badges").innerHTML=chips(s,i);
+ renderDock(s,i);if(sec=="dock"&&!i.dock)goSec("overview");
  // musen
- const lvl=i.battery;const h=lvl==null?0:Math.max(4,lvl/100*232);
- if(lvl!==lastLvl){$("mFill").setAttribute("y",240-h);$("mFill").setAttribute("height",h);lastLvl=lvl}
- $("mFill").setAttribute("fill-opacity",s.connected?.85:.25);
- $("mBolt").setAttribute("opacity",i.charging?1:0);$("mZz").setAttribute("opacity",s.sleeping?.7:0);
+ const lvl=i.battery,arc=$("battArc"),bcol=lvl==null?"var(--mist)":lvl<=10?"var(--red)":lvl<=30?"var(--amber)":"var(--mint)";
+ arc.style.strokeDasharray=`${lvl??0} 100`;arc.style.stroke=bcol;$("roBatt").style.setProperty("--bcol",bcol);
+ $("roBatt").classList.toggle("chg",!!i.charging);$("roBatt").classList.toggle("zzz",!!s.sleeping);
  $("battTxt").innerHTML=lvl==null?"–":`${lvl}<small>%</small>`;
- $("battSub").textContent=!s.connected?tr("not_connected"):i.charging?tr("charging"):(s.remaining||tr("estimating"));
+ const remTxt=s.remaining?s.remaining[0].toUpperCase()+s.remaining.slice(1):tr("ov_est");
+ $("battSub").textContent=!s.connected?tr("not_connected"):s.sleeping?tr("sleeping"):i.charging?tr("charging"):remTxt;
  $("dpiTxt").textContent=i.dpi?nf(i.dpi):"–";$("hzTxt").innerHTML=i.polling_hz?`${nf(i.polling_hz)}<small>Hz</small>`:"–";
- ["roBatt","roDpi","roHz"].forEach(id=>$(id).classList.toggle("dim",!s.connected||s.sleeping));
+ {const lv=s.dpi_levels||[],ix=lv.indexOf(i.dpi);$("dpiSub").textContent=ix>=0&&lv.length>1?tr("ov_step").replace("{n}",ix+1).replace("{of}",lv.length):""}
+ $("hzSub").textContent=st.polling_control?tr("ov_hz_kt"):tr("ov_hz_mouse");
+ {const PLb=s.profile_labels||{},pn=i.profile;$("profNow").textContent=pn?(PLb[pn]||tr("profile")+" "+pn):"–";
+  $("profSub").textContent=s.active_game?tr("ov_for_game").replace("{g}",s.active_game.replace(/\.exe$/i,"").toUpperCase()):(st.auto_profile?tr("ov_auto"):tr("ov_manual"))}
+ ["roBatt","roDpi","roHz","roProf"].forEach(id=>$(id).classList.toggle("dim",!s.connected||s.sleeping));
  // profiler og polling
  const n=i.profile_count||5;
  const PL=s.profile_labels||{},PCO=st.profile_colors||{},deflab=k=>tr("profile")+" "+k;
  seg($("profBtns"),Array.from({length:n},(_,k)=>[k+1,`${k+1}${PL[k+1]&&PL[k+1]!==deflab(k+1)?`<small>${esc(PL[k+1])}</small>`:""}`]),i.profile,v=>post("/api/profile",{n:+v}),!s.connected);
  $("updBanner").classList.toggle("hidden",!s.update);if(s.update)$("updTxt").textContent=tr("update_ready").replace("{v}",s.update.version);
+ if(s.update)$("updBtn").textContent=tr(s.update_now?"update_now":"get_update");
  const pk=s.packs||{};$("packCard").classList.toggle("hidden",!st.battery_packs);
  $("packs").innerHTML=["A","B"].map(p=>{const d=(pk.packs||{})[p]||{};return `<div class="pack ${pk.current==p?"on":""}" style="${d.color?`--pc:${d.color}`:""}"><b>${esc(d.label||tr("pack")+" "+p)}</b>${pk.current==p?` <span class="small muted">${tr("in_use")}</span>`:""}
-  <div class="v">${d.runtime?f1(d.runtime)+" "+tr("h"):"–"}</div><div class="small muted">${d.runtime?tr("per_charge"):tr("collecting")}</div>
-  <div class="small muted" style="margin-top:4px">${nf(d.swaps||0)} ${tr("charges")}${trendTxt(d.trend)?", "+trendTxt(d.trend):""}</div>${sparkSvg(d.history||[],d.color)}
+  ${d.runtime?`<div class="v">${f1(d.runtime)} ${tr("h")}</div><div class="small muted">${tr("per_charge")}</div>`:`<div class="small muted" style="margin-top:8px">${tr("pack_wait")}</div>`}
+  ${d.swaps?`<div class="small muted" style="margin-top:4px">${nf(d.swaps)} ${tr("charges")}${trendTxt(d.trend)?", "+trendTxt(d.trend):""}</div>`:""}${sparkSvg(d.history||[],d.color)}
   ${pk.current!=p?`<button class="link" style="margin:6px 0 0" data-act="pack_${p.toLowerCase()}">${tr("use_this")}</button>`:""}</div>`}).join("");
  $("packWarn").classList.toggle("hidden",!pk.worn);if(pk.worn)$("packWarn").textContent=tr("pack_worn").replace("{p}",pk.worn);bindActs($("packs"));
  $("sessCard").classList.toggle("hidden",!st.session_summary);
  const ss=s.sessions||[];$("sessList").innerHTML=(s.session_active?`<div><dt>${tr("now_playing")}</dt><dd>${esc(s.session_active.replace(/\.exe$/i,""))}</dd></div>`:"")+
-  (ss.length?ss.slice(0,4).map(x=>`<div><dt>${esc(x.game.replace(/\.exe$/i,""))} <span class="small">${esc(x.start.slice(5))}</span></dt><dd>${x.minutes>=60?Math.floor(x.minutes/60)+" "+tr("h")+" "+String(x.minutes%60).padStart(2,"0")+" "+tr("min"):x.minutes+" "+tr("min")}, ${x.drain}%</dd></div>`).join(""):`<div class="empty">${tr("no_sessions")}</div>`);
+  (ss.length?ss.slice(0,4).map(x=>{const g=x.game.replace(/\.exe$/i,""),gl=g.length<=4?g.toUpperCase():g[0].toUpperCase()+g.slice(1);
+   const d=new Date(x.start.replace(" ","T")),when=isNaN(d)?x.start:d.toLocaleString(loc(),{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+   const dur=x.minutes>=60?Math.floor(x.minutes/60)+" "+tr("h")+" "+String(x.minutes%60).padStart(2,"0")+" "+tr("min"):x.minutes+" "+tr("min");
+   return `<div><dt class="g">${gicon(x.game)}<span>${esc(gl)}<small>${esc(when)}</small></span></dt><dd>${dur}<small>${tr("ov_drain").replace("{p}",x.drain??0)}</small></dd></div>`}).join(""):`<div class="empty">${tr("no_sessions")}</div>`);
  if(!$("profMeta").contains(document.activeElement)){const SW=["#C9B8F0","#7FE0C8","#FFA24C","#5CA8F2","#F06A6A","#F2C14E"];
   $("profMeta").innerHTML=Array.from({length:n},(_,k)=>{const p=k+1,nm=(st.profile_names||{})[p]||"",col=PCO[p]||"";
    return `<div class="prow"><div class="n">${p}</div><input type="text" maxlength="24" value="${esc(nm)}" placeholder="${deflab(p)}" data-pn="${p}" aria-label="${deflab(p)}">
@@ -503,11 +762,10 @@ function render(){const s=S,i=s.info||{},st=s.settings;L=s.lang;staticText();nav
  $("pollCard").classList.toggle("hidden",!st.polling_control);
  seg($("pollBtns"),(s.avail_hz||[]).map(h=>[h,nf(h)]),i.polling_hz,v=>post("/api/polling",{hz:+v}),!s.connected);
  // blokke
- $("dockCard").classList.toggle("hidden",!i.dock);
- $("dockKv").innerHTML=dl([[tr("mouse"),s.sleeping?tr("sleeping"):tr("awake")],[tr("dock_fw"),i.dock_firmware],[tr("last_preset"),s.last_change]]);
- $("spareTxt").textContent=s.spare?`${tr("spare")}: ${s.spare}`:"";$("spareBar").style.width=(s.spare_pct??0)+"%";
  $("usageCard").classList.toggle("hidden",!st.usage_tracking);
- $("usageKv").innerHTML=dl([[tr("distance"),s.usage_today.dist],[tr("clicks"),nf(s.usage_today.clicks)],[tr("total"),s.usage_total],
+ bars($("usageChart"),s.usage_week||[],r=>r.m,m=>m>=1000?f1(m/1000)+" km":nf(m)+" m",r=>dayOf(r.day).toLocaleDateString(loc(),{weekday:"short"}).replace(".",""),tr("ch_empty"));
+ bars($("playChart"),s.play_days||[],r=>r.min,m=>m>=60?Math.floor(m/60)+" "+tr("h")+" "+String(m%60).padStart(2,"0"):m+" "+tr("min"),(r,k)=>k%2==(s.play_days.length-1)%2?String(dayOf(r.day).getDate()):"",tr("ch_empty_play"));
+ $("usageKv").innerHTML=dl([[tr("distance"),s.usage_today.dist],[tr("clicks"),nf(s.usage_today.clicks)],[tr("ov_all_time"),s.usage_total],
   [tr("next_milestone"),s.milestone?s.milestone[0].toUpperCase()+s.milestone.slice(1):null]]);
  $("mouseKv").innerHTML=dl([[tr("fw"),i.firmware],[tr("profiles"),i.profile_count],[tr("connection"),i.dock?"TurboLink 8K":(s.connected?tr("wired"):null)]]);
  $("btCard").classList.toggle("hidden",!st.bt_devices);
@@ -519,13 +777,27 @@ function render(){const s=S,i=s.info||{},st=s.settings;L=s.lang;staticText();nav
  if($("newProf").dataset.k!==popts){const v=$("newProf").value;$("newProf").innerHTML=popts;$("newProf").dataset.k=popts;if(v)$("newProf").value=v}
  const hz=s.avail_hz||[],hopts=hz.map(h=>`<option value="${h}">${nf(h)} Hz</option>`).join("");
  if($("newHz").dataset.k!==hopts){const v=$("newHz").value;$("newHz").innerHTML=hopts;$("newHz").dataset.k=hopts;if(v)$("newHz").value=v}
- const rows=(obj,fmt,kind)=>{const e=Object.entries(obj).sort();return e.length?e.map(([x,v])=>`<tr><td class="exe">${esc(x)}</td><td>${fmt(v)}</td><td class="act"><button class="btn quiet danger" data-rm="${esc(x)}" data-kind="${kind}">${tr("remove")}</button></td></tr>`).join(""):`<tr><td class="empty" colspan="3">${tr("no_rules")}</td></tr>`};
+ const rows=(obj,fmt,kind)=>{const e=Object.entries(obj).sort();return e.length?e.map(([x,v])=>`<tr><td class="exe"><span class="ex">${gicon(x)}${esc(x)}</span></td><td>${fmt(v)}</td><td class="act"><button class="btn quiet danger" data-rm="${esc(x)}" data-kind="${kind}">${tr("remove")}</button></td></tr>`).join(""):`<tr><td class="empty" colspan="3">${tr("no_rules")}</td></tr>`};
  $("profRules").innerHTML=rows(st.game_profiles,v=>`${tr("profile")} ${v}`,"profile");
  $("pollRules").innerHTML=rows(st.polling_rules,v=>`${nf(v)} Hz`,"polling");
  document.querySelectorAll("[data-rm]").forEach(x=>x.onclick=()=>post("/api/rule",{kind:x.dataset.kind,exe:x.dataset.rm,remove:true}));
  $("pollRulesCard").style.opacity=st.polling_control?1:.55;
+ {const off=!st.polling_control||!hz.length;["newExe2","newHz"].forEach(id=>$(id).disabled=off);$("addHz").classList.toggle("dis",off)}
  document.querySelectorAll("[data-set]").forEach(el=>{if(document.activeElement===el)return;const v=st[el.dataset.set];if(el.type=="checkbox")el.checked=!!v;else el.value=v});
  settingsUI()}
+function battSvg(p,ch){const c=p==null?"var(--mist)":p<=10?"var(--red)":p<=30?"var(--amber)":"var(--mint)",w=p==null?0:Math.max(1.5,p/100*13);
+ return `<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1.5" y="5.5" width="15" height="9" rx="2" fill="none" stroke="currentColor" stroke-opacity=".6" stroke-width="1.2"/><rect x="17" y="8" width="1.6" height="4" rx=".8" fill="currentColor" fill-opacity=".6"/><rect x="2.5" y="6.5" width="${w}" height="7" rx="1.2" fill="${c}"/>${ch?'<path d="M10 6.5 7.5 10.5H10l-1 3.5 3-4.5H9.5L10 6.5Z" fill="currentColor"/>':""}</svg>`}
+function chips(s,i){if(!s.connected)return `<span class="chip muted"><i class="d off"></i>${tr("not_connected")}</span>`;
+ const out=[];if(i.battery!=null)out.push(`<span class="chip">${battSvg(i.battery,i.charging)}${i.battery} %</span>`);
+ out.push(`<span class="chip">${i.dock?"2.4G · TurboLink 8K":tr("wired")}</span>`);
+ out.push(`<span class="chip"><i class="d ${s.sleeping?"warn":"ok"}"></i>${s.sleeping?tr("sleeping"):i.charging?tr("charging"):tr("ov_active")}</span>`);
+ if(s.active_game)out.push(`<span class="chip">${tr("game")}: ${esc(s.active_game.replace(/\.exe$/i,""))}</span>`);return out.join("")}
+function renderDock(s,i){$("dockChips").innerHTML=i.dock?`<span class="chip"><i class="d ok"></i>${tr("connected")}</span>`+(i.dock_firmware?`<span class="chip">${tr("fw")} ${esc(i.dock_firmware)}</span>`:"")+`<span class="chip">2.4G</span>`:"";
+ $("dkLed").classList.toggle("on",!!i.dock);
+ $("dockKv").innerHTML=dl([[tr("ov_mouse_status"),s.sleeping?tr("sleeping"):tr("ov_active")],[tr("dock_fw"),i.dock_firmware],[tr("fw")+" ("+tr("mouse").toLowerCase()+")",i.firmware],[tr("last_preset"),s.last_change]]);
+ $("spareTxt").textContent=s.spare?`${tr("spare")}: ${s.spare}`:tr("spare_unknown");$("spareBar").style.width=(s.spare_pct??0)+"%";
+ const lc=!!S.settings.light_control;$("dkLightSub").textContent=lc?tr("dk_light_on"):tr("dk_light_off");
+ $("dkLightBtns").querySelectorAll(".btn").forEach(b=>b.classList.toggle("dis",!lc))}
 function settingsUI(){const st=S.settings,hz=S.avail_hz||[];const langChanged=lastLang!==L;lastLang=L;
  const ae=document.activeElement;if(!langChanged&&ae&&$("settingsGrid").contains(ae)&&ae.matches("input,select,textarea"))return;
  const sw=(k,sub)=>`<div class="row"><div class="t"><b>${tr(k)}</b>${sub?`<span>${tr(sub)}</span>`:""}</div><label class="sw"><input type="checkbox" data-k="${k}" ${st[k]?"checked":""} aria-label="${tr(k)}"><i></i></label></div>`;
@@ -537,7 +809,7 @@ function settingsUI(){const st=S.settings,hz=S.avail_hz||[];const langChanged=la
  $("settingsGrid").innerHTML=[
   `<div>`+grp("g_general",sel("language",[["auto",tr("lang_auto")],["da","Dansk"],["en","English"]])+sel("icon_style",[["bars",tr("icon_bars")],["number",tr("icon_number")]])+
    `<div class="row"><div class="t"><b>${tr("theme")}</b></div><select data-k="theme" aria-label="${tr("theme")}">
-   <optgroup label="KeyTray">${[["auto",tr("theme_auto")],["light",tr("theme_light")],["dark",tr("theme_dark")]].map(([v,l])=>`<option value="${v}" ${st.theme==v?"selected":""}>${l}</option>`).join("")}</optgroup>
+   <optgroup label="KeyTray">${[["auto",tr("theme_auto")],["light",tr("theme_light")],["dark",tr("theme_dark")],...KT_EXTRA].map(([v,l])=>`<option value="${v}" ${st.theme==v?"selected":""}>${l}</option>`).join("")}</optgroup>
    <optgroup label="ThreatLab Hub">${HUB_THEMES.map(([v,l])=>`<option value="${v}" ${st.theme==v?"selected":""}>${esc(l)}</option>`).join("")}</optgroup></select></div>`+
    `<div class="row"><div class="t"><b>${tr("bg_image")}</b><span>${tr("bg_image_sub")}</span></div><div class="bgrow">
     ${st.bg_image?`<img class="bgthumb" src="${bgUrl(st)}" alt="">`:""}<button class="btn" data-bgpick="1">${tr(st.bg_image?"bg_change":"bg_pick")}</button>
@@ -548,7 +820,7 @@ function settingsUI(){const st=S.settings,hz=S.avail_hz||[];const langChanged=la
    `<div class="row"><div class="t"><b>${tr("autostart")}</b></div><label class="sw"><input type="checkbox" data-action="autostart" ${S.autostart?"checked":""} aria-label="${tr("autostart")}"><i></i></label></div>`)+
   grp("g_battery",num("low_battery_warning",5,50)+sw("spare_battery_reminder")+num("spare_charge_hours",0.5,8,0.5)+sw("battery_packs","battery_packs_sub")+packEditor()+sw("usage_tracking","usage_sub")+sw("bt_devices"))+
   grp("g_extras",sw("widget","widget_sub")+sw("widget_hide_fullscreen")+sw("session_summary","session_summary_sub")+sw("pregame_warning","pregame_warning_sub")+sw("milestones","milestones_sub")+sw("weekly_summary","weekly_summary_sub")+
-   sw("native_window","native_window_sub")+sw("update_check","update_check_sub")+
+   sw("native_window","native_window_sub")+sw("mica","mica_sub")+sw("update_check","update_check_sub")+
    `<div style="margin-top:14px"><button class="btn" data-act="weekly_now">${tr("weekly_now")}</button></div>`)+`</div>`,
   `<div>`+grp("g_notify",sw("notify_profile_change")+sw("notify_full_charge")+sw("osd")+sw("quiet_in_games","quiet_sub")+sw("osd_low_battery"))+
   grp("g_polling",sw("polling_control")+sel("desktop_polling",[[0,tr("no_change")],...hzOpts.map(h=>[h,nf(h)+" Hz"])])+sw("battery_saver")+num("battery_saver_below",5,50)+
@@ -575,7 +847,7 @@ function bindPackEditor(root){const curC=p=>(((S.packs||{}).packs||{})[p]||{}).c
   const tag=root.querySelector(`[data-packtag="${p}"]`);if(tag)tag.style.color=c||"";
   el.blur();post("/api/pack_meta",{p,name:curN(p),color:c}).then(()=>load())})}
 function renderGames(gs){$("gameHead").classList.toggle("hidden",!gs.length);
- $("gameList").innerHTML=gs.map(g=>`<div><dt>${esc(g.label)} <span class="small">${nf(g.sessions)} ${tr("sessions_n")}</span></dt><dd>${esc(g.play)}<small>${g.meters>=1000?f1(g.meters/1000)+" km":nf(g.meters)+" m"}${g.drain_h?", "+f1(g.drain_h)+" "+tr("per_h"):""}</small></dd></div>`).join("")}
+ $("gameList").innerHTML=gs.map(g=>`<div><dt class="g">${gicon(g.game)}<span>${esc(g.label)} <span class="small">${nf(g.sessions)} ${tr("sessions_n")}</span></span></dt><dd>${esc(g.play)}<small>${g.meters>=1000?f1(g.meters/1000)+" km":nf(g.meters)+" m"}${g.drain_h?", "+f1(g.drain_h)+" "+tr("per_h"):""}</small></dd></div>`).join("")}
 function trendTxt(t){return t==null?"":Math.abs(t)<5?tr("trend_stable"):(t<0?tr("trend_down"):tr("trend_up")).replace("{p}",Math.abs(t))}
 function sparkSvg(v,c){if(v.length<2)return"";const lo=Math.min(...v)*.9,hi=Math.max(...v)*1.05,r=hi-lo||1;
  const pts=v.map((x,k)=>`${(k/(v.length-1)*100).toFixed(1)},${(30-(x-lo)/r*30).toFixed(1)}`).join(" ");
@@ -598,9 +870,55 @@ setInterval(()=>{if(sec!=="test")return;const now=performance.now(),win=250;tTim
  const recent=tTimes.filter(t=>t>now-win);let hz=0;if(recent.length>2&&now-tLast<150){hz=Math.round((recent.length-1)/((recent[recent.length-1]-recent[0])/1000))}
  $("tNow").innerHTML=hz?`${nf(hz)}<small>Hz</small>`:"–";
  if(hz>50){tMax=Math.max(tMax,hz);tSum+=hz;tN++;$("tMax").innerHTML=`${nf(tMax)}<small>Hz</small>`;$("tAvg").innerHTML=`${nf(Math.round(tSum/tN))}<small>Hz</small>`}
- tHist.push(hz);tHist=tHist.slice(-100);const ctx=spark.getContext("2d"),w=spark.width=spark.clientWidth*devicePixelRatio,h=spark.height=70*devicePixelRatio;
- const top=Math.max(1000,...tHist)*1.1;ctx.clearRect(0,0,w,h);ctx.strokeStyle="#FFA24C";ctx.lineWidth=2*devicePixelRatio;ctx.shadowColor="#FFA24C";ctx.shadowBlur=8;ctx.beginPath();
+ tHist.push(hz);tHist=tHist.slice(-100);const ctx=spark.getContext("2d"),w=spark.width=spark.clientWidth*devicePixelRatio,h=spark.height=spark.clientHeight*devicePixelRatio;
+ const top=Math.max(1000,...tHist)*1.1;ctx.clearRect(0,0,w,h);{const c=getComputedStyle(document.documentElement).getPropertyValue("--frost").trim()||"#9C8BE0";ctx.strokeStyle=c}ctx.lineWidth=2*devicePixelRatio;ctx.beginPath();
  tHist.forEach((v,k)=>{const x=k/(100-1)*w,y=h-v/top*h;k?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()},100);
+// ---------- velkomstguide ----------
+let wStep=0,wKey="",wClosed=false;
+const W_STEPS=5;
+function wSwitch(id,on,sub){return `<label class="sw"><input type="checkbox" id="${id}" ${on?"checked":""}><i></i></label>`}
+function wStatus(){const s=S||{},i=s.info||{};
+ if(s.connected)return `<div class="status"><span class="dot ok"></span><div><b>${tr("w_found")}</b><div class="small muted">${esc(s.device||"Keychron G6 HE")}${i.dock?", TurboLink 8K":""}${i.battery!=null?", "+tr("battery").toLowerCase()+" "+i.battery+" %":""}</div></div></div>`;
+ return `<div class="status"><span class="dot"></span><div><b>${tr("w_notfound")}</b><ul><li>${tr("w_tip1")}</li><li>${tr("w_tip2")}</li><li>${tr("w_tip3")}</li></ul></div></div>`}
+function wBody(){const st=S.settings,seg=(k,opts,cur)=>`<div class="seg">${opts.map(([v,l])=>`<button data-wset="${k}" data-v="${v}" class="${String(cur)==String(v)?"on":""}">${l}</button>`).join("")}</div>`;
+ switch(wStep){
+ case 0:return `<h2 id="wTitle">${tr("w_h0")}</h2><p class="lead">${tr("w_p0")}</p><div id="wStat">${wStatus()}</div>`;
+ case 1:return `<h2 id="wTitle">${tr("w_h1")}</h2><p class="lead">${tr("w_p1")}</p>
+  <div class="row"><b>${tr("language")}</b>${seg("language",[["da","Dansk"],["en","English"],["auto",tr("lang_auto")]],st.language)}</div>
+  <div class="row"><b>${tr("theme")}</b>${seg("theme",[["auto",tr("theme_auto")],["light",tr("theme_light")],["dark",tr("theme_dark")]],THEMES.includes(st.theme)?st.theme:"")}</div>
+  <p class="hint">${tr("w_more_themes")}</p>`;
+ case 2:return `<h2 id="wTitle">${tr("w_h2")}</h2><p class="lead">${tr("w_p2")}</p>
+  <div class="row"><div><b>${tr("autostart")}</b><span>${tr("w_autostart_sub")}</span></div>${wSwitch("wAuto",S.autostart)}</div>
+  <div class="row"><div><b>${tr("hotkeys")}</b><span><kbd>Ctrl+Alt+1–5</kbd> ${tr("profile").toLowerCase()}, <kbd>Ctrl+Alt+B</kbd> ${tr("battery").toLowerCase()}, <kbd>Ctrl+Alt+K</kbd> KeyTray</span></div>${wSwitch("wHot",st.hotkeys)}</div>`;
+ case 3:{const n=(S.info||{}).profile_count||2,rules=Object.entries(st.game_profiles||{});
+  return `<h2 id="wTitle">${tr("w_h3")}</h2><p class="lead">${tr("w_p3")}</p>
+  <dl class="list">${rules.map(([e,p])=>`<div><dt>${esc(e)}</dt><dd>${esc((S.profile_labels||{})[p]||tr("profile")+" "+p)}</dd></div>`).join("")}</dl>
+  <div class="addrow"><input type="text" id="wExe" placeholder="bf6.exe" aria-label="${tr("w_exe")}">
+   <select id="wProf">${Array.from({length:n},(_,k)=>`<option value="${k+1}">${esc((S.profile_labels||{})[k+1]||tr("profile")+" "+(k+1))}</option>`).join("")}</select>
+   <button class="btn" id="wAdd">${tr("add")}</button></div>
+  <p class="hint">${tr("exe_hint")}</p><p class="hint">${tr("w_optin")}</p>`}
+ default:return `<h2 id="wTitle">${tr("w_h4")}</h2><p class="lead">${tr("w_p4")}</p>
+  <ul><li>${tr("w_d1")}</li><li>${tr("w_d2")}</li><li>${tr("w_d3")}</li></ul>`}}
+function wRender(force){const show=S.welcome&&!wClosed;$("welcome").classList.toggle("hidden",!show);if(!show)return;
+ const key=wStep+"|"+L+"|"+(wStep==1?S.settings.language+S.settings.theme:"")+"|"+(wStep==2?S.autostart+"/"+S.settings.hotkeys:"")+"|"+(wStep==3?JSON.stringify(S.settings.game_profiles):"");
+ if(!force&&key===wKey){if(wStep==0)$("wStat").innerHTML=wStatus();return}
+ if(!force&&document.activeElement&&document.activeElement.id=="wExe"&&wStep==3)return;
+ wKey=key;const last=wStep==W_STEPS-1;
+ $("wDlg").innerHTML=`<div class="steps" aria-label="${tr("w_step").replace("{n}",wStep+1).replace("{of}",W_STEPS)}">${Array.from({length:W_STEPS},(_,k)=>`<i class="${k<=wStep?"on":""}"></i>`).join("")}</div>${wBody()}
+  <div class="foot">${last?`<button class="btn quiet" id="wHelp">${tr("w_manual")}</button>`:`<button class="btn quiet" id="wSkip">${tr("w_skip")}</button>`}<span class="grow"></span>
+  ${wStep>0?`<button class="btn" id="wBack">${tr("w_back")}</button>`:""}<button class="btn primary" id="wNext">${last?tr("w_go"):tr("w_next")}</button></div>`;
+ const D=$("wDlg");
+ D.querySelectorAll("[data-wset]").forEach(b=>b.onclick=()=>post("/api/setting",{key:b.dataset.wset,value:b.dataset.v}));
+ if($("wAuto"))$("wAuto").onchange=()=>post("/api/action",{name:"autostart"});
+ if($("wHot"))$("wHot").onchange=e=>post("/api/setting",{key:"hotkeys",value:e.target.checked});
+ if($("wAdd"))$("wAdd").onclick=()=>{const e=$("wExe").value.trim();if(!exeOk(e))return toast(tr("exe_hint"),1);
+  post("/api/rule",{kind:"profile",exe:e,value:+$("wProf").value},tr("exe_hint")).then(ok=>{if(ok){$("wExe").value="";$("wExe").blur();toast(tr("saved"))}})};
+ if($("wSkip"))$("wSkip").onclick=()=>wFinish();
+ if($("wHelp"))$("wHelp").onclick=()=>{wFinish();document.querySelector("nav button[data-sec='help']").click()};
+ if($("wBack"))$("wBack").onclick=()=>{wStep--;wRender(true)};
+ $("wNext").onclick=()=>{if(last)return wFinish();wStep++;wRender(true)};
+ $("wNext").focus()}
+function wFinish(){wClosed=true;$("welcome").classList.add("hidden");post("/api/action",{name:"welcome_done"}).then(()=>{wClosed=false;wStep=0;wKey=""})}
 // ---------- egen baggrund ----------
 const bgUrl=st=>`/background?t=${encodeURIComponent(TOKEN)}&v=${st.bg_version||0}`;
 function applyBg(st){const b=document.body;b.classList.toggle("hasbg",!!st.bg_image);if(!st.bg_image)return;
@@ -652,6 +970,6 @@ $("sensIn").addEventListener("change",()=>{const v=parseFloat($("sensIn").value)
 function sensFill(){if(!S)return;const a=document.activeElement;
  if(!$("dpiIn").value&&a!==$("dpiIn")&&S.info&&S.info.dpi)$("dpiIn").value=S.info.dpi;
  if(!$("sensIn").value&&a!==$("sensIn")&&S.settings.game_sens>0)$("sensIn").value=S.settings.game_sens;sensCalc()}
-async function load(){try{const r=await fetch("/api/state",{headers:{"X-KeyTray-Token":TOKEN}});if(r.ok){S=await r.json();render();applyBg(S.settings);testText();sensFill();renderGames(S.game_stats||[])}}catch(e){}}
+async function load(){try{const r=await fetch("/api/state",{headers:{"X-KeyTray-Token":TOKEN}});if(r.ok){S=await r.json();render();applyBg(S.settings);wRender();testText();sensFill();renderGames(S.game_stats||[])}}catch(e){}}
 load();setInterval(load,2000);
 </script></body></html>

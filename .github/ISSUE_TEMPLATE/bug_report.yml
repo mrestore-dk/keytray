@@ -1,0 +1,40 @@
+name: Bug report
+description: Something in KeyTray doesn't work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting! Please check the [troubleshooting section of the manual](https://github.com/mrestore-dk/keytray/blob/main/docs/MANUAL.md#troubleshooting) first.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: info
+    attributes:
+      label: Mouse info
+      description: Right-click the KeyTray icon → **Mouse info → Copy info**, and paste it here.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: KeyTray version
+      placeholder: "1.9.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How did you install KeyTray?
+      options: [Installer (KeyTray-Setup.exe), Portable (KeyTray.exe)]
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: Optional. Tray menu → **Diagnostics → Open log**, and paste the last lines.
+      render: text

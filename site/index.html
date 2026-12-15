@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KeyTray: battery, profiles and polling rate for the Keychron G6 HE</title>
+<meta name="description" content="Free, open-source Windows tray app for the Keychron G6 HE mouse: battery in the taskbar, automatic profile and polling rate per game, battery swap tracking and more.">
+<meta property="og:title" content="KeyTray for the Keychron G6 HE">
+<meta property="og:description" content="Battery, profiles and polling rate for your Keychron G6 HE, right next to the clock. Free and open source.">
+<meta property="og:image" content="https://mrestore-dk.github.io/keytray/img/og.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon.png">
+<style>
+:root{--graphite:#1C1926;--deep:#15121D;--surface:#252131;--surface2:#2D2840;--rule:#3A3450;--hair:#ffffff10;
+ --frost:#C9B8F0;--frost-d:#8E7BCB;--mint:#7FE0C8;--nixie:#FFA24C;--ink:#EEEAF6;--mist:#A59EBB;--on-frost:#211a38;
+ --num:"Bahnschrift","DIN Alternate","Arial Narrow",system-ui,sans-serif;--body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--graphite);color:var(--ink);font:16px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+a{color:var(--frost)}a:hover{color:var(--ink)}
+:focus-visible{outline:2px solid var(--mint);outline-offset:3px;border-radius:6px}
+.wrap{width:min(1120px,100% - 48px);margin:0 auto}
+/* top */
+header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--graphite) 86%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--hair)}
+header .wrap{display:flex;align-items:center;gap:28px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-family:var(--num);font-size:20px;font-weight:600}
+.brand img{width:28px;height:28px}.brand small{font-family:var(--body);font-size:12px;color:var(--mist);font-weight:400;margin-left:2px}
+header nav{display:flex;gap:22px;margin-left:auto}header nav a{color:var(--mist);text-decoration:none;font-size:14px}header nav a:hover{color:var(--ink)}
+@media (max-width:760px){header nav a:not(.gh){display:none}}
+/* knapper */
+.btn{display:inline-flex;align-items:center;gap:10px;padding:13px 20px;border-radius:12px;border:1px solid var(--rule);background:var(--surface);
+ color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+.btn:hover{border-color:var(--frost-d);color:var(--ink)}
+.btn.primary{background:var(--frost);border-color:var(--frost);color:var(--on-frost)}.btn.primary:hover{background:#D9CCFA;color:var(--on-frost)}
+.btn svg{width:18px;height:18px}
+/* hero */
+.hero{padding:76px 0 40px;background:radial-gradient(800px 420px at 78% 30%,#C9B8F01f,transparent 70%)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:56px;align-items:center}
+@media (max-width:900px){.hero .wrap{grid-template-columns:1fr}}
+h1{text-wrap:balance;font-family:var(--num);font-weight:600;font-size:clamp(38px,5.2vw,60px);line-height:1.04;letter-spacing:-.5px;margin:0 0 20px}
+.lede{font-size:19px;color:var(--mist);max-width:46ch;margin:0 0 30px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.trust{margin-top:22px;color:var(--mist);font-size:14px;max-width:52ch}
+/* scenen: musen, de glødende tal og proceslinjen */
+.stage{position:relative;padding:28px 28px 0;border-radius:26px;background:linear-gradient(160deg,#2B2540,#1E1A2B 70%);border:1px solid var(--rule);overflow:hidden}
+.stage .top{display:grid;grid-template-columns:150px 1fr;gap:26px;align-items:center}
+.stage svg.mouse{width:150px;height:226px}
+.nix{font-family:var(--num);color:var(--nixie);text-shadow:0 0 18px #FFA24C99,0 0 42px #FFA24C44;font-variant-numeric:tabular-nums;line-height:1}
+.nix.big{font-size:96px;font-weight:500}.nix.big small{font-size:38px;margin-left:4px}
+.stage .sub{color:var(--mist);font-size:14px;margin:6px 0 18px}
+.stage .pair{display:flex;gap:28px}.stage .pair .nix{font-size:34px}.stage .pair span{display:block;color:var(--mist);font-size:12.5px;margin-top:4px}
+.taskbar{margin:92px -28px 0;height:56px;background:#0F0D15;border-top:1px solid #ffffff14;display:flex;align-items:center;justify-content:flex-end;gap:16px;padding:0 20px;position:relative}
+.taskbar .ic{width:18px;height:18px;border-radius:4px;background:#ffffff1c}
+.taskbar .kt{width:22px;height:22px;display:grid;place-items:center;border-radius:6px;background:#C9B8F022;outline:1px solid #C9B8F055}
+.taskbar .kt b{font-family:var(--num);font-size:11px;color:var(--ink)}
+.taskbar .clock{font-size:12px;color:#ddd;text-align:right;line-height:1.3}
+.tip{position:absolute;right:58px;bottom:64px;background:#2B2738;border:1px solid #ffffff22;border-radius:10px;padding:10px 14px;font-size:13px;line-height:1.5;
+ box-shadow:0 14px 34px -10px #000c;white-space:nowrap;animation:tip .5s .6s both cubic-bezier(.2,.8,.2,1)}
+.tip b{font-family:var(--num);font-weight:600}
+@keyframes tip{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.tip{animation:none}html{scroll-behavior:auto}}
+/* sektioner */
+section{padding:84px 0;border-top:1px solid var(--hair)}
+h2{font-family:var(--num);font-weight:600;font-size:clamp(30px,3.6vw,42px);line-height:1.1;margin:0 0 14px;letter-spacing:-.3px}
+.intro{color:var(--mist);font-size:18px;max-width:58ch;margin:0 0 42px}
+.shot{border-radius:18px;border:1px solid var(--rule);display:block;width:100%;height:auto;background:var(--surface);box-shadow:0 30px 60px -30px #000c}
+.window{margin-top:-8px}
+.feat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:56px;align-items:center;padding:46px 0;border-top:1px solid var(--hair)}
+.feat:first-of-type{border-top:0}
+.feat.flip .txt{order:2}
+@media (max-width:860px){.feat{grid-template-columns:1fr;gap:26px}.feat.flip .txt{order:0}}
+.feat h3{font-family:var(--num);font-size:26px;font-weight:600;margin:0 0 12px}
+.feat p{color:var(--mist);margin:0 0 14px;max-width:48ch}
+.feat ul{margin:0;padding:0;list-style:none}.feat li{padding:7px 0 7px 22px;position:relative;max-width:52ch}
+.feat li:before{content:"";position:absolute;left:2px;top:15px;width:8px;height:8px;border-radius:2px;background:var(--mint)}
+.feat .portrait{max-width:380px;justify-self:center}
+.more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 40px;margin-top:20px}
+@media (max-width:860px){.more{grid-template-columns:1fr}}
+.more div{padding:18px 0;border-top:1px solid var(--rule)}.more b{display:block;margin-bottom:4px}.more span{color:var(--mist);font-size:15px}
+/* sikkerhed */
+.safe{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}
+@media (max-width:760px){.safe{grid-template-columns:1fr}}
+.safe div{padding:20px 0;border-top:1px solid var(--rule)}.safe b{display:block;font-size:17px;margin-bottom:6px}.safe span{color:var(--mist)}
+/* installation */
+.steps{list-style:none;margin:0;padding:0;counter-reset:s;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+@media (max-width:860px){.steps{grid-template-columns:1fr}}
+.steps li{counter-increment:s;padding-top:18px;border-top:2px solid var(--frost)}
+.steps li:before{content:counter(s);font-family:var(--num);font-size:40px;color:var(--frost);display:block;line-height:1;margin-bottom:10px}
+.steps b{display:block;font-size:17px;margin-bottom:6px}.steps span{color:var(--mist)}
+code{font-family:Consolas,"Cascadia Mono",monospace;font-size:14px;background:var(--surface2);padding:2px 7px;border-radius:6px}
+/* faq */
+details{border-top:1px solid var(--rule);padding:18px 0}details:last-child{border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;font-weight:600;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}summary:after{content:"+";font-family:var(--num);color:var(--frost);font-size:22px;line-height:1}
+details[open] summary:after{content:"–"}details p{color:var(--mist);margin:10px 0 0;max-width:70ch}
+footer{padding:44px 0 60px;border-top:1px solid var(--hair);color:var(--mist);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;justify-content:space-between}footer nav{display:flex;flex-wrap:wrap;gap:18px}
+footer a{color:var(--mist)}
+@media (max-width:560px){.stage{padding:22px 18px 0}.stage .top{grid-template-columns:92px 1fr;gap:16px}.stage svg.mouse{width:92px;height:139px}
+ .nix.big{font-size:62px}.nix.big small{font-size:26px}.stage .pair{gap:18px}.stage .pair .nix{font-size:24px}
+ .taskbar{margin:96px -18px 0;padding:0 14px}.tip{right:12px;left:12px;white-space:normal}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <a class="brand" href="#top"><img src="img/icon.png" alt="">KeyTray <small>by mrestore</small></a>
+ <nav aria-label="Sections"><a href="#features">Features</a><a href="#safety">Safety</a><a href="#install">Install</a><a href="#faq">FAQ</a>
+  <a class="gh" href="https://github.com/mrestore-dk/keytray">GitHub</a></nav>
+</div></header>
+
+<main id="top">
+<div class="hero"><div class="wrap">
+ <div>
+  <h1>Your Keychron G6 HE, right next to the clock</h1>
+  <p class="lede">KeyTray shows the battery in the taskbar, switches profile and polling rate when a game starts, and keeps track of both swappable batteries. No more opening the Launcher.</p>
+  <div class="ctas">
+   <a class="btn primary" href="https://github.com/mrestore-dk/keytray/releases/latest/download/KeyTray-Setup.exe">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>
+    Download for Windows</a>
+   <a class="btn" href="https://github.com/mrestore-dk/keytray/releases/latest/download/KeyTray.exe">Portable version</a>
+  </div>
+  <p class="trust">Free and open source under the MIT license. Windows 10 and 11. Not affiliated with Keychron.</p>
+ </div>
+ <div class="stage" aria-label="KeyTray showing 38% battery in the Windows taskbar">
+  <div class="top">
+   <svg class="mouse" viewBox="0 0 160 240" aria-hidden="true">
+    <defs>
+     <clipPath id="shell"><path d="M80 6C122 6 148 40 150 92l2 78c0 44-30 66-72 66S8 214 8 170l2-78C12 40 38 6 80 6Z"/></clipPath>
+     <linearGradient id="liquid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D9CCFA"/><stop offset="1" stop-color="#8E7BCB"/></linearGradient>
+     <pattern id="ribs" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M0 11h22M11 0v22" stroke="#ffffff" stroke-opacity=".06" stroke-width="1"/></pattern>
+    </defs>
+    <g clip-path="url(#shell)">
+     <rect width="160" height="240" fill="#C9B8F0" fill-opacity=".10"/>
+     <rect x="0" y="150" width="160" height="90" fill="url(#liquid)" fill-opacity=".85"/>
+     <rect width="160" height="240" fill="url(#ribs)"/>
+    </g>
+    <path d="M80 6C122 6 148 40 150 92l2 78c0 44-30 66-72 66S8 214 8 170l2-78C12 40 38 6 80 6Z" fill="none" stroke="#C9B8F0" stroke-opacity=".7" stroke-width="2"/>
+    <path d="M80 7v86" stroke="#C9B8F0" stroke-opacity=".55" stroke-width="1.6"/>
+    <rect x="72" y="30" width="16" height="40" rx="8" fill="#7FE0C8"/>
+    <rect x="5" y="98" width="6" height="22" rx="3" fill="#7FE0C8"/><rect x="5" y="126" width="6" height="22" rx="3" fill="#7FE0C8"/>
+   </svg>
+   <div>
+    <div class="nix big">38<small>%</small></div>
+    <div class="sub">about 18 h left</div>
+    <div class="pair"><div><div class="nix">1,000</div><span>DPI</span></div><div><div class="nix">4,000</div><span>Polling rate, Hz</span></div></div>
+   </div>
+  </div>
+  <div class="taskbar" aria-hidden="true">
+   <div class="tip"><b>Keychron G6 HE</b> 38%, about 18 h left<br>Profile: BF6, TurboLink 8K</div>
+   <span class="ic"></span><span class="ic"></span><span class="kt"><b>38</b></span><span class="ic"></span>
+   <div class="clock">19:32<br>11-12-2026</div>
+  </div>
+ </div>
+</div></div>
+
+<div class="wrap window"><img class="shot" src="img/overview.webp" width="1600" height="1818" alt="The KeyTray window: battery, DPI, polling rate, profiles, TurboLink dock and today's usage"></div>
+
+<section id="features"><div class="wrap">
+ <h2>Everything the Launcher doesn't do in the background</h2>
+ <p class="intro">KeyTray runs quietly next to the clock and only steps in when it matters: when a game starts, when the battery gets low, or when you swap batteries.</p>
+
+ <div class="feat">
+  <div class="txt"><h3>The right profile for every game</h3>
+   <p>Tell KeyTray which profile to use for each game. It switches when the game is in front, and back again when you Alt+Tab out.</p>
+   <ul><li>Name and color your profiles, for example "Desktop" and "BF6"</li><li>Optional polling rate per game, e.g. 4,000 Hz in BF6 and less on the desktop to save battery</li>
+    <li>Hotkeys, Stream Deck and AutoHotkey support</li></ul></div>
+  <img class="shot" src="img/rules.webp" width="1600" height="1238" loading="lazy" alt="Game rules: profile names and colors, automatic profile and polling rate per game">
+ </div>
+
+ <div class="feat flip">
+  <div class="txt"><h3>Two batteries, no guesswork</h3>
+   <p>The G6 HE comes with two swappable batteries. KeyTray notices when you swap and tracks each one.</p>
+   <ul><li>Hours per charge and the number of charges for each battery</li><li>A graph that shows if a battery is wearing out</li>
+    <li>A warning before you play if the battery won't last your usual session</li><li>A reminder when the spare in the TurboLink dock should be full</li></ul></div>
+  <img class="shot" src="img/batteries.webp" width="940" height="456" loading="lazy" alt="Battery cards for a pink and a purple battery with hours per charge">
+ </div>
+
+ <div class="feat">
+  <div class="txt"><h3>Your month in numbers</h3>
+   <p>KeyTray Wrapped turns your month, year or all time into an image you can share: kilometers, clicks, play time, your longest session and your best test results.</p>
+   <ul><li>Statistics per game and a battery report with graphs</li><li>Milestones, like when your mouse has traveled a marathon</li><li>All of it stays on your PC</li></ul></div>
+  <img class="shot portrait" src="img/wrapped.webp" width="1080" height="1350" loading="lazy" alt="KeyTray Wrapped image with distance, clicks, play time and best scores">
+ </div>
+
+ <div class="feat flip">
+  <div class="txt"><h3>Test it, tune it, make it yours</h3>
+   <p>Check the polling rate Windows actually receives, test your clicks per second and reaction time, and convert your in-game sensitivity when you try a new DPI.</p>
+   <ul><li>30 themes and your own background image</li><li>English and Danish, with the full manual built in</li></ul></div>
+  <img class="shot" src="img/test.webp" width="1600" height="2063" loading="lazy" alt="Test page with polling rate test, click test, reaction time and sensitivity calculator">
+ </div>
+
+ <div class="more">
+  <div><b>In-game battery warning</b><span>Shown on top of the game at 10% and 5%, and anytime with Ctrl+Alt+B.</span></div>
+  <div><b>TurboLink 8K dock</b><span>Mouse status, firmware, dock light and charging indicator.</span></div>
+  <div><b>Mini widget</b><span>A small battery pill that stays on screen, and hides in full-screen games.</span></div>
+ </div>
+</div></section>
+
+<section id="safety"><div class="wrap">
+ <h2>Careful with your mouse and your data</h2>
+ <p class="intro">KeyTray is a hobby project by one gamer for other G6 HE owners. Here is exactly what it does.</p>
+ <div class="safe">
+  <div><b>Only the Launcher's own commands</b><span>KeyTray only sends the commands Keychron Launcher uses itself, read from the Launcher's code. It never guesses.</span></div>
+  <div><b>Changes are opt-in</b><span>Polling rate and light control are off until you turn them on, and KeyTray only chooses between polling steps already saved on the mouse.</span></div>
+  <div><b>No telemetry</b><span>Settings and statistics stay in your own AppData folder. The only network request is an optional update check against GitHub.</span></div>
+  <div><b>Open and checkable</b><span>Every release is built from the public source by GitHub Actions, with SHA256 checksums and a VirusTotal scan in the release notes.</span></div>
+ </div>
+</div></section>
+
+<section id="install"><div class="wrap">
+ <h2>Up and running in a minute</h2>
+ <p class="intro">Works with the G6 HE over the TurboLink 8K dock or the 2.4 GHz receiver.</p>
+ <ol class="steps">
+  <li><b>Download</b><span>Get <code>KeyTray-Setup.exe</code>. It installs for your user only and needs no admin rights.</span></li>
+  <li><b>Run it</b><span>KeyTray isn't code signed yet, so Windows may warn. Click <b style="display:inline">More info → Run anyway</b>.</span></li>
+  <li><b>Follow the welcome guide</b><span>It finds your mouse, sets language and theme, and adds your first game.</span></li>
+ </ol>
+ <p class="trust" style="margin-top:34px">Updates install with one click from inside KeyTray, and each download is checked against its checksum first. Prefer no installer? Use the <a href="https://github.com/mrestore-dk/keytray/releases/latest/download/KeyTray.exe">portable version</a>.</p>
+</div></section>
+
+<section id="faq"><div class="wrap">
+ <h2>Questions</h2>
+ <details><summary>Does it work with other Keychron mice?</summary>
+  <p>It's only tested on the G6 HE so far. If you have another Keychron mouse, <a href="https://github.com/mrestore-dk/keytray/issues/new/choose">open an issue</a> with "Copy info" from the tray menu, and support can be added for mice that use the same protocol.</p></details>
+ <details><summary>Why does Windows warn when I run it?</summary>
+  <p>Code signing certificates cost money, and KeyTray is a free hobby project. The release notes have the SHA256 checksum and a VirusTotal scan, so you can check that the file is the one built from the public source.</p></details>
+ <details><summary>Will it change anything on my mouse?</summary>
+  <p>Only what you ask for. It switches between the profiles saved on the mouse. Polling rate and light control are off by default, and you change what a profile contains in Keychron Launcher.</p></details>
+ <details><summary>The on-screen display doesn't show in my game</summary>
+  <p>Set the game to borderless or windowed fullscreen. In exclusive fullscreen, Windows doesn't let any other program draw on top of the game.</p></details>
+ <details><summary>Mac or Linux?</summary>
+  <p>Windows only for now. The tray, hotkeys and game detection use Windows features.</p></details>
+ <details><summary>Where is the manual?</summary>
+  <p>Inside KeyTray under Help, and on GitHub in <a href="https://github.com/mrestore-dk/keytray/blob/main/docs/MANUAL.md">English</a> and <a href="https://github.com/mrestore-dk/keytray/blob/main/docs/MANUAL.da.md">Danish</a>. Every release also has it as PDF.</p></details>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+ <span>KeyTray by mrestore. Not affiliated with Keychron. Keychron and G6 HE are trademarks of their owner.</span>
+ <nav aria-label="Links"><a href="https://github.com/mrestore-dk/keytray">GitHub</a><a href="https://github.com/mrestore-dk/keytray/releases">Releases</a>
+  <a href="https://github.com/mrestore-dk/keytray/blob/main/CHANGELOG.md">Changelog</a><a href="https://github.com/mrestore-dk/keytray/blob/main/PRIVACY.md">Privacy</a>
+  <a href="https://github.com/mrestore-dk/keytray/blob/main/LICENSE">MIT license</a></nav>
+</div></footer>
+</body>
+</html>

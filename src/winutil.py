@@ -179,3 +179,80 @@ def focus_process_window(pid: int) -> bool:
         user32.ShowWindow(found[0], 9)  # SW_RESTORE
     user32.SetForegroundWindow(found[0])
     return True
+
+
+def windows11() -> bool:
+    if not IS_WIN:
+        return False
+    try:
+        return sys.getwindowsversion().build >= 22000
+    except Exception:
+        return False
+
+
+def exe_icon(path: str, size: int = 48):
+    """Programmets eget ikon som et Pillow-billede (RGBA), eller None. Læses lokalt fra .exe-filen."""
+    if not IS_WIN or not path:
+        return None
+    from ctypes import wintypes
+    from PIL import Image
+    user32, gdi32 = ctypes.windll.user32, ctypes.windll.gdi32
+    vp = ctypes.c_void_p
+    user32.PrivateExtractIconsW.argtypes = [wintypes.LPCWSTR, ctypes.c_int, ctypes.c_int, ctypes.c_int,
+                                            ctypes.POINTER(vp), ctypes.c_void_p, wintypes.UINT, wintypes.UINT]
+    user32.DrawIconEx.argtypes = [vp, ctypes.c_int, ctypes.c_int, vp, ctypes.c_int, ctypes.c_int, wintypes.UINT, vp,
+                                  wintypes.UINT]
+    user32.DestroyIcon.argtypes = [vp]
+    gdi32.CreateCompatibleDC.argtypes, gdi32.CreateCompatibleDC.restype = [vp], vp
+    gdi32.CreateDIBSection.argtypes = [vp, vp, wintypes.UINT, ctypes.POINTER(vp), vp, wintypes.DWORD]
+    gdi32.CreateDIBSection.restype = vp
+    gdi32.SelectObject.argtypes, gdi32.SelectObject.restype = [vp, vp], vp
+    gdi32.DeleteObject.argtypes, gdi32.DeleteDC.argtypes = [vp], [vp]
+
+    class BIH(ctypes.Structure):
+        _fields_ = [("biSize", wintypes.DWORD), ("biWidth", wintypes.LONG), ("biHeight", wintypes.LONG),
+                    ("biPlanes", wintypes.WORD), ("biBitCount", wintypes.WORD), ("biCompression", wintypes.DWORD),
+                    ("biSizeImage", wintypes.DWORD), ("biXPelsPerMeter", wintypes.LONG),
+                    ("biYPelsPerMeter", wintypes.LONG), ("biClrUsed", wintypes.DWORD),
+                    ("biClrImportant", wintypes.DWORD)]
+
+    hicon = vp()
+    if user32.PrivateExtractIconsW(str(path), 0, size, size, ctypes.byref(hicon), None, 1, 0) < 1 or not hicon:
+        return None
+    try:
+        bmi = BIH(ctypes.sizeof(BIH), size, -size, 1, 32, 0, 0, 0, 0, 0, 0)
+        bits = vp()
+        hdc = gdi32.CreateCompatibleDC(None)
+        hbmp = gdi32.CreateDIBSection(hdc, ctypes.byref(bmi), 0, ctypes.byref(bits), None, 0)
+        if not hbmp:
+            gdi32.DeleteDC(hdc)
+            return None
+        old = gdi32.SelectObject(hdc, hbmp)
+        user32.DrawIconEx(hdc, 0, 0, hicon, size, size, 0, None, 3)  # DI_NORMAL
+        buf = ctypes.string_at(bits, size * size * 4)
+        gdi32.SelectObject(hdc, old)
+        gdi32.DeleteObject(hbmp)
+        gdi32.DeleteDC(hdc)
+    finally:
+        user32.DestroyIcon(hicon)
+    im = Image.frombuffer("RGBA", (size, size), buf, "raw", "BGRA", 0, 1).copy()
+    if im.getextrema()[3][1] == 0:  # gamle ikoner uden alfakanal
+        im.putalpha(255)
+    return im
+
+
+def apply_mica(hwnd: int, dark: bool = True) -> bool:
+    """Windows 11-glas (Mica) bag vinduet. Gør intet på ældre Windows."""
+    if not windows11() or not hwnd:
+        return False
+    dwm = ctypes.windll.dwmapi
+
+    class MARGINS(ctypes.Structure):
+        _fields_ = [("l", ctypes.c_int), ("r", ctypes.c_int), ("t", ctypes.c_int), ("b", ctypes.c_int)]
+
+    h = ctypes.c_void_p(hwnd)
+    on = ctypes.c_int(1 if dark else 0)
+    dwm.DwmSetWindowAttribute(h, 20, ctypes.byref(on), 4)          # DWMWA_USE_IMMERSIVE_DARK_MODE
+    dwm.DwmExtendFrameIntoClientArea(h, ctypes.byref(MARGINS(-1, -1, -1, -1)))
+    kind = ctypes.c_int(2)                                          # DWMSBT_MAINWINDOW = Mica
+    return dwm.DwmSetWindowAttribute(h, 38, ctypes.byref(kind), 4) == 0  # DWMWA_SYSTEMBACKDROP_TYPE

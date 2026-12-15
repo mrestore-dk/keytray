@@ -40,8 +40,12 @@ Read the [KeyTray manual](docs/MANUAL.md) ([dansk](docs/MANUAL.da.md)). It is al
 
 **App window**
 - Left-click the tray icon (or *Open KeyTray*) to open a full window with overview, game rules, settings and statistics. It runs locally in Edge app mode on 127.0.0.1 with a random access key, so nothing extra needs to be installed
-- **Light, dark or automatic theme** that follows Windows, plus 27 themes from ThreatLab Hub (e.g. ThreatLab 4K, Cobalt Glass, Dracula, Catppuccin, Synthwave '84). The battery report follows the theme too
+- **Light, dark or automatic theme** that follows Windows, plus Carbon (inspired by Keychron Launcher) and 27 themes from ThreatLab Hub (e.g. ThreatLab 4K, Cobalt Glass, Dracula, Catppuccin, Synthwave '84). The battery report follows the theme too
 - **Custom background**: use your own image behind the window, with darken and blur so the text stays readable. The image is stored on your PC only, scaled down and without metadata such as GPS position
+
+- **Battery ring** that fills and changes color, **charts** for the last 7 days of distance and 14 days of playing time, and each **game's own icon** (read locally from the game's program file)
+- **Windows 11 glass** (Mica) behind the window in dark themes
+- **Mouse and dock as two devices** in the menu, with status chips for battery, connection and sleep
 
 **Battery and status**
 - **Battery in the tray**: 5-step battery icon or percentage, charging indicator, tooltip and estimated time left
@@ -77,7 +81,7 @@ Read the [KeyTray manual](docs/MANUAL.md) ([dansk](docs/MANUAL.da.md)). It is al
 - **Mini widget**: small always-on-top battery pill, hidden in full-screen games
 - **Profile names and colors** used in the menu, OSD and statistics
 - **Ctrl+Alt+B** shows the battery on top of your game, **Ctrl+Alt+K** opens the window. It opens in its own WebView2 window (built into Windows 10 and 11), or in Edge if WebView2 is missing
-- **Update check** (optional) against GitHub Releases
+- **Update check** (optional) against GitHub Releases, and **update with one click** in the installed version. The download is checked against the release's SHA256 checksum before it is installed
 - **Light control** (experimental, opt-in): turn the light off/on and a night mode schedule. Only the brightness is changed
 - **Other Keychron devices**: battery for Keychron devices connected over Bluetooth, as reported by Windows (not available in 2.4G or wired mode)
 - **Export/import** of settings and game rules
@@ -85,13 +89,19 @@ Read the [KeyTray manual](docs/MANUAL.md) ([dansk](docs/MANUAL.da.md)). It is al
 
 ## Install
 
-Download `KeyTray.exe` from [Releases](../../releases) and run it. Settings and logs are stored in `%APPDATA%\KeyTray`.
+**[Download KeyTray-Setup.exe](https://github.com/mrestore-dk/keytray/releases/latest/download/KeyTray-Setup.exe)** and run it. It installs for your user only (no admin rights), adds KeyTray to the Start menu and to **Apps** in Windows Settings, and can start KeyTray with Windows. A welcome guide helps you set it up the first time.
+
+Prefer no installer? Use the **[portable KeyTray.exe](https://github.com/mrestore-dk/keytray/releases/latest/download/KeyTray.exe)** and put it in a folder you keep.
+
+Updates install with one click from inside KeyTray (installed version). Settings and logs are stored in `%APPDATA%\KeyTray`.
+
+Website: https://mrestore-dk.github.io/keytray/
 
 ### Build it yourself
 
-1. Install Python 3.10+ from python.org
+1. Install Python 3.11+ from python.org, and [Inno Setup 6](https://jrsoftware.org/isinfo.php) if you want the installer
 2. Run `build.bat`
-3. The result is `dist\KeyTray.exe`
+3. The result is `dist\KeyTray\KeyTray.exe`, `dist\portable\KeyTray.exe` and `dist\KeyTray-Setup.exe`
 
 Or run it from source: `pip install -r requirements.txt` and `pythonw src\app.py`.
 
@@ -102,7 +112,7 @@ Or run it from source: `pip install -r requirements.txt` and `pythonw src\app.py
 - Every release is built from this repository by GitHub Actions, not on a personal PC
 - The release notes list the file's SHA256 checksum and a VirusTotal scan. Check the checksum in PowerShell with `Get-FileHash .\KeyTray.exe`
 
-See [CODE_SIGNING.md](CODE_SIGNING.md) for details and [PRIVACY.md](PRIVACY.md) for the privacy policy. KeyTray does not send any data about you anywhere. The only network request is an optional daily update check against GitHub.
+See [CODE_SIGNING.md](CODE_SIGNING.md) for details and [PRIVACY.md](PRIVACY.md) for the privacy policy. KeyTray does not send any data about you anywhere. The only automatic network request is an optional daily update check against GitHub. An update is only downloaded when you click **Update now**.
 
 ## How it works
 
@@ -138,6 +148,10 @@ KeyTray.exe --wrapped          save this month's KeyTray Wrapped to Documents
 ```
 
 Exit code 0 = done, 1 = error, 2 = KeyTray is not running.
+
+## Project
+
+[Changelog](CHANGELOG.md), [contributing](CONTRIBUTING.md), [security policy](SECURITY.md), [privacy](PRIVACY.md) and [third-party notices](THIRD_PARTY_NOTICES.md).
 
 ## Development
 
