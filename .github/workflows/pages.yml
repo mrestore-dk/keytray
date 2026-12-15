@@ -16,16 +16,23 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Pakker hjemmesiden. Upload og deploy ligger i hver sit job, som GitHub anbefaler:
+  # i samme job kan deploy ikke altid finde den pakke, der lige er uploadet.
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
   deploy:
+    needs: build
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: site
       - id: deployment
         uses: actions/deploy-pages@v4
